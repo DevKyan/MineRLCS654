@@ -1,74 +1,100 @@
-# MineRL2021-Intro-baselines
-[MineRL 2021](https://minerl.io/) Intro track has three baseline agents:
-1. Fully scripted
-2. Behavioural cloning (BC) plus scripted
-3. Reinforcement Learning (RL) plus scripted
+# MineRL Hybrid Agent: Learned Policy + Scripted Controller
 
-The agents can be run in three different ways:
-1. Colab notebook
-2. Standalone file
-3. Submittable repository
+A hybrid Minecraft agent built on [MineRL](https://minerl.io/). A learned policy (PPO or behavioral cloning) chops trees from raw pixels. Once enough logs are collected, an inventory-aware scripted controller takes over to craft a wooden pickaxe and mine cobblestone.
 
-## Colab notebooks
-This is the same code as in standalone files, but with extra documentation and fully running in Colab. The RL_plus_script is not included as it takes too long to run fully in Colab. The notebooks are:
+The agent is trained on `MineRLTreechop-v0` and evaluated on `MineRLObtainDiamond-v0`.
 
-[MineRL fully scripted on a fixed seed](https://colab.research.google.com/drive/1laXCpyf0k6O8Oo1AvUK4UrnywK7IcEh3?usp=sharing)
+## How It Works
 
-[MineRL fully scripted](https://colab.research.google.com/drive/1ipj34U_Ub8IsTO0I80o4bUTtltERMErm?usp=sharing)
+Each evaluation episode has two phases:
 
-[MineRL BC+scripted](https://colab.research.google.com/drive/1qfjHCQkukFcR9w1aPvGJyQxOa-Gv7Gt_?usp=sharing)
+1. **Policy phase.** The learned agent sees only the POV image and picks from 7 discrete actions (attack, forward, forward+jump, 4 camera moves). Attack is held on at all times. The phase ends when the agent holds at least `MIN_LOGS_FOR_HANDOFF` logs for 5 consecutive steps, when `TREECHOP_STEPS` is reached, or when the environment ends.
+2. **Controller phase.** If the handoff inventory has enough logs, `ScriptController` crafts planks, sticks, and a crafting table, places the table, crafts and equips a wooden pickaxe, then mines downward until it has 12 cobblestone (or 600 steps pass). It checks the inventory after each stage rather than assuming success.
 
-## Standalone files
-These are used to run the agents on your local machine and are located in the [standalone](https://github.com/KarolisRam/MineRL2021-Intro-baselines/tree/main/standalone) directory.  
-MineRL requires [JDK8](https://www.minerl.io/docs/tutorials/index.html) to be installed first.
-After that, run:  
+## Project Structure
+
+| File | Purpose |
+|---|---|
+| `run_agent.py` | Entry point. Contains `train()` and `test()`; `main()` currently runs `test()` only. |
+| `agents.py` | `PPOAgent` wrapper and the `create_agent()` factory (`ppo` or `bc`). |
+| `bc_agent.py` | `NatureCNN` and `BCAgent` for the behavioral cloning baseline. |
+| `env_components.py` | Gym wrappers (`PovOnlyObservation`, `ActionShaping`) and helpers (`str_to_act`, `inventory_snapshot`, `equipped_item_snapshot`). |
+| `controllers.py` | `ScriptController`: crafting, equipping, and stone mining logic. |
+| `evaluation.py` | Evaluation env construction, `run_policy_phase()`, `run_controller_phase()`. |
+| `potato.zip` | Trained Stable-Baselines3 PPO model (`TEST_MODEL_NAME = "potato"`). |
+| `another_potato.pth` | Trained BC network weights (`BC_MODEL_NAME`). |
+
+## Usage
+
+### Evaluate
+
+```bash
+python run_agent.py
 ```
-pip install -r requirements.txt
+
+Runs `TEST_EPISODES` episodes and prints a per-episode summary: policy reward, script reward, total reward, episode length, wall time, and final inventory. Returns are logged to TensorBoard.
+
+```bash
+tensorboard --logdir runs
 ```
-The agents can be run with:  
+
+### Train
+
+Open `run_agent.py` and edit `main()`:
+
+```python
+def main():
+    # track_exp(project_name="minerl")   # optional: W&B logging
+    train()
+    # test()
 ```
-python fully_scripted_fixed_seed.py
+
+Training uses PPO with a `CnnPolicy` on one environment. At the default 2M timesteps it takes roughly 8 hours on a GeForce RTX 2080 Ti-class GPU. The model is saved to `TRAIN_MODEL_NAME`.
+
+### Switch Between PPO and BC
+
+Set `AGENT_TYPE` in `run_agent.py`:
+
+```python
+"AGENT_TYPE": "ppo",   # or "bc"
 ```
+
+## Configuration
+
+All settings live in `run_agent.py`.
+
+| Key | Default | Description |
+|---|---|---|
+| `TRAIN_TIMESTEPS` | `2_000_000` | PPO training steps |
+| `TRAIN_ENV` | `MineRLTreechop-v0` | Training environment |
+| `TRAIN_MODEL_NAME` | `potato` | Output name for the trained PPO model |
+| `TEST_MODEL_NAME` | `potato` | PPO model loaded at evaluation |
+| `BC_MODEL_NAME` | `another_potato.pth` | BC weights loaded when `AGENT_TYPE = "bc"` |
+| `TEST_EPISODES` | `20` | Number of evaluation episodes |
+| `MAX_TEST_EPISODE_LEN` | `18_000` | Upper bound on episode length |
+| `TREECHOP_STEPS` | `4_000` | Max steps for the policy phase |
+| `MIN_LOGS_FOR_HANDOFF` | `3` | Logs needed to hand off to the controller |
+| `ADAPTIVE_HANDOFF` | `True` | Defined in config but not currently read by the code |
+| `AGENT_TYPE` | `ppo` | `ppo` or `bc` |
+| `DEVICE` | `cpu` | `cpu` or `cuda` |
+| `RECORD_TRAINING_VIDEOS` | `False` | Save training videos to `train_videos/` |
+| `RECORD_TEST_VIDEOS` | `False` | Save test videos to `test_videos/` |
+
+The episode time limit is `min(MAX_TEST_EPISODE_LEN, TREECHOP_STEPS + 1200)`, where 1200 is the controller's step budget.
+
+## Adding a New Agent
+
+The evaluation loop is policy-agnostic. Any agent needs two methods:
+
+```python
+class MyAgent:
+    def reset(self): ...
+    def get_action(self, observation): ...   # returns a discrete action index
 ```
-python fully_scripted.py
-```
-```
-python BC_plus_script.py
-```
-```
-python RL_plus_script.py
-```
-The BC and RL ones come with pretrained models. If you want to train them yourself, you will have to uncomment the `train()` line at the end of the file.
 
-## Submittable repositories  
+Then register it in `create_agent()` in `agents.py`.
 
-The following links will lead you to submittable versions of the baselines:
+## Notes
 
-[Fully scripted](https://github.com/minerllabs/minerl-diamond-2021-intro-scripted-submission-kit)
-
-[Behavioural cloning plus script](https://github.com/minerllabs/minerl-diamond-2021-intro-bc-submission-kit)
-
-[Reinforcement learning plus script](https://github.com/minerllabs/minerl-diamond-2021-intro-rl-submission-kit)
-
-## Results
-Baseline results over several thousands of episodes can be seen below:  
-
-![](img/baselines_tables.png)
-
-## Videos
-Some videos of agents in action (best watched at 2x speed). Filmed using the [interactive mode](https://minerl.io/docs/tutorials/minerl_tools.html#interactive-mode-minerl-interactor).  
-
-[MineRL agent trained to chop trees released in a village](https://www.youtube.com/watch?v=f3ggLEyTHRQ)  
-[MineRL fully scripted agent, good seed](https://www.youtube.com/watch?v=xtPPwPmPmkU)  
-[MineRL fully scripted agent, bad seed](https://www.youtube.com/watch?v=0-uTKbHklmY)  
-[MineRL RL trained on Treechop + scripted agent](https://www.youtube.com/watch?v=dtH_Yn0yWLI)  
-
-## Weights & Biases integration
-
-The RL baselines come with an integration for [Weights & Biases](https://wandb.ai/) logging, for demonstration purposes. To use them you need to install W&B with `pip install wandb` and uncomment lines in the baseline codes.
-
-This will allow easy logging of training runs and evaluation episodes to online dashboards. Especially the logging of videos is handy if you wish to debug what your agent is doing!
-
-
-## Credits
-Thank you to [Anssi Kanervisto](https://github.com/Miffyli) for developing the Behavioural cloning part of the baselines, and [Costa Huang](https://github.com/vwxyzjn) for adding Wandb support.
+- `str_to_act` uses `eval()` to parse camera values. It is only fed hardcoded strings from `controllers.py`, but do not pass it untrusted input.
+- The controller's crafting sequence is timing-sensitive and was adapted from the MineRL baseline; the wait and step counts matter.
