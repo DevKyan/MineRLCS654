@@ -1,6 +1,11 @@
-wandb
-test_videos
-train_videos
-runs
-logs
-*.mp4
+# Generated files and experiments
+results/
+logs/
+runs/
+*.log
+standalone/Backups/
+standalone/__pycache__/
+*:Zone.Identifier
+
+# Local environment archive
+*.tar.gz
