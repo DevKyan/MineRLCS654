@@ -9,3 +9,4 @@ standalone/__pycache__/
 
 # Local environment archive
 *.tar.gz
+standalone/config.py
