@@ -1,0 +1,7 @@
+numpy>=1.19,<1.24
+opencv-python>=4.5,<4.9
+torch>=1.12,<2.5          # 2.4 is the last torch with Python 3.8 wheels
+stable-baselines3==1.4.0  # last version that supports gym<0.20 (MineRL 0.4.4's limit)
+tensorboard
+tqdm
+pyvirtualdisplay          # --virtual-display on headless Linux (needs Xvfb)

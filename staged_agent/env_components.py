@@ -1,0 +1,169 @@
+import copy
+import json
+
+import gym
+
+
+class PovOnlyObservation(gym.ObservationWrapper):
+    """
+    Exposes only the POV image to the learned policy while retaining
+    the complete raw observation for the controller and logging.
+    """
+
+    def __init__(self, env):
+        self.last_raw_observation = None
+        super().__init__(env)
+        self.observation_space = self.env.observation_space["pov"]
+
+    def observation(self, observation):
+        self.last_raw_observation = observation
+        return observation["pov"]
+
+
+class ActionShaping(gym.ActionWrapper):
+    """
+    Converts MineRL's large dictionary action space into a small
+    discrete action space for the learned policies.
+
+    Each action exists in two versions: with and without attack held.
+    always_attack picks which version is used, and can be switched
+    between stages.
+
+    With always_attack on, up_limit (degrees) stops attack being held
+    while the camera points more than up_limit above level, because
+    mining overhead drops sand and gravel on the agent. Choosing
+    action 0 (attack) still attacks.
+
+    pitch is the camera angle built from this wrapper's own turns
+    (negative = up), capped at +/-90 like Minecraft. Reset it to 0
+    whenever the camera has just been leveled.
+    """
+
+    def __init__(self, env, camera_angle=10, always_attack=False):
+        super().__init__(env)
+
+        self.camera_angle = camera_angle
+        self.always_attack = always_attack
+        self.up_limit = None
+        self.pitch = 0.0
+
+        self._actions = [
+            [("attack", 1)],
+            [("forward", 1)],
+            [("forward", 1), ("jump", 1)],
+            [("camera", [-self.camera_angle, 0])],
+            [("camera", [self.camera_angle, 0])],
+            [("camera", [0, self.camera_angle])],
+            [("camera", [0, -self.camera_angle])],
+        ]
+
+        self._plain = []
+        self._attacking = []
+
+        for action_definition in self._actions:
+            action = self.env.action_space.noop()
+
+            for key, value in action_definition:
+                action[key] = value
+
+            self._plain.append(action)
+
+            attacking = copy.copy(action)
+            attacking["attack"] = 1
+            self._attacking.append(attacking)
+
+        self.action_space = gym.spaces.Discrete(len(self._plain))
+
+    @property
+    def actions(self):
+        """
+        The action set currently in use (with or without attack held).
+        """
+
+        if self.always_attack:
+            return self._attacking
+
+        return self._plain
+
+    def action(self, action_index):
+        """
+        Turn a discrete action index into a MineRL action.
+
+        Also keeps track of the camera pitch, so held attack can be
+        switched off while looking steeply up.
+        """
+
+        chosen = self._plain[action_index]
+
+        # Pitch moves with each up/down turn and is capped like Minecraft's.
+        new_pitch = self.pitch + float(chosen["camera"][0])
+        self.pitch = max(-90.0, min(90.0, new_pitch))
+
+        looking_up = (
+            self.up_limit is not None
+            and self.pitch <= -self.up_limit
+        )
+
+        if self.always_attack and not looking_up:
+            return self._attacking[action_index]
+
+        return chosen
+
+
+def str_to_act(env, actions):
+    """
+    Convert a readable action string into a MineRL dictionary action.
+
+    Examples:
+        "attack"
+        "craft:planks"
+        "camera:[10,0]"
+        "attack forward"
+        ""
+    """
+
+    action = env.action_space.noop()
+
+    for command in actions.split():
+        if ":" in command:
+            key, value = command.split(":", 1)
+
+            if key == "camera":
+                action[key] = json.loads(value)
+            else:
+                action[key] = value
+        else:
+            action[command] = 1
+
+    return action
+
+
+def inventory_snapshot(raw_observation):
+    """
+    Return only nonzero inventory values as normal Python integers.
+    """
+
+    if raw_observation is None:
+        return {}
+
+    inventory = raw_observation.get("inventory", {})
+
+    return {
+        item: int(count)
+        for item, count in inventory.items()
+        if int(count) > 0
+    }
+
+
+def equipped_item_snapshot(raw_observation):
+    """
+    Return the item currently held in the main hand.
+    """
+
+    if raw_observation is None:
+        return "unknown"
+
+    equipped_items = raw_observation.get("equipped_items", {})
+    mainhand = equipped_items.get("mainhand", {})
+
+    return mainhand.get("type", "unknown")
