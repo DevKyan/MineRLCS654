@@ -23,9 +23,17 @@ class PPOAgent:
         # Only needed when a PPO policy is used.
         from stable_baselines3 import PPO
 
+        # The learning-rate and clip-range schedules are saved as Python functions,
+        # which don't load across Python versions (potato.zip was saved under 3.7).
+        # They are only used for training, so placeholders are safe here.
         self.model = PPO.load(
             model_path,
             device=device,
+            custom_objects={
+                "learning_rate": 0.0,
+                "lr_schedule": lambda _: 0.0,
+                "clip_range": lambda _: 0.0,
+            },
         )
 
         self.model.set_env(env)
