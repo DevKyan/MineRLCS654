@@ -167,7 +167,7 @@ python baselines_2021/bc_data.py --stage chop treechop diamond ironpickaxe      
 python baselines_2021/train_bc.py --stage chop --name my_chop --data all
 ```
 
-Stages: `chop`, `find_iron`, `find_diamond`. Each epoch prints validation loss next to the label entropy (it must end below it); the epoch with the lowest validation loss is kept as `outputs/bc/<stage>/<name>/model.pth`. Add `--augment` for color augmentation, `--max-updates N` to match another run's training, `--approach-weight 5` to weight the frames just before each log / iron ore / diamond the human gained (window set by `--approach-steps`, default 40). Every epoch also prints *approach accuracy* on those frames. `--evaluate MODEL.pth` only scores a saved model on the validation demos.
+Stages: `chop`, `find_iron`, `find_diamond`. Each epoch prints validation loss next to the label entropy (it must end below it); the epoch with the lowest validation loss is kept as `outputs/bc/<stage>/<name>/model.pth`. Add `--augment` for color augmentation, `--max-updates N` to match another run's training, `--approach-weight 5` to weight the frames just before each log / iron ore / diamond the human gained (window: `--approach-min` to `--approach-steps` steps before the gain, default 0-40; for chop use 60-300 to skip the ~60 steps of chopping a log by hand). Every epoch also prints *approach accuracy* on those frames. `--evaluate MODEL.pth` only scores a saved model on the validation demos.
 
 `scripts/full_bc_run.sh` runs the whole pipeline (checks, caches, three chop/iron models, evaluation, comparison).
 
