@@ -461,11 +461,25 @@ def test_tunnel_placement():
               r["end_reason"], r["reward"], r["controller_failures"], env.pickaxes_broken, fallbacks))
 
 
+def test_end_labels():
+    from evaluation import describe_env_end
+
+    def label(steps, diamond=False, reason="env_done"):
+        stats = types.SimpleNamespace(steps=steps, got_diamond=diamond)
+        return describe_env_end(reason, stats, {"MAX_EPISODE_LEN": 18000})
+
+    got = [label(5000, diamond=True), label(17977), label(18000), label(17793), label(4045),
+           label(3000, reason="budget used up in chop")]
+    want = ["diamond", "time limit", "time limit", "died", "died", "budget used up in chop"]
+    check("end labels: diamond / MineRL clock = time limit / earlier = died / others unchanged",
+          got == want, str(got))
+
+
 if __name__ == "__main__":
     for test in (test_stage_function, test_full_run, test_no_iron_policy, test_placement_fails,
                  test_tables_lost, test_segments, test_split, test_csv_and_compare, test_video,
                  test_attack_by_stage, test_turn_labels, test_relabel, test_attack_unless_up,
-                 test_tunnel_placement):
+                 test_tunnel_placement, test_end_labels):
         test()
     print("\n{} of {} checks passed".format(sum(RESULTS), len(RESULTS)))
     sys.exit(0 if all(RESULTS) else 1)

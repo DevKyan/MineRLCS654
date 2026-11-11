@@ -28,20 +28,22 @@ The inventory decides the stage; the stage decides who acts.
 
 ## Results So Far
 
-All on fixed seeds (same worlds for every run), with `models/chop_all.pth` unless noted.
+All on fixed seeds (the same worlds for every policy).
 
 | What | Result |
 |---|---|
-| Chop success (30 seeds) | `chop_all` 37%, `chop_obtain` 30%, summed-turn labels 17%, plus color augmentation 13% |
-| Furthest stage (60 seeds, `iron60_front`) | 6 episodes reached `find_iron`; seed 30 crafted an **iron pickaxe** and reached `find_diamond` |
-| Placement underground | 9 tables/furnaces placed in front in tunnels, no placement failures |
+| Chop, BC vs PPO (60 worlds, 5-log target) | BC `chop_all` 35%, baseline PPO `potato.zip` 32%: no detectable difference (paired p = 0.82) |
+| Full pipeline (210 worlds, BC chop + BC find_iron, 6-log target) | 29% enough wood, 15% reached find_iron, **5 iron pickaxes (2.4%)** |
+| Controller, once it has materials | stone pickaxe 32 of 32, iron pickaxe 5 of 5 |
+| find_iron (32 episodes) | 5 iron pickaxes, 20 ran out of time, 7 died |
 
 What we learned:
 
-- **Chopping is the biggest loss.** About half of the worlds defeat every chop model: the policy recognizes oak-like trees near spawn but not other species (acacia, dark oak) or far-away trees.
-- **Once at a tree, chopping is fast** (about 80-100 steps per log; about 60 is the bare-hand minimum).
-- **Two BC ideas did not help chopping:** labelling turns by summed camera movement (17% vs 37%) and color augmentation (13%), though augmentation rescued two worlds no other model chopped.
-- **Underground, deaths are now the main loss** (mostly late in long episodes), plus digging into water during `get_stone`.
+- **The world decides chopping more than the policy.** 52% of worlds defeated both BC and PPO: the policies recognize oak-like trees near spawn but not other species (acacia, dark oak) or far-away trees.
+- **BC matches the PPO baseline at chopping** with minutes of training instead of hours, and also supplies the find_iron policy.
+- **Two BC ideas did not help chopping:** labelling turns by summed camera movement, and color augmentation.
+- **Underground, the agent mostly runs out of time rather than dying.** It mines about one block per 70 steps (a stone pickaxe needs about 12), so iron turns up too slowly.
+- **The controller's weak points are physical:** digging fails in 39% of attempts (often into water), and 20% of episodes die while chopping (wolves, drowning, falls).
 
 ## Project Structure
 
@@ -214,7 +216,7 @@ One row per episode. Dicts and lists are stored as JSON.
 | Column | Meaning |
 |---|---|
 | `seed`, `reward`, `steps`, `wall_seconds` | The basics |
-| `end_reason` | Why it ended: `diamond`, `budget used up in <stage>`, `controller failed in <stage>: <step>`, `no policy for <stage>`, `time limit`, `env ended early (death?)` |
+| `end_reason` | Why it ended: `diamond`, `budget used up in <stage>`, `controller failed in <stage>: <step>`, `no policy for <stage>`, `time limit` (includes MineRL's clock, which ends up to 100 steps early), `died` |
 | `furthest_stage` | Furthest stage reached |
 | `stage_entered_at` | Step at which each stage was first reached |
 | `first_obtained` | Step at which each item first appeared |

@@ -28,6 +28,11 @@ from env_components import (
 
 DIAMOND_REWARD = 1024
 
+# MineRL's server runs its own mission clock, which ends episodes a few steps
+# before MAX_EPISODE_LEN (17,977-17,999 steps in our runs). Endings this close
+# to the limit are counted as the time limit.
+TIME_LIMIT_MARGIN = 100
+
 # Columns of the results CSV, one row per episode.
 FIELDS = [
     "seed",
@@ -302,7 +307,8 @@ def run_learned(stage, agent, policy_env, raw, config):
 
 def describe_env_end(end_reason, stats, config):
     """
-    When the environment ended the episode itself, say why if we can tell.
+    When the environment ended the episode itself, say why: a diamond, the
+    time limit (see TIME_LIMIT_MARGIN), or otherwise a death.
     """
 
     if end_reason != "env_done":
@@ -311,10 +317,10 @@ def describe_env_end(end_reason, stats, config):
     if stats.got_diamond:
         return "diamond"
 
-    if stats.steps >= config["MAX_EPISODE_LEN"]:
+    if stats.steps >= config["MAX_EPISODE_LEN"] - TIME_LIMIT_MARGIN:
         return "time limit"
 
-    return "env ended early (death?)"
+    return "died"
 
 
 def run_episode(seed, policies, policy_env, raw, stats, config, log=print):
