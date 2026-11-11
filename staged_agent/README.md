@@ -145,6 +145,7 @@ Plays `--episodes` episodes (default 50) on seeds `--seed-start` onward, prints 
 | `--chop-logs N` | Logs' worth of wood before crafting (default 6) |
 | `--video DIR` | Save each episode as `DIR/seed<N>.mp4`, labelled with step, stage and reward |
 | `--skip-existing` | Do nothing if the CSV already has enough episodes |
+| `--temperature T` | BC sampling temperature (default 1.0); below 1 sharpens the choice, so unsure random turns mostly disappear |
 
 Long runs: use `tmux`, keep one terminal window open, and keep the computer awake.
 
@@ -204,6 +205,7 @@ All settings live in `config` in `run_agent.py`.
 | `ATTACK_UP_LIMIT` | find_iron 45, find_diamond 45 | No held attack while looking more than this many degrees up |
 | `POLICIES` | chop `models/chop_all.pth`, find_iron `models/iron_all.pth` | Policy per learned stage |
 | `DEVICE` | `cpu` | Device for the policies |
+| `BC_TEMPERATURE` | `1.0` | BC sampling temperature (set by `--temperature`) |
 | `RESULTS_DIR` | `results` | Where CSVs go |
 | `RECORD_VIDEO_DIR` | `None` | Set by `--video` |
 | `PPO_TRAIN_ENV` | `MineRLTreechop-v0` | PPO training environment |

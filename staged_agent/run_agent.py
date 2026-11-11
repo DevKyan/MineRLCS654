@@ -30,6 +30,7 @@ config = {
     "RESULTS_DIR": "results",
     "RECORD_VIDEO_DIR": None,           # set with --video DIR
     "DEVICE": "cpu",
+    "BC_TEMPERATURE": 1.0,              # below 1 = sharper BC action choice (fewer random turns)
 
     # Stages
     "CHOP_LOGS": 6,                     # logs' worth of wood before crafting starts
@@ -95,6 +96,7 @@ def test(args):
 
     config["CHOP_LOGS"] = args.chop_logs
     config["DEVICE"] = args.device
+    config["BC_TEMPERATURE"] = args.temperature
 
     if args.video:
         config["RECORD_VIDEO_DIR"] = args.video
@@ -114,7 +116,7 @@ def test(args):
     policy_env = env_stack[0]
 
     policies = create_policies(policy_env, config)
-    print("Policies:", config["POLICIES"])
+    print("Policies:", config["POLICIES"], "| BC temperature:", config["BC_TEMPERATURE"])
 
     seeds = list(range(args.seed_start, args.seed_start + args.episodes))
 
@@ -217,6 +219,12 @@ def main():
     test_parser.add_argument(
         "--device",
         default=config["DEVICE"],
+    )
+    test_parser.add_argument(
+        "--temperature",
+        type=float,
+        default=config["BC_TEMPERATURE"],
+        help="BC sampling temperature (default 1.0; below 1 is sharper)",
     )
     test_parser.add_argument(
         "--video",

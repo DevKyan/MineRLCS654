@@ -61,7 +61,13 @@ class BCAgent:
     Adapter that gives the BC policy the same interface as PPOAgent.
     """
 
-    def __init__(self, model_path, action_space, device="cpu"):
+    def __init__(self, model_path, action_space, device="cpu", temperature=1.0):
+        # Temperature below 1 sharpens the action choice: unsure, low-probability
+        # actions (random turns) mostly disappear, confident ones stay.
+        if temperature <= 0:
+            raise ValueError("temperature must be above 0, got {}".format(temperature))
+
+        self.temperature = temperature
         self.device = th.device(device)
         self.action_space = action_space
 
@@ -99,7 +105,7 @@ class BCAgent:
         ).to(self.device)
 
         with th.no_grad():
-            logits = self.network(tensor)
+            logits = self.network(tensor) / self.temperature
             probabilities = th.softmax(
                 logits,
                 dim=1,

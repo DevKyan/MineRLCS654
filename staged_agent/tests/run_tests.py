@@ -475,11 +475,29 @@ def test_end_labels():
           got == want, str(got))
 
 
+def test_temperature():
+    import subprocess
+    import agents
+    seen = []
+    sys.modules["bc_agent"] = types.SimpleNamespace(
+        BCAgent=lambda path, space, device, temperature: seen.append((path, temperature)) or "bc agent")
+    env = types.SimpleNamespace(action_space="7 actions")
+    config = {"POLICIES": {"chop": "bc:models/chop_all.pth", "find_iron": None},
+              "DEVICE": "cpu", "BC_TEMPERATURE": 0.5}
+    policies = agents.create_policies(env, config)
+    del sys.modules["bc_agent"]
+    help_text = subprocess.run([sys.executable, "run_agent.py", "test", "--help"], cwd=str(ROOT),
+                               stdout=subprocess.PIPE, universal_newlines=True).stdout
+    check("temperature reaches the BC agent; --temperature is an option",
+          seen == [("models/chop_all.pth", 0.5)] and policies["find_iron"] is None
+          and "--temperature" in help_text, "{} / option listed: {}".format(seen, "--temperature" in help_text))
+
+
 if __name__ == "__main__":
     for test in (test_stage_function, test_full_run, test_no_iron_policy, test_placement_fails,
                  test_tables_lost, test_segments, test_split, test_csv_and_compare, test_video,
                  test_attack_by_stage, test_turn_labels, test_relabel, test_attack_unless_up,
-                 test_tunnel_placement, test_end_labels):
+                 test_tunnel_placement, test_end_labels, test_temperature):
         test()
     print("\n{} of {} checks passed".format(sum(RESULTS), len(RESULTS)))
     sys.exit(0 if all(RESULTS) else 1)

@@ -54,9 +54,10 @@ class PPOAgent:
         return int(action)
 
 
-def load_policy(spec, env, device="cpu"):
+def load_policy(spec, env, device="cpu", bc_temperature=1.0):
     """
     Build the agent described by a spec string, or return None for "none".
+    bc_temperature applies to BC policies only.
     """
 
     if not spec or spec.lower() == "none":
@@ -73,6 +74,7 @@ def load_policy(spec, env, device="cpu"):
             path,
             env.action_space,
             device=device,
+            temperature=bc_temperature,
         )
 
     if kind == "ppo":
@@ -95,6 +97,11 @@ def create_policies(env, config):
     policies = {}
 
     for stage, spec in config["POLICIES"].items():
-        policies[stage] = load_policy(spec, env, config["DEVICE"])
+        policies[stage] = load_policy(
+            spec,
+            env,
+            config["DEVICE"],
+            bc_temperature=config.get("BC_TEMPERATURE", 1.0),
+        )
 
     return policies
