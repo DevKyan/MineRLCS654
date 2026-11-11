@@ -81,3 +81,44 @@ def segment_bounds(rendered, stage):
         return (start, end) if end - start >= MIN_FRAMES else None
 
     raise ValueError("unknown stage " + repr(stage))
+
+
+def steps_to_next_gain(rendered, stage, start, count):
+    """
+    For each of `count` frames starting at `start`, the number of steps until the
+    human next gains the stage's target item, or -1 if they don't later in the
+    segment. A gain by action k shows in observation k+1 (or, for the diamond,
+    as reward k).
+
+        chop          a log (Treechop has no inventory: its reward is +1 per log)
+        find_iron     iron ore
+        find_diamond  the diamond
+    """
+
+    reward = np.asarray(rendered["reward"]).reshape(-1)
+    gained = np.zeros(count, dtype=bool)
+
+    if stage == "find_diamond":
+        gained[:] = reward[start:start + count] >= DIAMOND_REWARD
+    else:
+        item = "log" if stage == "chop" else "iron_ore"
+        counts = _inventory(rendered, item)
+
+        if counts is None:
+            # Treechop: no inventory, +1 reward per log.
+            gained[:] = reward[start:start + count] > 0
+        else:
+            after = counts[start + 1:start + count + 1]
+            before = counts[start:start + len(after)]
+            gained[:len(after)] = after > before
+
+    steps = np.full(count, -1, dtype=np.int64)
+    next_gain = -1
+
+    for j in range(count - 1, -1, -1):
+        if gained[j]:
+            next_gain = j
+        if next_gain >= 0:
+            steps[j] = next_gain - j
+
+    return steps

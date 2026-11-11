@@ -167,7 +167,7 @@ python baselines_2021/bc_data.py --stage chop treechop diamond ironpickaxe      
 python baselines_2021/train_bc.py --stage chop --name my_chop --data all
 ```
 
-Stages: `chop`, `find_iron`, `find_diamond`. Each epoch prints validation loss next to the label entropy (it must end below it); the epoch with the lowest validation loss is kept as `outputs/bc/<stage>/<name>/model.pth`. Add `--augment` for color augmentation, `--max-updates N` to match another run's training.
+Stages: `chop`, `find_iron`, `find_diamond`. Each epoch prints validation loss next to the label entropy (it must end below it); the epoch with the lowest validation loss is kept as `outputs/bc/<stage>/<name>/model.pth`. Add `--augment` for color augmentation, `--max-updates N` to match another run's training, `--approach-weight 5` to weight the frames just before each log / iron ore / diamond the human gained (window set by `--approach-steps`, default 40). Every epoch also prints *approach accuracy* on those frames. `--evaluate MODEL.pth` only scores a saved model on the validation demos.
 
 `scripts/full_bc_run.sh` runs the whole pipeline (checks, caches, three chop/iron models, evaluation, comparison).
 
@@ -311,7 +311,7 @@ Look at the `+/-` column before trusting a difference. With 30 episodes per run,
 ## Notes
 
 - **Wood budget.** Logs are only turned into planks when something needs them. Underground the agent cannot get more wood, so `CHOP_LOGS` (6) covers the wooden, stone and iron pickaxes, smelting fuel and a few replacement stone pickaxes.
-- **BC cache labels.** The current caches use summed-turn labels, which did worse for chopping. `models/chop_all.pth` and `models/iron_all.pth` were trained with the original per-frame labels (`accumulate_turns=False` in `common.dataset_action_batch_to_actions`).
+- **BC caches.** Caches use per-frame labels (as `models/chop_all.pth` and `models/iron_all.pth` were trained) and also store each frame's raw camera and key actions (`raw_camera.npy`, `raw_keys.npy`) and the steps until the human's next log / iron ore / diamond (`steps_to_gain.npy`). Caches built before this change must be rebuilt.
 - **Wolves.** Attack is held while chopping, so the agent sometimes hits a wolf and the pack kills it.
 - **Seeds.** The same seed gives the same world, but BC policies sample their actions, so an episode does not repeat exactly.
 - `str_to_act` reads camera values with `json.loads` (it used `eval()` in `standalone/`).

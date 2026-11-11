@@ -49,25 +49,51 @@ def augment_colors(x, gray_prob=0.2):
     return th.where(to_gray, gray, x).clamp(0.0, 1.0)
 
 
-def evaluate(network, frames, device, loss_function, batch_size=256, chunk_frames=200_000):
-    """Mean loss, accuracy, and accuracy per action on held-out demos."""
+def evaluate(network, frames, device, loss_function, approach_steps=40, batch_size=256, chunk_frames=200_000):
+    """Mean loss, accuracy, accuracy per action, and "approach accuracy" on held-out demos.
+
+    Approach accuracy is the accuracy on frames within approach_steps before the human
+    gains the stage's target (a log, iron ore, the diamond): the frames where their
+    moves point at the target. Returns it with the number of such frames (0 if none)."""
     network.eval()
     total_loss, n = 0.0, 0
     correct, seen = np.zeros(N_ACTIONS), np.zeros(N_ACTIONS)
+    approach_correct, approach_n = 0, 0
     with th.no_grad():
         for group in frames.chunks(np.random.default_rng(0), chunk_frames):
-            povs, actions = frames.load_chunk(group)
+            povs, actions, gains = frames.load_chunk(group, with_gain=True)
             for start in range(0, len(povs), batch_size):
                 y = actions[start:start + batch_size]
+                g = gains[start:start + batch_size]
                 logits = network(pov_to_tensor(povs[start:start + batch_size], device))
                 total_loss += loss_function(logits, th.from_numpy(y).to(device)).item() * len(y)
                 predicted = logits.argmax(1).cpu().numpy()
                 n += len(y)
                 seen += np.bincount(y, minlength=N_ACTIONS)
                 correct += np.bincount(y[predicted == y], minlength=N_ACTIONS)
+                near = (g >= 0) & (g <= approach_steps)
+                approach_n += int(near.sum())
+                approach_correct += int((predicted[near] == y[near]).sum())
     network.train()
     per_action = np.where(seen > 0, correct / np.maximum(seen, 1), np.nan)
-    return total_loss / max(n, 1), correct.sum() / max(n, 1), per_action
+    approach_acc = approach_correct / approach_n if approach_n else float("nan")
+    return total_loss / max(n, 1), correct.sum() / max(n, 1), per_action, approach_acc, approach_n
+
+
+def evaluate_saved_model(args, sources, device):
+    """--evaluate: score a saved model on this stage's validation demos, without training."""
+    _, val_frames = DemoFrames(sources, args.stage).split(args.val_fraction, args.seed)
+    network = NatureCNN((3, 64, 64), N_ACTIONS).to(device)
+    network.load_state_dict(load_checkpoint(args.evaluate, device))
+    val_loss, val_acc, per_action, approach_acc, approach_n = evaluate(
+        network, val_frames, device, nn.CrossEntropyLoss(), args.approach_steps)
+    print(f"{args.evaluate} on {args.stage} validation demos ({len(val_frames):,} frames, "
+          f"{len(val_frames.demos)} demos):")
+    print(f"  validation loss {val_loss:.3f}, accuracy {val_acc:.1%}")
+    print(f"  approach accuracy {approach_acc:.1%} on {approach_n:,} frames within "
+          f"{args.approach_steps} steps before a gain")
+    print("  per action accuracy: " + ", ".join(
+        f"{name} {acc:.0%}" for name, acc in zip(ACTION_NAMES, per_action)))
 
 
 def load_checkpoint(path, device):
@@ -98,8 +124,19 @@ def main():
                         help="frames held in RAM at once (12 KB each); each epoch shuffles the demos, "
                              "splits them into chunks of this size and shuffles the frames within a chunk")
     parser.add_argument("--device", default="auto", help="auto, cpu, or cuda")
+    parser.add_argument("--approach-steps", type=int, default=40,
+                        help="frames this many steps or fewer before the human gains the stage's target "
+                             "(log, iron ore, diamond) count as 'approach' frames")
+    parser.add_argument("--approach-weight", type=float, default=1.0,
+                        help="loss weight of approach frames (1 = no weighting; e.g. 5 to emphasise them)")
+    parser.add_argument("--evaluate", metavar="MODEL.pth",
+                        help="only score this saved model on the validation demos, then exit")
     args = parser.parse_args()
     sources = resolve_sources(args.data, args.stage)
+
+    if args.evaluate:
+        evaluate_saved_model(args, sources, pick_device(args.device))
+        return
 
     out_dir = OUTPUTS / "bc" / args.stage / args.name
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -109,7 +146,8 @@ def main():
 
     network = NatureCNN((3, 64, 64), N_ACTIONS).to(device)
     optimizer = th.optim.Adam(network.parameters(), lr=args.lr)
-    loss_function = nn.CrossEntropyLoss()
+    loss_function = nn.CrossEntropyLoss()                         # validation: plain mean
+    train_loss_function = nn.CrossEntropyLoss(reduction="none")   # training: per frame, then weighted
     start_epoch, iter_count = 0, 0
     if checkpoint_path.exists():
         checkpoint = load_checkpoint(checkpoint_path, device)
@@ -150,6 +188,9 @@ def main():
     print(f"Label entropy {baseline:.3f}: validation loss has to end below this")
     if args.augment:
         print("Color augmentation on: brightness x0.6-1.4, channel gains x0.75-1.25, 20% grayscale")
+    if args.approach_weight != 1.0:
+        print(f"Approach weighting on: frames within {args.approach_steps} steps before a gain "
+              f"count x{args.approach_weight:g}")
 
     for epoch in range(start_epoch, args.epochs):
         losses = []
@@ -158,7 +199,8 @@ def main():
         n_batches = sum(-(-frames.chunk_size(g) // args.batch_size) for g in groups)
         progress = tqdm(total=n_batches, desc=f"epoch {epoch + 1}/{args.epochs}")
         for group in groups:
-            povs, actions = frames.load_chunk(group)
+            povs, actions, gains = frames.load_chunk(group, with_gain=True)
+            weights = np.where((gains >= 0) & (gains <= args.approach_steps), args.approach_weight, 1.0)
             order = rng.permutation(len(povs))
             for start in range(0, len(order), args.batch_size):
                 ids = order[start:start + args.batch_size]
@@ -166,7 +208,9 @@ def main():
                 if args.augment:
                     x = augment_colors(x)              # training batches only; validation stays real
                 logits = network(x)
-                loss = loss_function(logits, th.from_numpy(actions[ids]).to(device))
+                per_frame = train_loss_function(logits, th.from_numpy(actions[ids]).to(device))
+                w = th.from_numpy(weights[ids].astype(np.float32)).to(device)
+                loss = (per_frame * w).sum() / w.sum()
                 optimizer.zero_grad()
                 loss.backward()
                 optimizer.step()
@@ -181,7 +225,7 @@ def main():
                     losses.clear()
                 if finished():
                     break
-            del povs, actions  # free this chunk before reading the next
+            del povs, actions, gains, weights  # free this chunk before reading the next
             if finished():
                 break
         progress.close()
@@ -191,17 +235,21 @@ def main():
                  "sources": sources, "stage": args.stage}, checkpoint_path)
         print(f"Epoch {epoch + 1} done, checkpoint saved")
         if len(val_frames):
-            val_loss, val_acc, per_action = evaluate(network, val_frames, device, loss_function)
+            val_loss, val_acc, per_action, approach_acc, approach_n = evaluate(
+                network, val_frames, device, loss_function, args.approach_steps)
             writer.add_scalar("val/loss", val_loss, iter_count)
             writer.add_scalar("val/accuracy", val_acc, iter_count)
             verdict = "below" if val_loss < baseline else "NOT below"
             print(f"  validation loss {val_loss:.3f} ({verdict} label entropy {baseline:.3f}), "
                   f"accuracy {val_acc:.1%}")
+            print(f"  approach accuracy {approach_acc:.1%} on {approach_n:,} frames within "
+                  f"{args.approach_steps} steps before a gain")
             print("  per action, accuracy / share: " + ", ".join(
                 f"{name} {acc:.0%}/{share:.0%}" for name, acc, share in zip(ACTION_NAMES, per_action, freq)))
             with open(out_dir / "metrics.jsonl", "a") as f:
                 f.write(json.dumps({"epoch": epoch + 1, "updates": iter_count, "val_loss": val_loss,
                                     "val_accuracy": float(val_acc), "label_entropy": baseline,
+                                    "approach_accuracy": None if approach_n == 0 else float(approach_acc),
                                     "per_action_accuracy": [None if np.isnan(a) else float(a)
                                                             for a in per_action]}) + "\n")
             if val_loss < best_val:

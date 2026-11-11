@@ -336,67 +336,6 @@ def test_turn_labels():
           np.array_equal(label(rand, accumulate_turns=False), original_labels(rand)))
 
 
-def test_relabel():
-    import contextlib
-    import io
-    import shutil
-    import bc_data                      # imported by test_split with stand-ins for common and tqdm
-
-    label = load_label_function()
-    root = Path(tempfile.mkdtemp())
-    data_dir, cache = root / "data", root / "cache"
-    rng = np.random.default_rng(1)
-    names, demos = ["demoB", "demoA"], {}   # MineRL's order is not alphabetical
-    for name, n in (("demoB", 30), ("demoA", 40)):
-        acts = {"camera": rng.normal(0, 4, (n, 2)), "forward": rng.integers(0, 2, n),
-                "jump": rng.integers(0, 2, n), "attack": rng.integers(0, 2, n)}
-        d = data_dir / "MineRLTreechop-v0" / name
-        d.mkdir(parents=True)
-        np.savez(d / "rendered.npz", reward=np.zeros(n), **{"action$" + k: v for k, v in acts.items()})
-        demos[name] = acts
-
-    def make_cache():
-        c = cache / "chop" / "treechop"
-        shutil.rmtree(str(c), ignore_errors=True)
-        c.mkdir(parents=True)
-        old = np.concatenate([label(demos[name], accumulate_turns=False) for name in names])
-        ends = np.zeros(len(old), dtype=bool)
-        ends[[29, 69]] = True
-        np.save(c / "action.npy", old)
-        np.save(c / "segment_end.npy", ends)
-        np.save(c / "pov.npy", np.zeros((len(old), 64, 64, 3), dtype=np.uint8))
-        (c / "info.json").write_text(json.dumps({"frames": len(old)}))
-        return c, old
-
-    bc_data.dataset_action_batch_to_actions = label
-    bc_data.DATA_DIR, bc_data.CACHE_DIR = data_dir, cache
-    sys.modules["minerl"] = types.SimpleNamespace(data=types.SimpleNamespace(
-        make=lambda *a, **k: types.SimpleNamespace(get_trajectory_names=lambda: list(names))))
-
-    c, old = make_cache()
-    with contextlib.redirect_stdout(io.StringIO()):
-        bc_data.relabel("treechop", "chop")
-    want = np.concatenate([label(demos[name]) for name in names])
-    info = json.loads((c / "info.json").read_text())
-    check("relabel: writes the new labels, keeps the old ones, tags the cache",
-          np.array_equal(np.load(c / "action.npy"), want)
-          and np.array_equal(np.load(c / "action_per_frame.npy"), old)
-          and info.get("labels") == bc_data.LABELS and info.get("valid_frames") == int((want != -1).sum()))
-
-    c, old = make_cache()
-    old[35] = 0 if old[35] != 0 else 1        # one cached label no longer matches its demo
-    np.save(c / "action.npy", old)
-    try:
-        with contextlib.redirect_stdout(io.StringIO()):
-            bc_data.relabel("treechop", "chop")
-        message = "did not refuse"
-    except SystemExit as e:
-        message = str(e)
-    check("relabel: refuses a cache that does not match, changes nothing",
-          "does not match" in message and np.array_equal(np.load(c / "action.npy"), old)
-          and not (c / "action_per_frame.npy").exists(), message[:80])
-
-
 def test_attack_unless_up():
     from env_components import ActionShaping
     from mock_minerl import MockActionSpace
@@ -493,11 +432,54 @@ def test_temperature():
           and "--temperature" in help_text, "{} / option listed: {}".format(seen, "--temperature" in help_text))
 
 
+def test_gain_steps():
+    from segments import steps_to_next_gain
+    logs = {"reward": np.zeros(7), "observation$inventory$log": np.array([0, 0, 1, 1, 1, 2, 2])}
+    cases = [
+        ("log counts", steps_to_next_gain(logs, "chop", 0, 7), [1, 0, 2, 1, 0, -1, -1]),
+        ("segment starting mid-demo", steps_to_next_gain(logs, "chop", 2, 4), [2, 1, 0, -1]),
+        ("treechop rewards", steps_to_next_gain({"reward": np.array([0, 0, 1, 0, 1])}, "chop", 0, 5),
+         [2, 1, 0, 1, 0]),
+        ("iron ore", steps_to_next_gain({"reward": np.zeros(4), "observation$inventory$iron_ore": np.array([0, 1, 1, 2])},
+                                        "find_iron", 0, 4), [0, 1, 0, -1]),
+        ("diamond reward", steps_to_next_gain({"reward": np.array([0, 0, 0, 1024, 0])}, "find_diamond", 0, 5),
+         [3, 2, 1, 0, -1]),
+    ]
+    wrong = [(name, got.tolist(), want) for name, got, want in cases if got.tolist() != want]
+    check("steps to next gain: logs, mid-demo start, treechop, iron, diamond", not wrong, str(wrong))
+
+
+def test_load_chunk_gain():
+    import bc_data
+    cache = Path(tempfile.mkdtemp())
+    d = cache / "chop" / "treechop"
+    d.mkdir(parents=True)
+    n = 40
+    np.save(d / "pov.npy", np.zeros((n, 64, 64, 3), dtype=np.uint8))
+    action = np.arange(n) % 7
+    action[::5] = -1
+    np.save(d / "action.npy", action)
+    ends = np.zeros(n, dtype=bool)
+    ends[[19, 39]] = True
+    np.save(d / "segment_end.npy", ends)
+    np.save(d / "steps_to_gain.npy", np.arange(n))
+    (d / "info.json").write_text(json.dumps({"frames": n, "labels": bc_data.LABELS}))
+    bc_data.CACHE_DIR = cache
+    frames = bc_data.DemoFrames(["treechop"], "chop")
+    povs, actions, gains = frames.load_chunk([0, 1], with_gain=True)
+    plain = frames.load_chunk([0, 1])
+    want = np.flatnonzero(action != -1)          # steps_to_gain was 0, 1, 2, ...: equals the frame index
+    check("load_chunk(with_gain=True) returns each labelled frame's steps to gain",
+          gains.tolist() == want.tolist() and actions.tolist() == action[want].tolist() and len(plain) == 2,
+          "first gains {}".format(gains[:6].tolist()))
+
+
 if __name__ == "__main__":
     for test in (test_stage_function, test_full_run, test_no_iron_policy, test_placement_fails,
                  test_tables_lost, test_segments, test_split, test_csv_and_compare, test_video,
-                 test_attack_by_stage, test_turn_labels, test_relabel, test_attack_unless_up,
-                 test_tunnel_placement, test_end_labels, test_temperature):
+                 test_attack_by_stage, test_turn_labels, test_attack_unless_up,
+                 test_tunnel_placement, test_end_labels, test_temperature, test_gain_steps,
+                 test_load_chunk_gain):
         test()
     print("\n{} of {} checks passed".format(sum(RESULTS), len(RESULTS)))
     sys.exit(0 if all(RESULTS) else 1)

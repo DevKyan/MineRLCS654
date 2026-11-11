@@ -10,7 +10,7 @@ import numpy as np
 from tqdm import tqdm
 
 from common import DATA_DIR, dataset_action_batch_to_actions
-from segments import SOURCES_FOR_STAGE, STAGES, segment_bounds
+from segments import SOURCES_FOR_STAGE, STAGES, segment_bounds, steps_to_next_gain
 
 # BC_CACHE points training at a copy elsewhere, e.g. on a faster local disk
 CACHE_DIR = Path(os.environ.get("BC_CACHE", DATA_DIR / "bc_cache"))
@@ -20,7 +20,7 @@ SOURCES = {
     "ironpickaxe": "MineRLObtainIronPickaxe-v0",
 }
 ACTION_KEYS = ["attack", "camera", "forward", "jump"]  # what dataset_action_batch_to_actions reads
-LABELS = "turns summed to 10 degrees"  # label rule, recorded in each cache's info.json
+LABELS = "per-frame"  # label rule recorded in each cache's info.json (a turn only if >5 degrees in that frame)
 
 
 def trajectory_dirs(source):
@@ -64,6 +64,7 @@ def build(source, stage):
     dirs = trajectory_dirs(source)
     bounds = {d.name: segment_bounds(np.load(d / "rendered.npz"), stage) for d in dirs}
     bounds = {name: b for name, b in bounds.items() if b is not None}
+    demo_dirs = {d.name: d for d in dirs}
     capacity = sum(end - start for start, end in bounds.values())
     if capacity == 0:
         raise SystemExit(f"{stage}/{source}: no demo has a {stage} segment")
@@ -75,6 +76,9 @@ def build(source, stage):
     action = np.full(capacity, -1, dtype=np.int64)
     reward = np.zeros(capacity, dtype=np.float32)
     segment_end = np.zeros(capacity, dtype=bool)
+    raw_camera = np.zeros((capacity, 2), dtype=np.float32)      # pitch, yaw change per frame
+    raw_keys = np.zeros((capacity, 3), dtype=np.int8)           # forward, jump, attack
+    steps_to_gain = np.full(capacity, -1, dtype=np.int64)       # steps until the next log / ore / diamond
 
     # load_data reads one demo in order; it checks every dataset folder in
     # data_dir, so don't leave half-downloaded zips in data/ while this runs.
@@ -100,7 +104,13 @@ def build(source, stage):
             skipped += 1
             continue
         pov[n:n + t] = np.stack(frames)
-        action[n:n + t] = dataset_action_batch_to_actions({k: np.array(v) for k, v in acts.items()})
+        batch = {k: np.array(v) for k, v in acts.items()}
+        action[n:n + t] = dataset_action_batch_to_actions(batch, accumulate_turns=False)
+        raw_camera[n:n + t] = np.asarray(batch["camera"], dtype=np.float32).reshape(t, 2)
+        for column, key in enumerate(("forward", "jump", "attack")):
+            raw_keys[n:n + t, column] = np.asarray(batch[key]).reshape(t)
+        rendered = np.load(demo_dirs[name] / "rendered.npz")
+        steps_to_gain[n:n + t] = steps_to_next_gain(rendered, stage, start, t)
         reward[n:n + t] = rews
         segment_end[n + t - 1] = True
         n += t
@@ -110,6 +120,9 @@ def build(source, stage):
     np.save(tmp / "action.npy", action[:n])
     np.save(tmp / "reward.npy", reward[:n])
     np.save(tmp / "segment_end.npy", segment_end[:n])
+    np.save(tmp / "raw_camera.npy", raw_camera[:n])
+    np.save(tmp / "raw_keys.npy", raw_keys[:n])
+    np.save(tmp / "steps_to_gain.npy", steps_to_gain[:n])
     info = {"source": SOURCES[source], "stage": stage, "frames": n,
             "valid_frames": int((action[:n] != -1).sum()),
             "demos": int(segment_end[:n].sum()), "skipped_demos": skipped, "labels": LABELS}
@@ -132,7 +145,7 @@ class DemoFrames:
     """
 
     def __init__(self, sources, stage="chop"):
-        self.povs, self.rows = [], []
+        self.povs, self.rows, self.gains = [], [], []
         self.demos = []  # (source index, first frame, end frame, labelled frames)
         for s, source in enumerate(sources):
             d = CACHE_DIR / stage / source
@@ -140,8 +153,10 @@ class DemoFrames:
                 raise SystemExit(f"No cache for {stage}/{source}; run: "
                                  f"python baselines_2021/bc_data.py --stage {stage} {source}")
             if json.loads((d / "info.json").read_text()).get("labels") != LABELS:
-                print(f"WARNING: {stage}/{source} has old per-frame labels (almost no turns); run: "
-                      f"python baselines_2021/bc_data.py --stage {stage} --relabel {source}")
+                print(f"WARNING: {stage}/{source} was built with another label rule; rebuild it: delete "
+                      f"{d} and run: python baselines_2021/bc_data.py --stage {stage} {source}")
+            gain_path = d / "steps_to_gain.npy"
+            self.gains.append(np.load(gain_path) if gain_path.exists() else None)
             n = json.loads((d / "info.json").read_text())["frames"]
             self.povs.append(np.load(d / "pov.npy", mmap_mode="r")[:n])
             action = np.load(d / "action.npy")
@@ -197,10 +212,13 @@ class DemoFrames:
     def chunk_size(self, group):
         return sum(self.demos[i][3] for i in group)
 
-    def load_chunk(self, group):
-        """Labelled frames (N, 64, 64, 3) and actions (N,) of these demos, read into RAM."""
+    def load_chunk(self, group, with_gain=False):
+        """Labelled frames (N, 64, 64, 3) and actions (N,) of these demos, read into RAM.
+        With with_gain=True, also steps until the human's next gain (-1: none; also -1
+        for caches built before this was stored)."""
         povs = np.empty((self.chunk_size(group), 64, 64, 3), dtype=np.uint8)
         actions = np.empty(len(povs), dtype=np.int64)
+        gains = np.full(len(povs), -1, dtype=np.int64)
         n = 0
         for i in sorted(group):  # file order: sequential reads
             s, start, end, labelled = self.demos[i]
@@ -208,70 +226,12 @@ class DemoFrames:
             r = rows[np.searchsorted(rows, start):np.searchsorted(rows, end)]
             povs[n:n + labelled] = self.povs[s][start:end][r - start]
             actions[n:n + labelled] = action[r]
+            if self.gains[s] is not None:
+                gains[n:n + labelled] = self.gains[s][r]
             n += labelled
+        if with_gain:
+            return povs, actions, gains
         return povs, actions
-
-
-def relabel(source, stage):
-    """Recompute an existing cache's labels with the current rule, reading the raw actions
-    from each demo's rendered.npz (no video decoding: minutes instead of a rebuild).
-
-    This is only safe if the cache lines up with the demos frame for frame, so it first
-    recomputes the OLD per-frame labels and checks they equal the cached ones in every
-    demo. If any demo differs, nothing is written and the cache has to be rebuilt."""
-    import minerl  # same demo order as build()
-
-    d = CACHE_DIR / stage / source
-    if not (d / "info.json").exists():
-        raise SystemExit(f"No cache for {stage}/{source}")
-    info = json.loads((d / "info.json").read_text())
-    if info.get("labels") == LABELS:
-        print(f"{stage}/{source}: labels already up to date")
-        return
-    backup = d / "action_per_frame.npy"
-    old = np.load(backup if backup.exists() else d / "action.npy")
-    ends = np.flatnonzero(np.load(d / "segment_end.npy")) + 1
-    starts = np.concatenate([[0], ends[:-1]]).astype(int)
-
-    def refuse(why):
-        raise SystemExit(f"{stage}/{source}: {why}; nothing written. Rebuild instead: delete {d} "
-                         f"and run: python baselines_2021/bc_data.py --stage {stage} {source}")
-
-    data = minerl.data.make(SOURCES[source], data_dir=str(DATA_DIR), num_workers=1)
-    new, k = np.full(len(old), -1, dtype=np.int64), 0
-    for name in data.get_trajectory_names():
-        r = np.load(DATA_DIR / SOURCES[source] / name / "rendered.npz")
-        bounds = segment_bounds(r, stage)
-        if bounds is None or bounds[1] - bounds[0] < 2:
-            continue
-        if k >= len(starts):
-            refuse("found more demos than the cache holds")
-        start, end = bounds
-        acts = {key: r["action$" + key][start:end] for key in ACTION_KEYS}
-        a, b = starts[k], ends[k]
-        if b - a != end - start:
-            refuse(f"demo {name} has {end - start} frames, the cache has {b - a}")
-        if not np.array_equal(dataset_action_batch_to_actions(acts, accumulate_turns=False), old[a:b]):
-            refuse(f"demo {name} does not match the cached labels")
-        new[a:b] = dataset_action_batch_to_actions(acts)
-        k += 1
-    if k != len(starts):
-        refuse(f"the cache has {len(starts)} demos but only {k} were found")
-
-    if not backup.exists():
-        (d / "action.npy").rename(backup)
-    np.save(d / "action.npy", new)
-    info.update(labels=LABELS, valid_frames=int((new != -1).sum()))
-    (d / "info.json").write_text(json.dumps(info, indent=2))
-
-    def share(labels):
-        valid = labels[labels != -1]
-        return np.bincount(valid, minlength=7) / max(len(valid), 1)
-
-    names = ["attack", "forward", "fwd+jump", "cam up", "cam down", "cam right", "cam left"]
-    print(f"{stage}/{source}: relabelled {k} demos (all matched the cache). Label share, old -> new:")
-    for name, before, after in zip(names, share(old), share(new)):
-        print(f"   {name:<10} {before:6.1%} -> {after:6.1%}")
 
 
 def main():
@@ -279,8 +239,6 @@ def main():
     parser.add_argument("sources", nargs="+", choices=list(SOURCES))
     parser.add_argument("--stage", default="chop", choices=STAGES, help="which learned stage to cut out")
     parser.add_argument("--stats", action="store_true", help="print how much each source keeps, cache nothing")
-    parser.add_argument("--relabel", action="store_true",
-                        help="recompute an existing cache's labels from rendered.npz (no video decoding)")
     args = parser.parse_args()
     for source in args.sources:
         if source not in SOURCES_FOR_STAGE[args.stage]:
@@ -288,8 +246,6 @@ def main():
             continue
         if args.stats:
             print_stats(source, args.stage)
-        elif args.relabel:
-            relabel(source, args.stage)
         else:
             build(source, args.stage)
 
