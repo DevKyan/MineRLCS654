@@ -42,12 +42,14 @@ class MockActionSpace:
 
 class MockMineRL:
     def __init__(self, table_drops_itself=True, place_always_fails=False,
-                 ticks_per_log=60, blocks_per_ore=9, ticks_per_diamond=400, stone_pickaxe_uses=None):
+                 ticks_per_log=60, blocks_per_ore=9, ticks_per_diamond=400, stone_pickaxe_uses=None,
+                 stuck_digging=0):
         self.table_drops_itself = table_drops_itself
         self.place_always_fails = place_always_fails
         self.ticks = {"log": ticks_per_log, "diamond": ticks_per_diamond}
         self.blocks_per_ore = blocks_per_ore            # tunnelling: every Nth stone block is iron ore
         self.stone_pickaxe_uses = stone_pickaxe_uses    # None: never wears out
+        self.stuck_digging = stuck_digging              # the first N spots dug at won't break (like water)
         self.observation_space = {"pov": "64x64x3 image"}
         self.action_space = MockActionSpace()
         self.seeded_with = None
@@ -91,6 +93,7 @@ class MockMineRL:
         self.progress, self.rewarded, self.done = 0, set(), False
         self.yaw, self.in_tunnel, self.front = 0.0, False, {}   # front: facing quadrant -> block ahead
         self.mined, self.pickaxe_uses, self.pickaxes_broken = 0, 0, 0
+        self.stuck_left, self.spot_stuck, self.moved = self.stuck_digging, False, True
         self._shown_inventory, self._shown_equipped = dict(self.inv), self.equipped
         return self._obs()
 
@@ -115,8 +118,11 @@ class MockMineRL:
             self.jumped_at = self.t
         if a["forward"]:                       # walked off: placed blocks are left behind
             self.placed, self.near, self.front = [], set(), {}
+            self.moved = True
             if self.depth >= 3:
                 self.in_tunnel = True           # 2 blocks high: no room to jump-place
+            else:
+                self.depth = 0                  # climbed out of a shallow hole onto the surface
 
         if a["craft"] != "none" and a["craft"] in CRAFT:
             amount = self._make(CRAFT[a["craft"]])
@@ -148,8 +154,12 @@ class MockMineRL:
         if a["attack"]:
             self.progress += 1
             if self.pitch >= 80:                # breaking the block under the player
+                if self.moved:                  # first dig at a new spot
+                    self.spot_stuck = self.stuck_left > 0
+                    self.stuck_left = max(0, self.stuck_left - 1)
+                    self.moved = False
                 block = self._below()
-                can_break = block != "stone" or self.equipped in PICKAXES
+                can_break = (block != "stone" or self.equipped in PICKAXES) and not self.spot_stuck
                 if can_break and self.progress >= BREAK_TICKS[block]:
                     self.progress = 0
                     if self.placed:

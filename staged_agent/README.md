@@ -14,7 +14,7 @@ The inventory decides the stage; the stage decides who acts.
 |---|---|---|
 | `chop` | learned policy | enough wood (`CHOP_LOGS` logs' worth) |
 | `craft_wood` | controller | wooden pickaxe crafted |
-| `get_stone` | controller (digs straight down) | at least 11 cobblestone |
+| `get_stone` | controller (digs straight down; if digging stalls, moves and retries, up to 3 spots) | at least 11 cobblestone |
 | `craft_stone` | controller | stone pickaxe (and furnace) crafted |
 | `find_iron` | learned policy | at least 3 iron ore |
 | `craft_iron` | controller | iron pickaxe crafted (smelts the ore first) |

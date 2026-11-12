@@ -474,12 +474,32 @@ def test_load_chunk_gain():
           "first gains {}".format(gains[:6].tolist()))
 
 
+def test_dig_recovery():
+    config = dict(CONFIG, CHOP_LOGS=6)
+
+    lines = []
+    policy_env, raw, stats = wrap_env(MockMineRL(stuck_digging=1), config["MAX_EPISODE_LEN"])
+    r = run_episode(0, all_policies(), policy_env, raw, stats, config, log=lines.append)
+    stalls = sum("digging stalled" in line for line in lines)
+    check("dig recovery: a stuck spot is left behind, digging resumes elsewhere, run reaches diamond",
+          r["end_reason"] == "diamond" and r["controller_failures"] == {} and stalls == 1,
+          "{} / failures {} / stalls {}".format(r["end_reason"], r["controller_failures"], stalls))
+
+    lines = []
+    policy_env, raw, stats = wrap_env(MockMineRL(stuck_digging=100), config["MAX_EPISODE_LEN"])
+    r = run_episode(0, all_policies(), policy_env, raw, stats, config, log=lines.append)
+    check("dig recovery: every spot stuck -> gives up after 3 attempts with the usual message",
+          r["end_reason"] == "controller failed in get_stone: dig for cobblestone (0 of 11)"
+          and any("attempt 3 of 3" in line for line in lines) and r["reward"] == 19,
+          "{} / reward {}".format(r["end_reason"], r["reward"]))
+
+
 if __name__ == "__main__":
     for test in (test_stage_function, test_full_run, test_no_iron_policy, test_placement_fails,
                  test_tables_lost, test_segments, test_split, test_csv_and_compare, test_video,
                  test_attack_by_stage, test_turn_labels, test_attack_unless_up,
                  test_tunnel_placement, test_end_labels, test_temperature, test_gain_steps,
-                 test_load_chunk_gain):
+                 test_load_chunk_gain, test_dig_recovery):
         test()
     print("\n{} of {} checks passed".format(sum(RESULTS), len(RESULTS)))
     sys.exit(0 if all(RESULTS) else 1)

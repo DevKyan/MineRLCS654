@@ -402,12 +402,32 @@ class ScriptController:
 
         return self.equip("wooden_pickaxe")
 
-    def get_stone(self, max_steps=1000):
+    def total_items(self):
+        return sum(self.inventory().values())
+
+    def climb_out(self, steps=40):
+        """
+        Leave the current spot: turn 90 degrees from the last direction, then hold
+        forward + jump (climbs out of a shallow hole one block at a time, swims in water).
+        """
+
+        self.look_level()
+        self.repeat("camera:[0,10]", 9)
+        self.repeat("forward jump", steps)
+        self.wait(10)
+
+    def get_stone(self, max_steps=1000, stall_steps=200, attempts=3):
         """
         Dig straight down until there is enough cobblestone for the stone tools.
 
         The first block broken is usually the table we stand on, which drops
         back into the inventory.
+
+        If nothing new reaches the inventory for stall_steps steps, digging is
+        stuck (in water mining is about 25 times slower; standing on the edge of
+        the hole, the agent digs out of reach). Then climb out, move to a new
+        spot and dig again, up to `attempts` times. Normal digging never pauses
+        that long: the table takes about 75 steps, stone about 23 per block.
         """
 
         if not self.equip_best_pickaxe():
@@ -415,18 +435,41 @@ class ScriptController:
 
         # Digging breaks whatever we stand on.
         self.placed_here.clear()
-        self.look_down()
 
         target = stages.COBBLE_FOR_STONE_TOOLS
 
-        for _ in range(max_steps):
-            self.step("attack")
+        for attempt in range(1, attempts + 1):
+            if attempt > 1:
+                self.log("  digging stalled; moving to a new spot (attempt {} of {})".format(attempt, attempts))
+                self.climb_out()
 
-            if self.count("cobblestone") >= target:
-                return True
+                if self.done:
+                    return False
 
-            if self.done:
-                return False
+            self.look_down()
+
+            items = self.total_items()
+            steps_without_progress = 0
+
+            for _ in range(max_steps):
+                self.step("attack")
+
+                if self.count("cobblestone") >= target:
+                    return True
+
+                if self.done:
+                    return False
+
+                now = self.total_items()
+
+                if now > items:
+                    items = now
+                    steps_without_progress = 0
+                else:
+                    steps_without_progress += 1
+
+                if steps_without_progress >= stall_steps:
+                    break
 
         return self.fail("dig for cobblestone ({} of {})".format(self.count("cobblestone"), target))
 
