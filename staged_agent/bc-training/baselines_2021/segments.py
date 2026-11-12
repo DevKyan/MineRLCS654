@@ -83,6 +83,33 @@ def segment_bounds(rendered, stage):
     raise ValueError("unknown stage " + repr(stage))
 
 
+# Frame stacks use frames t, t-4, t-8, ... (must match STACK_SPACING in env_components.py).
+STACK_SPACING = 4
+
+
+def stack_indices(positions, starts, n_frames, spacing=STACK_SPACING):
+    """
+    For each frame position, the positions of its stack, newest first: t, t-spacing,
+    t-2*spacing, ... but never before the first frame of its demo (that frame is
+    repeated instead, as the agent does at the start of a stage).
+    """
+
+    positions = np.asarray(positions).reshape(-1, 1)
+    starts = np.asarray(starts).reshape(-1, 1)
+    offsets = spacing * np.arange(n_frames).reshape(1, -1)
+    return np.maximum(positions - offsets, starts)
+
+
+def gather_stack(block, positions, starts, n_frames, spacing=STACK_SPACING):
+    """
+    Frames (N, H, W, 3 * n_frames): each frame's stack, newest first, joined on the
+    color axis. With n_frames=1 this is just block[positions].
+    """
+
+    idx = stack_indices(positions, starts, n_frames, spacing)
+    return np.concatenate([block[idx[:, k]] for k in range(n_frames)], axis=-1)
+
+
 def steps_to_next_gain(rendered, stage, start, count):
     """
     For each of `count` frames starting at `start`, the number of steps until the

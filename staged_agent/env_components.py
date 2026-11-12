@@ -2,6 +2,23 @@ import copy
 import json
 
 import gym
+import numpy as np
+
+# Frame stacks use frames t, t-4, t-8, ... (must match STACK_SPACING in
+# bc-training/baselines_2021/segments.py, used when training).
+STACK_SPACING = 4
+
+
+def stacked_frames(history, n_frames, spacing=STACK_SPACING):
+    """
+    Join the newest frame with the frames `spacing`, 2*spacing, ... steps earlier
+    (newest first) on the color axis. Until enough history exists, the earliest
+    frame is repeated, as in training.
+    """
+
+    newest = len(history) - 1
+    picks = [history[max(newest - k * spacing, 0)] for k in range(n_frames)]
+    return np.concatenate(picks, axis=-1)
 
 
 class PovOnlyObservation(gym.ObservationWrapper):

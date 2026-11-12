@@ -9,7 +9,7 @@ from tqdm import tqdm
 
 from bc_data import DemoFrames
 from common import N_ACTIONS, OUTPUTS, NatureCNN, pick_device, pov_to_tensor
-from segments import SOURCES_FOR_STAGE, STAGES
+from segments import SOURCES_FOR_STAGE, STAGES, gather_stack
 
 ACTION_NAMES = ["attack", "forward", "fwd+jump", "cam up", "cam down", "cam right", "cam left"]
 
@@ -50,7 +50,7 @@ def augment_colors(x, gray_prob=0.2):
 
 
 def evaluate(network, frames, device, loss_function, approach_steps=40, approach_min=0,
-             batch_size=256, chunk_frames=200_000):
+             batch_size=256, chunk_frames=200_000, n_frames=1):
     """Mean loss, accuracy, accuracy per action, and "approach accuracy" on held-out demos.
 
     Approach accuracy is the accuracy on frames within approach_steps before the human
@@ -61,12 +61,20 @@ def evaluate(network, frames, device, loss_function, approach_steps=40, approach
     correct, seen = np.zeros(N_ACTIONS), np.zeros(N_ACTIONS)
     approach_correct, approach_n = 0, 0
     with th.no_grad():
-        for group in frames.chunks(np.random.default_rng(0), chunk_frames):
-            povs, actions, gains = frames.load_chunk(group, with_gain=True)
-            for start in range(0, len(povs), batch_size):
+        for group in frames.chunks(np.random.default_rng(0), chunk_frames if n_frames == 1 else chunk_frames // 2):
+            if n_frames == 1:
+                povs, actions, gains = frames.load_chunk(group, with_gain=True)
+            else:
+                block, positions, starts, actions, gains = frames.load_chunk_frames(group)
+            for start in range(0, len(actions), batch_size):
                 y = actions[start:start + batch_size]
                 g = gains[start:start + batch_size]
-                logits = network(pov_to_tensor(povs[start:start + batch_size], device))
+                if n_frames == 1:
+                    images = povs[start:start + batch_size]
+                else:
+                    images = gather_stack(block, positions[start:start + batch_size],
+                                          starts[start:start + batch_size], n_frames)
+                logits = network(pov_to_tensor(images, device))
                 total_loss += loss_function(logits, th.from_numpy(y).to(device)).item() * len(y)
                 predicted = logits.argmax(1).cpu().numpy()
                 n += len(y)
@@ -84,10 +92,14 @@ def evaluate(network, frames, device, loss_function, approach_steps=40, approach
 def evaluate_saved_model(args, sources, device):
     """--evaluate: score a saved model on this stage's validation demos, without training."""
     _, val_frames = DemoFrames(sources, args.stage).split(args.val_fraction, args.seed)
-    network = NatureCNN((3, 64, 64), N_ACTIONS).to(device)
-    network.load_state_dict(load_checkpoint(args.evaluate, device))
+    state = load_checkpoint(args.evaluate, device)
+    n_frames = state["cnn.0.weight"].shape[1] // 3     # 3 color channels per stacked frame
+    network = NatureCNN((3 * n_frames, 64, 64), N_ACTIONS).to(device)
+    network.load_state_dict(state)
+    print(f"{args.evaluate}: stack of {n_frames} frame(s)")
     val_loss, val_acc, per_action, approach_acc, approach_n = evaluate(
-        network, val_frames, device, nn.CrossEntropyLoss(), args.approach_steps, args.approach_min)
+        network, val_frames, device, nn.CrossEntropyLoss(), args.approach_steps, args.approach_min,
+        n_frames=n_frames)
     print(f"{args.evaluate} on {args.stage} validation demos ({len(val_frames):,} frames, "
           f"{len(val_frames.demos)} demos):")
     print(f"  validation loss {val_loss:.3f}, accuracy {val_acc:.1%}")
@@ -112,6 +124,8 @@ def main():
     parser.add_argument("--data", default=None,
                         help="comma-separated sources or 'all' (default: treechop for chop, all otherwise)")
     parser.add_argument("--val-fraction", type=float, default=0.1, help="share of demos held out for validation")
+    parser.add_argument("--stack", type=int, default=1,
+                        help="frames per input: the current one plus frames 4, 8, ... steps earlier (default 1)")
     parser.add_argument("--augment", action="store_true",
                         help="randomly recolor training images (brightness, color gains, some grayscale)")
     parser.add_argument("--epochs", type=int, default=3)
@@ -148,7 +162,9 @@ def main():
     device = pick_device(args.device)
     th.manual_seed(args.seed)
 
-    network = NatureCNN((3, 64, 64), N_ACTIONS).to(device)
+    if args.stack > 1 and args.augment:
+        raise SystemExit("--augment works on 3-channel images only; leave it off with --stack")
+    network = NatureCNN((3 * args.stack, 64, 64), N_ACTIONS).to(device)
     optimizer = th.optim.Adam(network.parameters(), lr=args.lr)
     loss_function = nn.CrossEntropyLoss()                         # validation: plain mean
     train_loss_function = nn.CrossEntropyLoss(reduction="none")   # training: per frame, then weighted
@@ -192,6 +208,8 @@ def main():
     print(f"Label entropy {baseline:.3f}: validation loss has to end below this")
     if args.augment:
         print("Color augmentation on: brightness x0.6-1.4, channel gains x0.75-1.25, 20% grayscale")
+    if args.stack > 1:
+        print(f"Frame stacking on: {args.stack} frames per input (now and every 4 steps back)")
     if args.approach_weight != 1.0:
         print(f"Approach weighting on: frames {args.approach_min}-{args.approach_steps} steps before a gain "
               f"count x{args.approach_weight:g}")
@@ -199,17 +217,25 @@ def main():
     for epoch in range(start_epoch, args.epochs):
         losses = []
         rng = np.random.default_rng([args.seed, epoch])
-        groups = frames.chunks(rng, args.chunk_frames)
+        # Stacks are built from whole-demo blocks (labelled and unlabelled frames): halve the chunk.
+        groups = frames.chunks(rng, args.chunk_frames if args.stack == 1 else args.chunk_frames // 2)
         n_batches = sum(-(-frames.chunk_size(g) // args.batch_size) for g in groups)
         progress = tqdm(total=n_batches, desc=f"epoch {epoch + 1}/{args.epochs}")
         for group in groups:
-            povs, actions, gains = frames.load_chunk(group, with_gain=True)
+            povs = block = positions = starts = None
+            if args.stack == 1:
+                povs, actions, gains = frames.load_chunk(group, with_gain=True)
+            else:
+                block, positions, starts, actions, gains = frames.load_chunk_frames(group)
             approach = (gains >= max(args.approach_min, 0)) & (gains <= args.approach_steps)
             weights = np.where(approach, args.approach_weight, 1.0)
-            order = rng.permutation(len(povs))
+            order = rng.permutation(len(actions))
             for start in range(0, len(order), args.batch_size):
                 ids = order[start:start + args.batch_size]
-                x = pov_to_tensor(povs[ids], device)
+                if args.stack == 1:
+                    x = pov_to_tensor(povs[ids], device)
+                else:
+                    x = pov_to_tensor(gather_stack(block, positions[ids], starts[ids], args.stack), device)
                 if args.augment:
                     x = augment_colors(x)              # training batches only; validation stays real
                 logits = network(x)
@@ -230,7 +256,7 @@ def main():
                     losses.clear()
                 if finished():
                     break
-            del povs, actions, gains, weights  # free this chunk before reading the next
+            del povs, block, positions, starts, actions, gains, weights  # free this chunk before reading the next
             if finished():
                 break
         progress.close()
@@ -241,7 +267,8 @@ def main():
         print(f"Epoch {epoch + 1} done, checkpoint saved")
         if len(val_frames):
             val_loss, val_acc, per_action, approach_acc, approach_n = evaluate(
-                network, val_frames, device, loss_function, args.approach_steps, args.approach_min)
+                network, val_frames, device, loss_function, args.approach_steps, args.approach_min,
+                n_frames=args.stack)
             writer.add_scalar("val/loss", val_loss, iter_count)
             writer.add_scalar("val/accuracy", val_acc, iter_count)
             verdict = "below" if val_loss < baseline else "NOT below"

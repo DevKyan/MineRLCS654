@@ -233,6 +233,33 @@ class DemoFrames:
             return povs, actions, gains
         return povs, actions
 
+    def load_chunk_frames(self, group):
+        """All frames of these demos (labelled or not) in one block (M, 64, 64, 3), plus for
+        each labelled frame: its position in the block, the block position of its demo's
+        first frame, its action and steps to the next gain. Frame stacks are then built
+        batch by batch (segments.gather_stack) instead of storing every stack."""
+        total = sum(self.demos[i][2] - self.demos[i][1] for i in group)
+        block = np.empty((total, 64, 64, 3), dtype=np.uint8)
+        labelled_total = self.chunk_size(group)
+        positions = np.empty(labelled_total, dtype=np.int64)
+        starts = np.empty(labelled_total, dtype=np.int64)
+        actions = np.empty(labelled_total, dtype=np.int64)
+        gains = np.full(labelled_total, -1, dtype=np.int64)
+        b, n = 0, 0
+        for i in sorted(group):  # file order: sequential reads
+            s, start, end, labelled = self.demos[i]
+            rows, action = self.rows[s]
+            r = rows[np.searchsorted(rows, start):np.searchsorted(rows, end)]
+            block[b:b + end - start] = self.povs[s][start:end]
+            positions[n:n + labelled] = b + (r - start)
+            starts[n:n + labelled] = b
+            actions[n:n + labelled] = action[r]
+            if self.gains[s] is not None:
+                gains[n:n + labelled] = self.gains[s][r]
+            b += end - start
+            n += labelled
+        return block, positions, starts, actions, gains
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

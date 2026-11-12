@@ -494,12 +494,64 @@ def test_dig_recovery():
           "{} / reward {}".format(r["end_reason"], r["reward"]))
 
 
+def test_stack_indices():
+    from segments import stack_indices
+    got = stack_indices([0, 5, 13], [0, 0, 10], 4).tolist()
+    want = [[0, 0, 0, 0], [5, 1, 0, 0], [13, 10, 10, 10]]
+    check("frame stack indices: newest first, every 4 steps, never before the demo start", got == want, str(got))
+
+
+def test_stack_consistency():
+    from segments import STACK_SPACING as train_spacing, gather_stack
+    from env_components import STACK_SPACING as play_spacing, stacked_frames
+    block = np.stack([np.full((2, 2, 3), i, dtype=np.uint8) for i in range(21)])
+    keep = (4 - 1) * play_spacing + 1                    # what BCAgent keeps
+    bad = []
+    for p in (0, 3, 7, 12, 13, 20):
+        trained = gather_stack(block, [p], [0], 4)[0]
+        history = list(block[:p + 1])[-keep:]
+        played = stacked_frames(history, 4)
+        if not np.array_equal(trained, played):
+            bad.append((p, trained[0, 0, ::3].tolist(), played[0, 0, ::3].tolist()))
+    check("frame stacks: training and play build the same stack (spacing {} = {})".format(train_spacing, play_spacing),
+          not bad and train_spacing == play_spacing, str(bad))
+
+
+def test_load_chunk_frames():
+    import bc_data
+    cache = Path(tempfile.mkdtemp())
+    d = cache / "chop" / "treechop"
+    d.mkdir(parents=True)
+    n = 40
+    pov = np.zeros((n, 64, 64, 3), dtype=np.uint8)
+    pov[:, 0, 0, 0] = np.arange(n)                       # each frame carries its own index
+    np.save(d / "pov.npy", pov)
+    action = np.arange(n) % 7
+    action[::5] = -1
+    np.save(d / "action.npy", action)
+    ends = np.zeros(n, dtype=bool)
+    ends[[19, 39]] = True
+    np.save(d / "segment_end.npy", ends)
+    np.save(d / "steps_to_gain.npy", np.arange(n))
+    (d / "info.json").write_text(json.dumps({"frames": n, "labels": bc_data.LABELS}))
+    bc_data.CACHE_DIR = cache
+    frames = bc_data.DemoFrames(["treechop"], "chop")
+    block, positions, starts, actions, gains = frames.load_chunk_frames([0, 1])
+    labelled = np.flatnonzero(action != -1)
+    ok = (len(block) == n and block[positions, 0, 0, 0].tolist() == labelled.tolist()
+          and set(starts.tolist()) == {0, 20} and actions.tolist() == action[labelled].tolist()
+          and gains.tolist() == labelled.tolist())
+    check("load_chunk_frames: whole-demo block, labelled positions, demo starts", ok,
+          "block {} / starts {}".format(len(block), sorted(set(starts.tolist()))))
+
+
 if __name__ == "__main__":
     for test in (test_stage_function, test_full_run, test_no_iron_policy, test_placement_fails,
                  test_tables_lost, test_segments, test_split, test_csv_and_compare, test_video,
                  test_attack_by_stage, test_turn_labels, test_attack_unless_up,
                  test_tunnel_placement, test_end_labels, test_temperature, test_gain_steps,
-                 test_load_chunk_gain, test_dig_recovery):
+                 test_load_chunk_gain, test_dig_recovery, test_stack_indices, test_stack_consistency,
+                 test_load_chunk_frames):
         test()
     print("\n{} of {} checks passed".format(sum(RESULTS), len(RESULTS)))
     sys.exit(0 if all(RESULTS) else 1)

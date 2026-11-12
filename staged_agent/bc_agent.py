@@ -2,6 +2,8 @@ import numpy as np
 import torch as th
 from torch import nn
 
+from env_components import STACK_SPACING, stacked_frames
+
 
 class NatureCNN(nn.Module):
     """
@@ -71,15 +73,20 @@ class BCAgent:
         self.device = th.device(device)
         self.action_space = action_space
 
-        self.network = NatureCNN(
-            input_shape=(3, 64, 64),
-            output_dim=action_space.n,
-        ).to(self.device)
-
         state_dict = th.load(
             model_path,
             map_location=self.device,
         )
+
+        # A model trained with --stack N takes N frames (3 color channels each).
+        self.n_frames = state_dict["cnn.0.weight"].shape[1] // 3
+        self.history_length = (self.n_frames - 1) * STACK_SPACING + 1
+        self.history = []
+
+        self.network = NatureCNN(
+            input_shape=(3 * self.n_frames, 64, 64),
+            output_dim=action_space.n,
+        ).to(self.device)
 
         self.network.load_state_dict(state_dict)
         self.network.eval()
@@ -88,16 +95,21 @@ class BCAgent:
 
     def reset(self):
         """
-        The current BC model has no recurrent hidden state.
+        Start a new stage visit: forget earlier frames (the first frame is repeated
+        until enough history exists, as in training).
         """
-        pass
+        self.history = []
 
     def get_action(self, observation):
         """
         Convert an HWC uint8 POV observation into a discrete action.
         """
 
-        image = observation.transpose(2, 0, 1)
+        self.history.append(observation)
+        self.history = self.history[-self.history_length:]
+        stacked = stacked_frames(self.history, self.n_frames)
+
+        image = stacked.transpose(2, 0, 1)
         image = image.astype(np.float32) / 255.0
 
         tensor = th.from_numpy(
