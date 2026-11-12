@@ -16,6 +16,10 @@ from pathlib import Path
 
 import stages
 
+# Blocks the agent can mine underground that show up in the inventory
+# (stone = granite / diorite / andesite; gravel and sand are not observed).
+MINED_ITEMS = ("cobblestone", "stone", "dirt", "coal", "iron_ore")
+
 
 def load(path):
     with open(path, newline="") as f:
@@ -24,6 +28,8 @@ def load(path):
         r["reward"] = float(r["reward"])
         for key in ("stage_entered_at", "log_gain_steps", "controller_failures"):
             r[key] = json.loads(r[key])
+        for key in ("stage_steps", "stage_gained"):             # not in older CSVs
+            r[key] = json.loads(r[key]) if r.get(key) else None
     return rows
 
 
@@ -40,6 +46,16 @@ def summarize(rows):
         out["reached " + stage] = "{:.0%}".format(sum(stage in r["stage_entered_at"] for r in rows) / n)
     out["diamond"] = "{:.0%}".format(sum(r["end_reason"] == "diamond" for r in rows) / n)
     out["steps between logs (median)"] = str(int(statistics.median(gaps))) if gaps else "-"
+
+    # find_iron rates over all episodes' find_iron steps (deaths included).
+    timed = [r for r in rows if r["stage_steps"] is not None]
+    steps = sum(r["stage_steps"].get("find_iron", 0) for r in timed)
+    gains = [r["stage_gained"].get("find_iron", {}) for r in timed]
+    blocks = sum(g.get(item, 0) for g in gains for item in MINED_ITEMS)
+    ore = sum(g.get("iron_ore", 0) for g in gains)
+    out["find_iron steps (total)"] = str(steps) if steps else "-"
+    out["find_iron blocks / 1000 steps"] = "{:.1f}".format(1000 * blocks / steps) if steps else "-"
+    out["find_iron iron ore / 1000 steps"] = "{:.2f}".format(1000 * ore / steps) if steps else "-"
     return out
 
 

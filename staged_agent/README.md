@@ -165,7 +165,7 @@ Only 15-20% of full runs reach `find_iron`. With `--start find_iron` nearly ever
 python compare_results.py results/run_a.csv results/run_b.csv
 ```
 
-Shows the mean reward (with standard error), how often each stage was reached, and how episodes ended. Runs on the same seeds compare directly.
+Shows the mean reward (with standard error), how often each stage was reached, how episodes ended, and `find_iron` mining rates: blocks (cobblestone, stone, dirt, coal, iron ore) and iron ore per 1,000 `find_iron` steps, over all episodes including deaths (`-` for CSVs written before these columns existed). Runs on the same seeds compare directly.
 
 ### Train BC
 
@@ -195,7 +195,7 @@ Same training as `standalone/` (PPO on `MineRLTreechop-v0`). Evaluate it with `-
 python tests/run_tests.py
 ```
 
-Runs without MineRL, Java or PyTorch; expected `50 of 50 checks passed`.
+Runs without MineRL, Java or PyTorch; expected `51 of 51 checks passed`.
 
 ## Configuration
 
@@ -234,7 +234,10 @@ One row per episode. Dicts and lists are stored as JSON.
 | `first_obtained` | Step at which each item first appeared |
 | `log_gain_steps` | Step of every log gained (gaps show chopping speed) |
 | `controller_failures` | Failed tries per scripted stage |
-| `final_inventory` | Inventory at the end |
+| `final_inventory` | Inventory at the end (empty after a death) |
+| `gained` | Total of each item gained during the episode, counted as it arrives (kept after a death) |
+| `stage_steps` | Steps spent in each stage, summed over all visits |
+| `stage_gained` | Items gained in each stage, summed over all visits |
 
 ## Swapping Policies (BC, PPO, or Your Own)
 

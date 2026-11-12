@@ -545,6 +545,51 @@ def test_load_chunk_frames():
           "block {} / starts {}".format(len(block), sorted(set(starts.tolist()))))
 
 
+def test_stage_tally():
+    import compare_results
+
+    # Gains survive a death: the inventory empties, the totals stay.
+    class Dies:
+        action_space = None
+        observation_space = None
+        def __init__(self):
+            self.shown = [{"cobblestone": 2}, {"cobblestone": 5, "iron_ore": 1}, {}]
+        def reset(self):
+            return {"inventory": {}}
+        def step(self, action):
+            return {"inventory": self.shown.pop(0)}, 0.0, False, {}
+    from evaluation import EpisodeStats
+    stats = EpisodeStats(Dies())
+    stats.reset()
+    for _ in range(3):
+        stats.step(None)
+    died_ok = stats.gained == {"cobblestone": 5, "iron_ore": 1}
+
+    # Full mock run: per-stage steps add up to the episode; logs come from chop,
+    # iron ore from find_iron; compare_results reads the rates.
+    csv_path = Path(tempfile.mkdtemp()) / "tally.csv"
+    config = dict(CONFIG)
+    evaluate([0], all_policies(), wrap_env(MockMineRL(), config["MAX_EPISODE_LEN"]),
+             config, csv_path, log=lambda *a: None)
+    row = compare_results.load(str(csv_path))[0]
+    per_stage = row["stage_steps"]
+    gains = row["stage_gained"]
+    run_ok = (sum(per_stage.values()) == int(row["steps"])
+              and set(per_stage) == set(stages.ORDER)
+              and gains["chop"].get("log", 0) >= 5 and gains["find_iron"].get("iron_ore") == 3
+              and json.loads(row["gained"])["iron_ore"] == 3)
+    summary = compare_results.summarize([row])
+    blocks = sum(gains["find_iron"].get(i, 0) for i in compare_results.MINED_ITEMS)
+    rate_ok = summary["find_iron blocks / 1000 steps"] == "{:.1f}".format(1000 * blocks / per_stage["find_iron"])
+    old_row = dict(row, stage_steps=None, stage_gained=None)     # CSVs from before these columns
+    old_ok = compare_results.summarize([old_row])["find_iron blocks / 1000 steps"] == "-"
+    check("stage tally: gains survive death; stage steps add up; find_iron rates in compare; old CSVs ok",
+          died_ok and run_ok and rate_ok and old_ok,
+          "died {} / steps {} vs {} / find_iron {} / rate {}".format(
+              stats.gained, per_stage, row["steps"], gains.get("find_iron"),
+              summary["find_iron blocks / 1000 steps"]))
+
+
 def test_find_iron_start():
     from start_envs import FIND_IRON_START_ITEMS, START_CHOICES
 
@@ -576,7 +621,7 @@ if __name__ == "__main__":
                  test_attack_by_stage, test_turn_labels, test_attack_unless_up,
                  test_tunnel_placement, test_end_labels, test_temperature, test_gain_steps,
                  test_load_chunk_gain, test_dig_recovery, test_stack_indices, test_stack_consistency,
-                 test_load_chunk_frames, test_find_iron_start):
+                 test_load_chunk_frames, test_find_iron_start, test_stage_tally):
         test()
     print("\n{} of {} checks passed".format(sum(RESULTS), len(RESULTS)))
     sys.exit(0 if all(RESULTS) else 1)

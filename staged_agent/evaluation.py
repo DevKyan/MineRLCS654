@@ -46,6 +46,9 @@ FIELDS = [
     "log_gain_steps",
     "controller_failures",
     "final_inventory",
+    "gained",
+    "stage_steps",
+    "stage_gained",
 ]
 
 
@@ -55,7 +58,9 @@ class EpisodeStats(gym.Wrapper):
 
     Sits directly on the MineRL environment, so it sees every step from both
     the learned policy and the controller: total reward, step count, when each
-    item was first obtained, and the step of every log gained.
+    item was first obtained, the step of every log gained, and how many of each
+    item were gained in total (counted as they arrive, so a death, which empties
+    the inventory, doesn't erase them).
     """
 
     def reset(self, **kwargs):
@@ -66,6 +71,7 @@ class EpisodeStats(gym.Wrapper):
         self.got_diamond = False
         self.first_obtained = {}
         self.log_gain_steps = []
+        self.gained = {}
         self._last_inventory = inventory_snapshot(obs)
 
         return obs
@@ -84,6 +90,7 @@ class EpisodeStats(gym.Wrapper):
         for item, count in inventory.items():
             if count > self._last_inventory.get(item, 0):
                 self.first_obtained.setdefault(item, self.steps)
+                self.gained[item] = self.gained.get(item, 0) + count - self._last_inventory.get(item, 0)
 
                 if item == "log":
                     self.log_gain_steps.append(self.steps)
@@ -259,6 +266,46 @@ def make_env(config):
     )
 
 
+class StageTally:
+    """
+    Steps taken and items gained in each stage, summed over all its visits.
+
+    Call switch(stage) whenever the loop reads the stage, and switch(None) at
+    the end of the episode. For example, blocks mined per step in find_iron =
+    its cobblestone, stone, dirt, coal and iron ore gained / its steps.
+    """
+
+    def __init__(self, stats):
+        self.stats = stats
+        self.steps = {}
+        self.gained = {}
+        self._stage = None
+        self._steps_at = 0
+        self._gained_at = {}
+
+    def switch(self, stage):
+        """
+        Add what happened since the last switch to the stage running until now,
+        then start counting for `stage`.
+        """
+
+        steps = self.stats.steps - self._steps_at
+
+        if self._stage is not None and steps > 0:
+            self.steps[self._stage] = self.steps.get(self._stage, 0) + steps
+            gains = self.gained.setdefault(self._stage, {})
+
+            for item, total in self.stats.gained.items():
+                new = total - self._gained_at.get(item, 0)
+
+                if new > 0:
+                    gains[item] = gains.get(item, 0) + new
+
+        self._stage = stage
+        self._steps_at = self.stats.steps
+        self._gained_at = dict(self.stats.gained)
+
+
 def read_stage(raw, config):
     """
     The current stage, according to the latest inventory.
@@ -347,10 +394,14 @@ def run_episode(seed, policies, policy_env, raw, stats, config, log=print):
     # Scripted stage -> number of failed tries.
     controller_failures = {}
 
+    # Steps and items gained per stage.
+    tally = StageTally(stats)
+
     end_reason = None
 
     while True:
         stage = read_stage(raw, config)
+        tally.switch(stage)
 
         if stage not in stage_entered_at:
             stage_entered_at[stage] = stats.steps
@@ -397,6 +448,7 @@ def run_episode(seed, policies, policy_env, raw, stats, config, log=print):
                     )
                     break
 
+    tally.switch(None)
     end_reason = describe_env_end(end_reason, stats, config)
 
     return {
@@ -411,6 +463,9 @@ def run_episode(seed, policies, policy_env, raw, stats, config, log=print):
         "log_gain_steps": stats.log_gain_steps,
         "controller_failures": controller_failures,
         "final_inventory": inventory_snapshot(raw.last_raw_observation),
+        "gained": stats.gained,
+        "stage_steps": tally.steps,
+        "stage_gained": tally.gained,
     }
 
 
