@@ -52,6 +52,7 @@ What we learned:
 | `run_agent.py` | Entry point: `test` (staged evaluation) and `train-ppo`. All settings are in its `config`. |
 | `evaluation.py` | The episode loop, `EpisodeStats` (what happened), `VideoRecorder`, CSV writing and the summary. |
 | `stages.py` | Stage names and `current_stage(inventory)`. |
+| `start_envs.py` | Other starting inventories (`--start`), e.g. `find_iron` for cheaper find_iron tests. |
 | `controllers.py` | `ScriptController`: crafting, placing, digging and equipping for the scripted stages. |
 | `agents.py` | Loads one policy per learned stage from a spec like `bc:<path>` or `ppo:<path>`. |
 | `bc_agent.py` | `NatureCNN` and `BCAgent` (same as in `standalone/`). |
@@ -146,8 +147,17 @@ Plays `--episodes` episodes (default 50) on seeds `--seed-start` onward, prints 
 | `--video DIR` | Save each episode as `DIR/seed<N>.mp4`, labelled with step, stage and reward |
 | `--skip-existing` | Do nothing if the CSV already has enough episodes |
 | `--temperature T` | BC sampling temperature (default 1.0); below 1 sharpens the choice, so unsure random turns mostly disappear |
+| `--start find_iron` | Start with what a full run holds after `craft_wood` (wooden pickaxe, table, 3 logs, 3 planks, 2 sticks), so every episode digs, crafts a stone pickaxe and runs `find_iron` (default `spawn`: normal start). See `start_envs.py` |
 
 Long runs: use `tmux`, keep one terminal window open, and keep the computer awake.
+
+### Test find_iron directly
+
+```bash
+python run_agent.py test --name iron_test --start find_iron --episodes 60
+```
+
+Only 15-20% of full runs reach `find_iron`. With `--start find_iron` nearly every episode does, starting from the same kind of spot (the bottom of the controller's shaft). `find_iron` gets about 2,000 more steps than in a full run, so use it to compare `find_iron` policies on the same seeds and report final numbers from full runs.
 
 ### Compare runs
 
@@ -185,7 +195,7 @@ Same training as `standalone/` (PPO on `MineRLTreechop-v0`). Evaluate it with `-
 python tests/run_tests.py
 ```
 
-Runs without MineRL, Java or PyTorch; expected `42 of 42 checks passed`.
+Runs without MineRL, Java or PyTorch; expected `50 of 50 checks passed`.
 
 ## Configuration
 

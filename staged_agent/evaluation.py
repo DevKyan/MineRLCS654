@@ -241,8 +241,15 @@ def make_env(config):
     # Importing minerl registers the MineRL environments with gym.
     import minerl  # noqa: F401
 
-    # .env drops gym's default time limit; wrap_env sets ours.
-    base_env = gym.make(config["ENV"]).env
+    start = config.get("START", "spawn")
+
+    if start == "spawn":
+        # .env drops gym's default time limit; wrap_env sets ours.
+        base_env = gym.make(config["ENV"]).env
+    else:
+        # MineRLObtainDiamond-v0 with another starting inventory (start_envs.py).
+        from start_envs import make_start_env
+        base_env = make_start_env(start)
 
     return wrap_env(
         base_env,

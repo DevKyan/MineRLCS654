@@ -545,13 +545,38 @@ def test_load_chunk_frames():
           "block {} / starts {}".format(len(block), sorted(set(starts.tolist()))))
 
 
+def test_find_iron_start():
+    from start_envs import FIND_IRON_START_ITEMS, START_CHOICES
+
+    class StartWithItems(MockMineRL):
+        """The mock, starting with the find_iron start's inventory (as the custom MineRL env does)."""
+        def reset(self):
+            super().reset()
+            for item in FIND_IRON_START_ITEMS:
+                self.inv[item["type"]] += item["quantity"]
+            self._shown_inventory = dict(self.inv)
+            return self._obs()
+
+    start_inventory = {item["type"]: item["quantity"] for item in FIND_IRON_START_ITEMS}
+    r = episode(StartWithItems(), all_policies(), CHOP_LOGS=6)
+    order = sorted(r["stage_entered_at"], key=r["stage_entered_at"].get)
+    check("find_iron start: inventory means get_stone; runs get_stone -> craft_stone -> find_iron "
+          "-> diamond without chopping or controller failures",
+          "find_iron" in START_CHOICES
+          and stages.current_stage(start_inventory, 6) == stages.GET_STONE
+          and order == stages.ORDER[2:] and r["stage_entered_at"]["get_stone"] == 0
+          and r["end_reason"] == "diamond" and r["controller_failures"] == {}
+          and r["log_gain_steps"] == [],
+          "{} / {} / failures {}".format(order, r["end_reason"], r["controller_failures"]))
+
+
 if __name__ == "__main__":
     for test in (test_stage_function, test_full_run, test_no_iron_policy, test_placement_fails,
                  test_tables_lost, test_segments, test_split, test_csv_and_compare, test_video,
                  test_attack_by_stage, test_turn_labels, test_attack_unless_up,
                  test_tunnel_placement, test_end_labels, test_temperature, test_gain_steps,
                  test_load_chunk_gain, test_dig_recovery, test_stack_indices, test_stack_consistency,
-                 test_load_chunk_frames):
+                 test_load_chunk_frames, test_find_iron_start):
         test()
     print("\n{} of {} checks passed".format(sum(RESULTS), len(RESULTS)))
     sys.exit(0 if all(RESULTS) else 1)

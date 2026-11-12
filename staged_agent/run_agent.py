@@ -6,6 +6,7 @@ Entry point for the staged MineRL agent. Run it from this folder.
     python run_agent.py test --name stock_bc --chop bc:../standalone/another_potato.pth --find-iron none
     python run_agent.py test --name ppo --chop ppo:../standalone/potato --find-iron none
     python run_agent.py test --name look --seed-start 7 --episodes 1 --video videos/look
+    python run_agent.py test --name iron_test --start find_iron --episodes 60
 
   Train PPO for the chop stage (the team's baseline training, MineRLTreechop-v0):
     python run_agent.py train-ppo --model-name potato_v2
@@ -15,6 +16,8 @@ import argparse
 import csv
 import time
 from pathlib import Path
+
+from start_envs import START_CHOICES
 
 # Stock weights stay in the team's standalone/ folder (not duplicated here):
 #   ../standalone/another_potato.pth   stock BC chop policy
@@ -31,6 +34,7 @@ config = {
     "RECORD_VIDEO_DIR": None,           # set with --video DIR
     "DEVICE": "cpu",
     "BC_TEMPERATURE": 1.0,              # below 1 = sharper BC action choice (fewer random turns)
+    "START": "spawn",                   # starting inventory (start_envs.py); set with --start
 
     # Stages
     "CHOP_LOGS": 6,                     # logs' worth of wood before crafting starts
@@ -97,6 +101,10 @@ def test(args):
     config["CHOP_LOGS"] = args.chop_logs
     config["DEVICE"] = args.device
     config["BC_TEMPERATURE"] = args.temperature
+    config["START"] = args.start
+
+    if args.start != "spawn":
+        print("Start: {} (starting inventory from start_envs.py)".format(args.start))
 
     if args.video:
         config["RECORD_VIDEO_DIR"] = args.video
@@ -225,6 +233,13 @@ def main():
         type=float,
         default=config["BC_TEMPERATURE"],
         help="BC sampling temperature (default 1.0; below 1 is sharper)",
+    )
+    test_parser.add_argument(
+        "--start",
+        choices=START_CHOICES,
+        default=config["START"],
+        help="spawn: normal start (default); find_iron: start with the wood tools, "
+             "so every episode digs, crafts a stone pickaxe and runs find_iron",
     )
     test_parser.add_argument(
         "--video",
