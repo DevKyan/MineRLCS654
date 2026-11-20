@@ -1,0 +1,317 @@
+# MineRL Staged Agent: Learned Policies + Inventory-Aware Controller
+
+A staged version of the hybrid agent in `../standalone/`. Instead of one handoff from a learned policy to a script, the episode is split into seven stages that go all the way toward a diamond. Learned policies (behavioral cloning by default, PPO also works) handle the stages that need vision; an inventory-aware scripted controller handles crafting, placing and digging.
+
+Everything runs from this folder. Nothing in `../standalone/` is changed; its stock weights are used from there.
+
+Evaluated on `MineRLObtainDiamond-v0`.
+
+## How It Works
+
+The inventory decides the stage; the stage decides who acts.
+
+| Stage | Who acts | Done when |
+|---|---|---|
+| `chop` | learned policy | enough wood (`CHOP_LOGS` logs' worth) |
+| `craft_wood` | controller | wooden pickaxe crafted |
+| `get_stone` | controller (digs straight down) | at least 11 cobblestone |
+| `craft_stone` | controller | stone pickaxe (and furnace) crafted |
+| `find_iron` | learned policy | at least 3 iron ore |
+| `craft_iron` | controller | iron pickaxe crafted (smelts the ore first) |
+| `find_diamond` | learned policy | diamond (the episode ends) |
+
+1. **Stage from the inventory.** Each time round the loop, the stage is read from the inventory alone. That lets an episode recover by itself: if crafting uses up wood, the inventory says `chop` again; if the stone pickaxe wears out underground, it says `craft_stone` again and a new one is made.
+2. **Learned stages.** The policy sees only the 64x64 image and picks one of 7 actions (attack, forward, forward+jump, four 10-degree camera turns). It runs until the inventory shows a different stage, or its step budget runs out.
+3. **Scripted stages.** The controller confirms every craft, placement and equip by watching the inventory, so a failure names the exact step (for example `place crafting_table`). Each scripted stage gets 2 tries.
+4. **Attack.** Attack is held on every step while chopping. Underground it is also held, except while the camera points more than 45 degrees up, because mining overhead drops sand and gravel on the agent.
+5. **Placing blocks.** The table and furnace are placed under the agent's feet by jumping (the baseline trick). In a 2-block-high tunnel there is no room to jump, so they are placed on the floor in front instead.
+
+## Results So Far
+
+All on fixed seeds (the same worlds for every policy).
+
+| What | Result |
+|---|---|
+| Chop, BC vs PPO (60 worlds, 5-log target) | BC `chop_all` 35%, baseline PPO `potato.zip` 32%: no detectable difference (paired p = 0.82) |
+| Full pipeline (210 worlds, BC chop + BC find_iron, 6-log target) | 29% enough wood, 15% reached find_iron, **5 iron pickaxes (2.4%)** |
+| Controller, once it has materials | stone pickaxe 32 of 32, iron pickaxe 5 of 5 |
+| find_iron (32 episodes) | 5 iron pickaxes, 20 ran out of time, 7 died |
+
+What we learned:
+
+- **The world decides chopping more than the policy.** 52% of worlds defeated both BC and PPO: the policies recognize oak-like trees near spawn but not other species (acacia, dark oak) or far-away trees.
+- **BC matches the PPO baseline at chopping** with minutes of training instead of hours, and also supplies the find_iron policy.
+- **Two BC ideas did not help chopping:** labelling turns by summed camera movement, and color augmentation.
+- **Underground, the agent mostly runs out of time rather than dying.** It mines about one block per 70 steps (a stone pickaxe needs about 12), so iron turns up too slowly.
+- **The controller's weak points are physical:** digging fails in 39% of attempts (often into water), and 20% of episodes die while chopping (wolves, drowning, falls).
+
+## Project Structure
+
+| File | Purpose |
+|---|---|
+| `run_agent.py` | Entry point: `test` (staged evaluation) and `train-ppo`. All settings are in its `config`. |
+| `evaluation.py` | The episode loop, `EpisodeStats` (what happened), `VideoRecorder`, CSV writing and the summary. |
+| `stages.py` | Stage names and `current_stage(inventory)`. |
+| `controllers.py` | `ScriptController`: crafting, placing, digging and equipping for the scripted stages. |
+| `agents.py` | Loads one policy per learned stage from a spec like `bc:<path>` or `ppo:<path>`. |
+| `bc_agent.py` | `NatureCNN` and `BCAgent` (same as in `standalone/`). |
+| `env_components.py` | Gym wrappers (`PovOnlyObservation`, `ActionShaping`) and helpers (`str_to_act`, `inventory_snapshot`). |
+| `models/` | Trained BC models used by default (see `models/README.md`). |
+| `check_env.py` | Checks the setup; `--launch` also starts Minecraft and measures speed. |
+| `compare_results.py` | Prints several results CSVs side by side. |
+| `bc-training/baselines_2021/` | BC data (`bc_data.py`, `segments.py`) and training (`train_bc.py`). This is a separate copy from the top-level `bc-training/`: only this one has `--stage` and `segments.py`, which the tests and `scripts/full_bc_run.sh` need. |
+| `scripts/full_bc_run.sh` | Whole BC pipeline: checks, data, training, evaluation, comparison. |
+| `scripts/patch_minerl_build.py` | Fixes the MineRL 0.4.4 build (see Setup). |
+| `tests/` | Logic tests on a mock environment (no MineRL or Java needed). |
+
+## Setup (Ubuntu 24.04 or WSL, no Docker)
+
+These are the steps that worked on a fresh Ubuntu 24.04 under WSL. On WSL, keep everything in your Linux home folder (`~`), not under `/mnt/c`.
+
+1. **System packages** (virtual display, OpenGL, X11 libraries Minecraft needs):
+
+    ```bash
+    sudo apt update
+    sudo apt install -y wget unzip git xvfb x11-utils x11-xserver-utils libgl1 libglu1-mesa \
+        libgl1-mesa-dri mesa-utils libxrandr2 libxxf86vm1 libxtst6 libxi6 libxext6 libxrender1 \
+        libxcursor1 libsm6 xauth
+    ```
+
+2. **Miniforge (conda):**
+
+    ```bash
+    wget https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh
+    bash Miniforge3-Linux-x86_64.sh -b -p ~/miniforge3
+    ~/miniforge3/bin/conda init bash && exec bash
+    ```
+
+3. **Python 3.8 + Java 8 environment and packages** (from this folder):
+
+    ```bash
+    conda env create -f bc-training/environment-2021.yml
+    conda activate minerl-2021
+    pip install -r bc-training/requirements-2021.txt
+    ```
+
+4. **MineRL 0.4.4.** Its Minecraft build needs a plugin (`MixinGradle dcfaf61`) that is no longer hosted, so point it at a community copy, then install from the patched source (10-30 minutes):
+
+    ```bash
+    git clone https://github.com/verityw/MixinGradle-dcfaf61.git ~/mixin-repo/MixinGradle-dcfaf61
+    mkdir -p ~/minerl-build && cd ~/minerl-build
+    pip download minerl==0.4.4 --no-deps --no-binary :all:
+    tar -xzf minerl-0.4.4.tar.gz
+    python <this folder>/scripts/patch_minerl_build.py ~/minerl-build/minerl-0.4.4 ~/mixin-repo
+    pip install ~/minerl-build/minerl-0.4.4
+    ```
+
+5. **Dataset** (2019 MineRL data, Zenodo backup):
+
+    ```bash
+    mkdir -p ~/minerl-data && cd ~/minerl-data
+    for f in MineRLTreechop-v0 MineRLObtainDiamond-v0 MineRLObtainIronPickaxe-v0; do
+        wget -O "$f.zip" "https://zenodo.org/records/12659939/files/$f.zip?download=1"
+        unzip -q "$f.zip"
+    done
+    ```
+
+6. **Settings for every terminal** (add to `~/.bashrc`):
+
+    ```bash
+    conda activate minerl-2021
+    export MINERL_DATA_ROOT=~/minerl-data
+    export DISPLAY=:99
+    export LIBGL_ALWAYS_SOFTWARE=1
+    pgrep -x Xvfb >/dev/null || (Xvfb :99 -screen 0 1024x768x24 >/dev/null 2>&1 &)
+    ```
+
+7. **Check:** from this folder, `python check_env.py --launch`. Every line should say `OK`.
+
+Docker: the team's root `Dockerfile` has not been tested with this folder.
+
+## Usage
+
+### Evaluate
+
+```bash
+python run_agent.py test --name my_run
+```
+
+Plays `--episodes` episodes (default 50) on seeds `--seed-start` onward, prints each episode and a summary, and writes `results/my_run.csv`.
+
+| Option | Meaning |
+|---|---|
+| `--chop`, `--find-iron`, `--find-diamond` | Policy for that stage: `bc:<path>`, `ppo:<path>`, or `none` (episode ends there) |
+| `--episodes N`, `--seed-start S` | Seeds S to S+N-1 |
+| `--chop-logs N` | Logs' worth of wood before crafting (default 6) |
+| `--video DIR` | Save each episode as `DIR/seed<N>.mp4`, labelled with step, stage and reward |
+| `--skip-existing` | Do nothing if the CSV already has enough episodes |
+| `--temperature T` | BC sampling temperature (default 1.0); below 1 sharpens the choice, so unsure random turns mostly disappear |
+
+Long runs: use `tmux`, keep one terminal window open, and keep the computer awake.
+
+### Compare runs
+
+```bash
+python compare_results.py results/run_a.csv results/run_b.csv
+```
+
+Shows the mean reward (with standard error), how often each stage was reached, and how episodes ended. Runs on the same seeds compare directly.
+
+### Train BC
+
+From `bc-training/`:
+
+```bash
+python baselines_2021/bc_data.py --stage chop treechop diamond ironpickaxe --stats   # how much data
+python baselines_2021/bc_data.py --stage chop treechop diamond ironpickaxe           # build the cache
+python baselines_2021/train_bc.py --stage chop --name my_chop --data all
+```
+
+Stages: `chop`, `find_iron`, `find_diamond`. Each epoch prints validation loss next to the label entropy (it must end below it); the epoch with the lowest validation loss is kept as `outputs/bc/<stage>/<name>/model.pth`. Add `--augment` for color augmentation, `--max-updates N` to match another run's training.
+
+`scripts/full_bc_run.sh` runs the whole pipeline (checks, caches, three chop/iron models, evaluation, comparison).
+
+### Train PPO
+
+```bash
+python run_agent.py train-ppo --model-name potato_v2
+```
+
+Same training as `standalone/` (PPO on `MineRLTreechop-v0`). Evaluate it with `--chop ppo:potato_v2`.
+
+### Tests
+
+```bash
+python tests/run_tests.py
+```
+
+Runs without MineRL, Java or PyTorch; expected `44 of 44 checks passed`.
+
+## Configuration
+
+All settings live in `config` in `run_agent.py`.
+
+| Key | Default | Description |
+|---|---|---|
+| `ENV` | `MineRLObtainDiamond-v0` | Evaluation environment |
+| `MAX_EPISODE_LEN` | `18_000` | Episode length limit (competition setting) |
+| `EPISODES` | `50` | Episodes per `test` run |
+| `SEED_START` | `0` | First seed |
+| `CHOP_LOGS` | `6` | Logs' worth of wood before crafting starts |
+| `HANDOFF_CONFIRM_STEPS` | `5` | Steps the stage must stay changed before a policy hands over |
+| `MAX_CONTROLLER_FAILS` | `2` | Tries per scripted stage before the episode ends |
+| `STAGE_BUDGET` | chop 4000, find_iron 8000, find_diamond 12000 | Steps per visit to a learned stage |
+| `ALWAYS_ATTACK_STAGES` | all three learned stages | Stages where attack is held on every step |
+| `ATTACK_UP_LIMIT` | find_iron 45, find_diamond 45 | No held attack while looking more than this many degrees up |
+| `POLICIES` | chop `models/chop_all.pth`, find_iron `models/iron_all.pth` | Policy per learned stage |
+| `DEVICE` | `cpu` | Device for the policies |
+| `BC_TEMPERATURE` | `1.0` | BC sampling temperature (set by `--temperature`) |
+| `RESULTS_DIR` | `results` | Where CSVs go |
+| `RECORD_VIDEO_DIR` | `None` | Set by `--video` |
+| `PPO_TRAIN_ENV` | `MineRLTreechop-v0` | PPO training environment |
+| `PPO_TRAIN_TIMESTEPS` | `2_000_000` | PPO training steps (about 8 hours) |
+
+## Results CSV
+
+One row per episode. Dicts and lists are stored as JSON.
+
+| Column | Meaning |
+|---|---|
+| `seed`, `reward`, `steps`, `wall_seconds` | The basics |
+| `end_reason` | Why it ended: `diamond`, `budget used up in <stage>`, `controller failed in <stage>: <step>`, `no policy for <stage>`, `time limit` (includes MineRL's clock, which ends up to 100 steps early), `died` |
+| `furthest_stage` | Furthest stage reached |
+| `stage_entered_at` | Step at which each stage was first reached |
+| `first_obtained` | Step at which each item first appeared |
+| `log_gain_steps` | Step of every log gained (gaps show chopping speed) |
+| `controller_failures` | Failed tries per scripted stage |
+| `final_inventory` | Inventory at the end |
+
+## Swapping Policies (BC, PPO, or Your Own)
+
+Each learned stage has its own policy, chosen by a spec string. Policies can be swapped per stage without touching the controller or the episode loop.
+
+| Spec | Policy |
+|---|---|
+| `bc:<path>.pth` | Behavioral cloning weights (`BCAgent` in `bc_agent.py`) |
+| `ppo:<path>` | Stable-Baselines3 PPO model; give the path without `.zip` |
+| `none` | No policy: the episode ends when it reaches this stage |
+
+### For one run (command line)
+
+```bash
+# PPO chops, BC finds iron
+python run_agent.py test --name ppo_chop --chop ppo:../standalone/potato
+
+# Stock BC chops; the episode ends at find_iron
+python run_agent.py test --name stock_bc --chop bc:../standalone/another_potato.pth --find-iron none
+
+# A PPO model you just trained with train-ppo
+python run_agent.py test --name potato_v2 --chop ppo:potato_v2
+```
+
+### As the new default (config)
+
+Edit `POLICIES` in `run_agent.py`:
+
+```python
+"POLICIES": {
+    "chop": "ppo:../standalone/potato",
+    "find_iron": "bc:models/iron_all.pth",
+    "find_diamond": None,
+},
+```
+
+### What any policy must match
+
+| Requirement | Detail |
+|---|---|
+| Input | The 64x64x3 RGB image (`uint8`, height x width x channels), nothing else |
+| Output | An action index from 0 to 6, in `ActionShaping`'s order: 0 attack, 1 forward, 2 forward+jump, 3 camera up, 4 camera down, 5 camera right, 6 camera left (turns are 10 degrees) |
+| Attack | Held for the policy in `ALWAYS_ATTACK_STAGES` (underground, not while looking more than 45 degrees up), the same as training with `always_attack=True` |
+| Stage end | The loop hands over when the inventory shows the next stage; the policy never decides that |
+
+PPO models from `run_agent.py train-ppo`, and `potato.zip` in `standalone/`, were trained with exactly this input and action set, so they work in any learned stage. `train-ppo` only trains chopping (`MineRLTreechop-v0`); a PPO policy for `find_iron` or `find_diamond` would need its own training environment.
+
+### Adding a new kind of agent
+
+1. Write a class with these methods:
+
+    ```python
+    class MyAgent:
+        def __init__(self, path, env, device="cpu"):
+            ...                           # load weights from path
+
+        def reset(self):
+            ...                           # called at the start of each visit to the stage
+
+        def get_action(self, pov):
+            ...                           # return an int from 0 to 6
+    ```
+
+2. Give it a prefix in `load_policy()` in `agents.py`, next to `bc:` and `ppo:`:
+
+    ```python
+    if kind == "my":
+        from my_agent import MyAgent
+        return MyAgent(path, env, device=device)
+    ```
+
+3. Use it like the others: `--chop my:path/to/weights`.
+
+### Comparing policies fairly
+
+Run each policy with the same `--episodes` and `--seed-start` (the same worlds), then compare:
+
+```bash
+python compare_results.py results/a.csv results/b.csv
+```
+
+Look at the `+/-` column before trusting a difference. With 30 episodes per run, even a 20-point gap in a stage's success rate can be chance; use 60 or more episodes for close comparisons.
+
+## Notes
+
+- **Wood budget.** Logs are only turned into planks when something needs them. Underground the agent cannot get more wood, so `CHOP_LOGS` (6) covers the wooden, stone and iron pickaxes, smelting fuel and a few replacement stone pickaxes.
+- **BC cache labels.** The current caches use summed-turn labels, which did worse for chopping. `models/chop_all.pth` and `models/iron_all.pth` were trained with the original per-frame labels (`accumulate_turns=False` in `common.dataset_action_batch_to_actions`).
+- **Wolves.** Attack is held while chopping, so the agent sometimes hits a wolf and the pack kills it.
+- **Seeds.** The same seed gives the same world, but BC policies sample their actions, so an episode does not repeat exactly.
+- `str_to_act` reads camera values with `json.loads` (it used `eval()` in `standalone/`).
