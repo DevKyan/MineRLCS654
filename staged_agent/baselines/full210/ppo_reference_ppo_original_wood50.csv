@@ -1,0 +1,51 @@
+seed,reward,steps,wall_seconds,end_reason,furthest_stage,stage_entered_at,first_obtained,log_gain_steps,controller_failures,final_inventory
+0,19.0,2889,40.5,controller failed in get_stone: dig for cobblestone (0 of 11),get_stone,"{""chop"": 0, ""craft_wood"": 725, ""get_stone"": 853}","{""log"": 228, ""planks"": 748, ""stick"": 751, ""crafting_table"": 757, ""wooden_pickaxe"": 849}","[228, 306, 373, 588, 653, 721]","{""get_stone"": 2}","{""crafting_table"": 1, ""log"": 3, ""planks"": 3, ""stick"": 2, ""wooden_pickaxe"": 1}"
+1,19.0,3575,64.9,controller failed in get_stone: dig for cobblestone (0 of 11),get_stone,"{""chop"": 0, ""craft_wood"": 1411, ""get_stone"": 1539}","{""log"": 435, ""planks"": 1434, ""stick"": 1437, ""crafting_table"": 1443, ""dirt"": 1524, ""wooden_pickaxe"": 1535}","[435, 558, 928, 1000, 1279, 1407]","{""get_stone"": 2}","{""crafting_table"": 1, ""dirt"": 1, ""log"": 3, ""planks"": 3, ""stick"": 2, ""wooden_pickaxe"": 1}"
+2,1.0,2800,58.5,died,chop,"{""chop"": 0}","{""log"": 300, ""dirt"": 1285}","[300, 554, 732, 1374]",{},{}
+3,19.0,4840,97.3,controller failed in get_stone: dig for cobblestone (0 of 11),get_stone,"{""chop"": 0, ""craft_wood"": 2676, ""get_stone"": 2804}","{""log"": 355, ""dirt"": 943, ""planks"": 2699, ""stick"": 2702, ""crafting_table"": 2708, ""wooden_pickaxe"": 2800}","[355, 605, 697, 770, 2672]","{""get_stone"": 2}","{""dirt"": 2, ""log"": 4, ""planks"": 3, ""stick"": 2, ""wooden_pickaxe"": 1}"
+4,1.0,1514,23.8,died,chop,"{""chop"": 0}","{""log"": 127, ""dirt"": 871}","[127, 198, 366]",{},{}
+5,1.0,4027,85.5,budget used up in chop,chop,"{""chop"": 0}","{""log"": 396, ""dirt"": 1512}","[396, 647, 728]",{},"{""dirt"": 17, ""log"": 3}"
+6,0.0,1148,24.6,died,chop,"{""chop"": 0}",{},[],{},{}
+7,1.0,4027,57.6,budget used up in chop,chop,"{""chop"": 0}","{""log"": 150}","[150, 373]",{},"{""log"": 2}"
+8,0.0,4027,57.4,budget used up in chop,chop,"{""chop"": 0}","{""dirt"": 333}",[],{},"{""dirt"": 1}"
+9,0.0,769,13.5,died,chop,"{""chop"": 0}",{},[],{},{}
+10,19.0,3359,52.8,controller failed in get_stone: dig for cobblestone (0 of 11),get_stone,"{""chop"": 0, ""craft_wood"": 1195, ""get_stone"": 1323}","{""dirt"": 167, ""log"": 405, ""planks"": 1218, ""stick"": 1221, ""crafting_table"": 1227, ""wooden_pickaxe"": 1319}","[405, 580, 656, 963, 1046, 1191]","{""get_stone"": 2}","{""crafting_table"": 1, ""dirt"": 3, ""log"": 3, ""planks"": 3, ""stick"": 2, ""wooden_pickaxe"": 1}"
+11,0.0,4027,85.5,budget used up in chop,chop,"{""chop"": 0}",{},[],{},{}
+12,0.0,2789,56.2,died,chop,"{""chop"": 0}","{""dirt"": 676}",[],{},{}
+13,1.0,1502,26.0,died,chop,"{""chop"": 0}","{""log"": 335}","[335, 548, 760]",{},{}
+14,0.0,3021,51.8,died,chop,"{""chop"": 0}","{""dirt"": 282}",[],{},{}
+15,0.0,732,10.7,died,chop,"{""chop"": 0}",{},[],{},{}
+16,0.0,1527,25.7,died,chop,"{""chop"": 0}",{},[],{},{}
+17,1.0,4027,72.4,budget used up in chop,chop,"{""chop"": 0}","{""log"": 970}","[970, 1173, 2632]",{},"{""log"": 3}"
+18,0.0,644,10.4,died,chop,"{""chop"": 0}","{""dirt"": 379}",[],{},{}
+19,0.0,4027,60.7,budget used up in chop,chop,"{""chop"": 0}",{},[],{},{}
+20,0.0,4027,87.3,budget used up in chop,chop,"{""chop"": 0}","{""dirt"": 281}",[],{},"{""dirt"": 1}"
+21,99.0,2849,48.3,no policy for find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 2096, ""get_stone"": 2224, ""craft_stone"": 2661, ""find_iron"": 2849}","{""log"": 392, ""planks"": 2119, ""stick"": 2122, ""crafting_table"": 2128, ""dirt"": 2179, ""wooden_pickaxe"": 2220, ""cobblestone"": 2381, ""stone_pickaxe"": 2707, ""furnace"": 2712}","[392, 505, 598, 1999, 2019, 2092]",{},"{""crafting_table"": 1, ""dirt"": 2, ""furnace"": 1, ""log"": 3, ""planks"": 3, ""stone_pickaxe"": 1, ""wooden_pickaxe"": 1}"
+22,19.0,3842,69.6,controller failed in get_stone: dig for cobblestone (0 of 11),get_stone,"{""chop"": 0, ""craft_wood"": 1678, ""get_stone"": 1806}","{""log"": 211, ""planks"": 1701, ""stick"": 1704, ""crafting_table"": 1710, ""dirt"": 1761, ""wooden_pickaxe"": 1802}","[211, 545, 653, 725, 1459, 1674]","{""get_stone"": 2}","{""crafting_table"": 1, ""dirt"": 1, ""log"": 3, ""planks"": 3, ""stick"": 2, ""wooden_pickaxe"": 1}"
+23,0.0,4027,80.2,budget used up in chop,chop,"{""chop"": 0}",{},[],{},{}
+24,1.0,4027,55.9,budget used up in chop,chop,"{""chop"": 0}","{""log"": 3459}","[3459, 3527]",{},"{""log"": 2}"
+25,0.0,4027,66.7,budget used up in chop,chop,"{""chop"": 0}","{""dirt"": 175}",[],{},"{""dirt"": 3}"
+26,19.0,4212,76.6,controller failed in get_stone: dig for cobblestone (0 of 11),get_stone,"{""chop"": 0, ""craft_wood"": 2048, ""get_stone"": 2176}","{""log"": 918, ""dirt"": 1569, ""planks"": 2071, ""stick"": 2074, ""crafting_table"": 2080, ""wooden_pickaxe"": 2172}","[918, 1109, 1124, 1350, 1978, 2044]","{""get_stone"": 2}","{""crafting_table"": 1, ""dirt"": 2, ""log"": 3, ""planks"": 3, ""stick"": 2, ""wooden_pickaxe"": 1}"
+27,0.0,4027,72.0,budget used up in chop,chop,"{""chop"": 0}","{""dirt"": 366}",[],{},"{""dirt"": 5}"
+28,0.0,4027,82.1,budget used up in chop,chop,"{""chop"": 0}",{},[],{},{}
+29,0.0,817,15.0,died,chop,"{""chop"": 0}",{},[],{},{}
+30,19.0,4813,76.2,controller failed in get_stone: dig for cobblestone (0 of 11),get_stone,"{""chop"": 0, ""craft_wood"": 2649, ""get_stone"": 2777}","{""log"": 336, ""planks"": 2672, ""stick"": 2675, ""crafting_table"": 2681, ""dirt"": 2734, ""wooden_pickaxe"": 2773}","[336, 1117, 1940, 2069, 2475, 2645]","{""get_stone"": 2}","{""dirt"": 1, ""log"": 3, ""planks"": 3, ""stick"": 2, ""wooden_pickaxe"": 1}"
+31,99.0,1929,27.0,no policy for find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 749, ""get_stone"": 877, ""craft_stone"": 1741, ""find_iron"": 1929}","{""log"": 216, ""planks"": 772, ""stick"": 775, ""crafting_table"": 781, ""wooden_pickaxe"": 873, ""dirt"": 1069, ""stone"": 1157, ""cobblestone"": 1213, ""stone_pickaxe"": 1787, ""furnace"": 1792}","[216, 287, 466, 544, 612, 745, 1049]",{},"{""crafting_table"": 1, ""dirt"": 4, ""furnace"": 1, ""log"": 4, ""planks"": 3, ""stone"": 2, ""stone_pickaxe"": 1, ""wooden_pickaxe"": 1}"
+32,0.0,624,12.5,died,chop,"{""chop"": 0}",{},[],{},{}
+33,1.0,4027,82.0,budget used up in chop,chop,"{""chop"": 0}","{""log"": 3679}","[3679, 3745, 3823]",{},"{""log"": 3}"
+34,0.0,1066,28.6,died,chop,"{""chop"": 0}",{},[],{},{}
+35,0.0,4027,75.8,budget used up in chop,chop,"{""chop"": 0}",{},[],{},{}
+36,99.0,2842,46.3,no policy for find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 1621, ""get_stone"": 1749, ""craft_stone"": 2654, ""find_iron"": 2842}","{""log"": 443, ""planks"": 1644, ""stick"": 1647, ""crafting_table"": 1653, ""dirt"": 1704, ""wooden_pickaxe"": 1745, ""cobblestone"": 2206, ""stone"": 2318, ""stone_pickaxe"": 2700, ""furnace"": 2705}","[443, 606, 939, 1018, 1386, 1617]",{},"{""crafting_table"": 1, ""dirt"": 2, ""furnace"": 1, ""log"": 3, ""planks"": 3, ""stone"": 6, ""stone_pickaxe"": 1, ""wooden_pickaxe"": 1}"
+37,1.0,4027,92.7,budget used up in chop,chop,"{""chop"": 0}","{""dirt"": 307, ""log"": 2212}","[2212, 2697, 3060, 3258]",{},"{""dirt"": 15, ""log"": 4}"
+38,99.0,2876,54.5,no policy for find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 1893, ""get_stone"": 2167, ""craft_stone"": 2682, ""find_iron"": 2876}","{""log"": 989, ""planks"": 1916, ""stick"": 1919, ""crafting_table"": 1925, ""wooden_pickaxe"": 2163, ""dirt"": 2278, ""cobblestone"": 2346, ""stone"": 2570, ""stone_pickaxe"": 2734, ""furnace"": 2739}","[989, 1066, 1471, 1537, 1772, 1889, 2258]",{},"{""crafting_table"": 1, ""dirt"": 3, ""furnace"": 1, ""log"": 3, ""planks"": 3, ""stone"": 2, ""stone_pickaxe"": 1, ""wooden_pickaxe"": 1}"
+39,99.0,3446,62.8,no policy for find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 2118, ""get_stone"": 2246, ""craft_stone"": 3258, ""find_iron"": 3446}","{""log"": 856, ""dirt"": 1021, ""planks"": 2141, ""stick"": 2144, ""crafting_table"": 2150, ""wooden_pickaxe"": 2242, ""cobblestone"": 2848, ""stone"": 3146, ""stone_pickaxe"": 3304, ""furnace"": 3309}","[856, 1823, 1990, 2114, 2718]",{},"{""crafting_table"": 1, ""dirt"": 9, ""furnace"": 1, ""log"": 4, ""planks"": 3, ""stone"": 3, ""stone_pickaxe"": 1, ""wooden_pickaxe"": 1}"
+40,0.0,4027,77.4,budget used up in chop,chop,"{""chop"": 0}","{""dirt"": 690}",[],{},"{""dirt"": 13}"
+41,19.0,3694,78.9,controller failed in get_stone: dig for cobblestone (0 of 11),get_stone,"{""chop"": 0, ""craft_wood"": 1530, ""get_stone"": 1658}","{""log"": 260, ""dirt"": 1064, ""planks"": 1553, ""stick"": 1556, ""crafting_table"": 1562, ""wooden_pickaxe"": 1654}","[260, 406, 656, 722, 1407, 1526]","{""get_stone"": 2}","{""dirt"": 1, ""log"": 3, ""planks"": 3, ""stick"": 2, ""wooden_pickaxe"": 1}"
+42,0.0,884,20.3,died,chop,"{""chop"": 0}","{""dirt"": 416}",[],{},{}
+43,0.0,4027,88.1,budget used up in chop,chop,"{""chop"": 0}",{},[],{},{}
+44,1.0,4027,88.9,budget used up in chop,chop,"{""chop"": 0}","{""log"": 1424, ""dirt"": 3699}","[1424, 1835, 2004, 3469]",{},"{""dirt"": 2, ""log"": 4}"
+45,0.0,1581,26.9,died,chop,"{""chop"": 0}",{},[],{},{}
+46,1.0,1533,26.8,died,chop,"{""chop"": 0}","{""log"": 174}","[174, 250, 377, 464]",{},{}
+47,0.0,935,16.1,died,chop,"{""chop"": 0}",{},[],{},{}
+48,0.0,4027,61.5,budget used up in chop,chop,"{""chop"": 0}",{},[],{},{}
+49,0.0,4027,153.2,budget used up in chop,chop,"{""chop"": 0}",{},[],{},{}

@@ -1,10 +1,25 @@
-# MineRL Staged Agent: Learned Policies + Inventory-Aware Controller
+# MineRL Staged Agent: Original Baseline Recipe (full210)
 
-A staged version of the hybrid agent in `../standalone/`. Instead of one handoff from a learned policy to a script, the episode is split into seven stages that go all the way toward a diamond. Learned policies (behavioral cloning by default, PPO also works) handle the stages that need vision; an inventory-aware scripted controller handles crafting, placing and digging.
+This is the original version of the staged agent and the recipe behind the 210-episode full-pipeline baseline (seeds 0-209, from spawn). The team's current version of the staged agent is on the `staged-bc` branch; this branch keeps the baseline recipe separate so its numbers can be reproduced.
 
-Everything runs from this folder. Nothing in `../standalone/` is changed; its stock weights are used from there.
+**Baseline result (210 episodes):** enough wood 62% (131/210; 36-40% with the strict 6-log target), reached `find_iron` 43%, iron pickaxe 5.2% (11/210), diamond 0%. The earlier 210-episode run in the team's report had 29%, 15% and 2.4%.
 
-Evaluated on `MineRLObtainDiamond-v0`.
+**What is different from the original staged-bc setup**
+
+| Area | Original staged-bc | This baseline |
+|---|---|---|
+| Chop model | `chop_all.pth` (3 epochs) | `bc_all_s2_e6.pth`: 6 epochs, all data sources including Treechop, sampling temperature 1.0 |
+| Chop budget | default | 4,000 steps |
+| Log target | always 6 logs | 6 logs, relaxed to 5 after step 2,500 and 4 after step 3,500 (`CHOP_LOGS_RELAX`) |
+| `get_stone` | team version | a variant with its own stall detection and recovery |
+
+To reproduce it, run `run_full210.sh` from this folder. It runs the 210 episodes in four chunks with `bc_all_s2_e6.pth` for chop and `iron_all.pth` for `find_iron`.
+
+**Caveats:** the seed range (0-209) is assumed to match the team's; log counts are lower bounds because one entry is stored per step even when two logs arrive together; episodes that finish chop with fewer than 6 logs convert worse after `find_iron`, but that is confounded with chopping late; and this version does not include the team's later changes (`--start find_iron`, frame stacking, the `get_stone` retry, the extra CSV columns).
+
+The PPO chop runs in `baselines/full210/` (`ppo_best_ppo_diamond_wood_50.csv`: 50 episodes, 32% reached craft_wood, 20% reached find_iron; `ppo_reference_ppo_original_wood50.csv`: the original PPO baseline, 26%) are the PPO comparison for the BC chop stage. They are within noise of each other at 50 episodes.
+
+The rest of this README describes the staged agent itself and still applies.
 
 ## How It Works
 

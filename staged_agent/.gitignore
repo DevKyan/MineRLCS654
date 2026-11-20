@@ -32,3 +32,6 @@ checkpoints/
 *.orig
 old_*.py
 *:Zone.Identifier
+
+# PPO chop baseline (best 50-episode run)
+!models/ppo_diamond_wood.zip
