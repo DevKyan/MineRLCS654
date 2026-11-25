@@ -49,6 +49,7 @@ FIELDS = [
     "gained",
     "stage_steps",
     "stage_gained",
+    "water",
 ]
 
 
@@ -385,7 +386,8 @@ def run_episode(seed, policies, policy_env, raw, stats, config, log=print):
     policy_env.seed(seed)
     policy_env.reset()
 
-    controller = ScriptController(raw, raw, log=log)
+    # The clock stamps water checks with the episode step (= video frame).
+    controller = ScriptController(raw, raw, log=log, clock=lambda: stats.steps)
     start_time = time.time()
 
     # Stage -> step at which it was first reached.
@@ -466,6 +468,7 @@ def run_episode(seed, policies, policy_env, raw, stats, config, log=print):
         "gained": stats.gained,
         "stage_steps": tally.steps,
         "stage_gained": tally.gained,
+        "water": controller.water,
     }
 
 

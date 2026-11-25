@@ -127,6 +127,41 @@ class ActionShaping(gym.ActionWrapper):
         return chosen
 
 
+# Water, seen from the agent's own 64x64 view (pov, RGB).
+#
+# Looking straight down, water makes the whole view blue: mean blue minus the
+# larger of mean red and mean green. Measured on looking-down frames from the
+# digvid40 videos: water +38 to +46; grass, dirt, logs, leaves and the
+# crafting table -13 to -49. A value of WATER_BLUENESS or more counts as water.
+WATER_BLUENESS = 15
+
+# Looking level, a pixel is "water blue" when its blue beats both red and
+# green by this much. Over water 60-91% of the lower half of the view was
+# water blue, over dry ground 0%.
+WATER_PIXEL_MARGIN = 20
+
+
+def blueness(pov):
+    """
+    Mean blue minus the larger of mean red and mean green, over the whole view.
+    """
+
+    mean = np.asarray(pov, dtype=np.float64).reshape(-1, 3).mean(axis=0)
+    return float(mean[2] - max(mean[0], mean[1]))
+
+
+def lower_blue_share(pov, margin=WATER_PIXEL_MARGIN):
+    """
+    Share of water-blue pixels in the lower half of the view. Looking level,
+    the lower half shows the ground (or water) ahead, never the sky.
+    """
+
+    image = np.asarray(pov, dtype=np.int32)
+    lower = image[image.shape[0] // 2:]
+    blue = lower[..., 2] > np.maximum(lower[..., 0], lower[..., 1]) + margin
+    return float(blue.mean())
+
+
 def str_to_act(env, actions):
     """
     Convert a readable action string into a MineRL dictionary action.

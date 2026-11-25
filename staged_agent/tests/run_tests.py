@@ -615,13 +615,84 @@ def test_find_iron_start():
           "{} / {} / failures {}".format(order, r["end_reason"], r["controller_failures"]))
 
 
+def test_water_measures():
+    from env_components import WATER_BLUENESS, blueness, lower_blue_share
+
+    def frame(rgb):
+        return np.tile(np.array(rgb, dtype=np.uint8), (64, 64, 1))
+
+    # Whole-frame mean colors of looking-down frames in the digvid40 videos.
+    water = [(69, 75, 121), (68, 75, 120), (58, 69, 108)]                      # seed 176, swamp
+    dry = [(56, 65, 30), (39, 43, 30), (62, 91, 43), (41, 49, 32), (73, 96, 47), (55, 72, 39)]
+    wrong = [rgb for rgb in water if blueness(frame(rgb)) < WATER_BLUENESS]
+    wrong += [rgb for rgb in dry if blueness(frame(rgb)) >= WATER_BLUENESS]
+    check("water check: the 3 water and 6 dry looking-down colors from the videos are told apart",
+          not wrong, "misread {}".format(wrong))
+
+    half = frame((73, 96, 47))
+    half[32:] = (61, 69, 129)
+    shares = (lower_blue_share(half), lower_blue_share(half[::-1]), lower_blue_share(frame((73, 96, 47))))
+    check("lower_blue_share: water in the lower half 1.0, only in the upper half 0.0, grass 0.0",
+          shares == (1.0, 0.0, 0.0), str(shares))
+
+
+def water_episode(water):
+    lines = []
+    env = MockMineRL(water=water)
+    policy_env, raw, stats = wrap_env(env, CONFIG["MAX_EPISODE_LEN"])
+    r = run_episode(0, all_policies(), policy_env, raw, stats, dict(CONFIG), log=lines.append)
+    return r, lines
+
+
+def test_water():
+    r, _ = water_episode(None)
+    checks, escapes = r["water"]["checks"], r["water"]["escapes"]
+    check("water, dry ground: one check in craft_wood and one in get_stone, both dry, no swimming",
+          [c[1] for c in checks] == ["craft_wood", "get_stone"] and not any(c[3] for c in checks)
+          and escapes == [] and r["end_reason"] == "diamond", "{} / {}".format(checks, escapes))
+
+    r, lines = water_episode("shore")
+    checks, escapes = r["water"]["checks"], r["water"]["escapes"]
+    entered = r["stage_entered_at"]
+    first = checks[0] if checks else [None] * 4
+    check("water, shore: seen in craft_wood before the table goes down, one swim to land, "
+          "then dry; reaches diamond without controller failures",
+          first[1] == "craft_wood" and first[3] and entered["craft_wood"] < first[0] < entered["get_stone"]
+          and [e[2] for e in escapes] == ["land"] and not any(c[3] for c in checks[1:])
+          and r["end_reason"] == "diamond" and r["controller_failures"] == {},
+          "{} / {} / {}".format(checks, escapes, r["end_reason"]))
+
+    r, lines = water_episode("lake")
+    escapes = r["water"]["escapes"]
+    check("water, lake (no land): gives up swimming each time (craft_wood + 6 digs = 7), "
+          "then fails in get_stone as before",
+          [e[2] for e in escapes] == ["gave up"] * 7
+          and r["end_reason"] == "controller failed in get_stone: dig for cobblestone (0 of 11)",
+          "{} escapes {} / {}".format(len(escapes), sorted(set(e[2] for e in escapes)), r["end_reason"]))
+
+    import compare_results
+    csv_path = Path(tempfile.mkdtemp()) / "lake.csv"
+    config = dict(CONFIG)
+    evaluate([0], all_policies(), wrap_env(MockMineRL(water="lake"), config["MAX_EPISODE_LEN"]),
+             config, csv_path, log=lambda *a: None)
+    rows = compare_results.load(str(csv_path))
+    summary = compare_results.summarize(rows)
+    old = compare_results.summarize([dict(rows[0], water=None)])        # CSVs from before the water check
+    got = [summary[k] for k in ("get_stone failed / reached", "  ...of which gained nothing",
+                                "episodes that met water", "water escapes: land / gave up")]
+    check("compare: lake run shows 1/1 get_stone failed, gained nothing, met water, 0 land / 7 gave up; "
+          "old CSVs show '-'",
+          got == ["1/1", "1", "1/1", "0/7"] and old["episodes that met water"] == "-", str(got))
+
+
 if __name__ == "__main__":
     for test in (test_stage_function, test_full_run, test_no_iron_policy, test_placement_fails,
                  test_tables_lost, test_segments, test_split, test_csv_and_compare, test_video,
                  test_attack_by_stage, test_turn_labels, test_attack_unless_up,
                  test_tunnel_placement, test_end_labels, test_temperature, test_gain_steps,
                  test_load_chunk_gain, test_dig_recovery, test_stack_indices, test_stack_consistency,
-                 test_load_chunk_frames, test_find_iron_start, test_stage_tally):
+                 test_load_chunk_frames, test_find_iron_start, test_stage_tally,
+                 test_water_measures, test_water):
         test()
     print("\n{} of {} checks passed".format(sum(RESULTS), len(RESULTS)))
     sys.exit(0 if all(RESULTS) else 1)

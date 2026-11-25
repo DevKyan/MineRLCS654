@@ -9,6 +9,10 @@ Modelled:
   - looking level + attack: chops at the surface; finds iron (stone pickaxe) or
     diamond (iron pickaxe) underground
   - competition rewards, once per item; diamond = 1024 and ends the episode
+  - water (optional): the episode starts in water. Looking down, the view is
+    water-blue; looking level, the lower half is water-blue except toward land.
+    Nothing under the feet breaks while in water. "shore": 20 forward steps
+    toward land (facing yaw 90) reach dry ground; "lake": there is no land.
 Real-environment quirks kept on purpose:
   - inventory and equipped item show up one step late
   - crafting while looking exactly straight down fails
@@ -31,6 +35,10 @@ NEARBY_CRAFT = {"wooden_pickaxe": ({"planks": 3, "stick": 2}, 1),
                 "furnace": ({"cobblestone": 8}, 1)}
 BREAK_TICKS = {"crafting_table": 75, "furnace": 75, "dirt": 15, "stone": 23}
 PICKAXES = ("wooden_pickaxe", "stone_pickaxe", "iron_pickaxe")
+WATER_RGB = (61, 69, 129)       # water seen from above in the digvid40 videos
+GRASS_RGB = (73, 96, 47)
+LAND_QUADRANT = 1               # land lies toward yaw 90 ("shore")
+STROKES_TO_LAND = 20
 
 
 class MockActionSpace:
@@ -43,7 +51,8 @@ class MockActionSpace:
 class MockMineRL:
     def __init__(self, table_drops_itself=True, place_always_fails=False,
                  ticks_per_log=60, blocks_per_ore=9, ticks_per_diamond=400, stone_pickaxe_uses=None,
-                 stuck_digging=0):
+                 stuck_digging=0, water=None):
+        self.water = water                              # None, "shore" or "lake"
         self.table_drops_itself = table_drops_itself
         self.place_always_fails = place_always_fails
         self.ticks = {"log": ticks_per_log, "diamond": ticks_per_diamond}
@@ -62,8 +71,18 @@ class MockMineRL:
 
     # ----------------------------------------------------------------- helpers
 
+    def _pov(self):
+        pov = np.zeros((64, 64, 3), dtype=np.uint8)
+        if self.wet:
+            if self.pitch >= 80:
+                pov[:] = WATER_RGB
+            elif abs(self.pitch) < 30:
+                toward_land = self.water == "shore" and self._quadrant() == LAND_QUADRANT
+                pov[32:] = GRASS_RGB if toward_land else WATER_RGB
+        return pov
+
     def _obs(self):
-        return {"pov": np.zeros((64, 64, 3), dtype=np.uint8),
+        return {"pov": self._pov(),
                 "inventory": dict(self._shown_inventory),
                 "equipped_items": {"mainhand": {"type": self._shown_equipped}}}
 
@@ -94,6 +113,7 @@ class MockMineRL:
         self.yaw, self.in_tunnel, self.front = 0.0, False, {}   # front: facing quadrant -> block ahead
         self.mined, self.pickaxe_uses, self.pickaxes_broken = 0, 0, 0
         self.stuck_left, self.spot_stuck, self.moved = self.stuck_digging, False, True
+        self.wet, self.strokes = self.water is not None, 0
         self._shown_inventory, self._shown_equipped = dict(self.inv), self.equipped
         return self._obs()
 
@@ -119,6 +139,9 @@ class MockMineRL:
         if a["forward"]:                       # walked off: placed blocks are left behind
             self.placed, self.near, self.front = [], set(), {}
             self.moved = True
+            if self.wet and self.water == "shore" and self._quadrant() == LAND_QUADRANT:
+                self.strokes += 1
+                self.wet = self.strokes < STROKES_TO_LAND
             if self.depth >= 3:
                 self.in_tunnel = True           # 2 blocks high: no room to jump-place
             else:
@@ -159,7 +182,8 @@ class MockMineRL:
                     self.stuck_left = max(0, self.stuck_left - 1)
                     self.moved = False
                 block = self._below()
-                can_break = (block != "stone" or self.equipped in PICKAXES) and not self.spot_stuck
+                can_break = (block != "stone" or self.equipped in PICKAXES) and not self.spot_stuck \
+                    and not self.wet
                 if can_break and self.progress >= BREAK_TICKS[block]:
                     self.progress = 0
                     if self.placed:

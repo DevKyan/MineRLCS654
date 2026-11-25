@@ -13,8 +13,8 @@ The inventory decides the stage; the stage decides who acts.
 | Stage | Who acts | Done when |
 |---|---|---|
 | `chop` | learned policy | enough wood (`CHOP_LOGS` logs' worth) |
-| `craft_wood` | controller | wooden pickaxe crafted |
-| `get_stone` | controller (digs straight down; if digging stalls, moves and retries, up to 3 spots) | at least 11 cobblestone |
+| `craft_wood` | controller (swims to dry ground first if it sees water below) | wooden pickaxe crafted |
+| `get_stone` | controller (digs straight down, on dry ground; if digging stalls, moves and retries, up to 3 spots) | at least 11 cobblestone |
 | `craft_stone` | controller | stone pickaxe (and furnace) crafted |
 | `find_iron` | learned policy | at least 3 iron ore |
 | `craft_iron` | controller | iron pickaxe crafted (smelts the ore first) |
@@ -238,6 +238,7 @@ One row per episode. Dicts and lists are stored as JSON.
 | `gained` | Total of each item gained during the episode, counted as it arrives (kept after a death) |
 | `stage_steps` | Steps spent in each stage, summed over all visits |
 | `stage_gained` | Items gained in each stage, summed over all visits |
+| `water` | `checks`: `[step, where, blueness, in water]` for every water check (looking straight down; 15 or more = water); `escapes`: `[start step, end step, result]` for every swim to dry ground (`land`, `gave up`, `episode ended`). Steps are episode steps (= video frames) |
 
 ## Swapping Policies (BC, PPO, or Your Own)
 

@@ -13,10 +13,19 @@ floor in front instead (place_in_front).
 
 Wood is crafted just in time (ensure_planks / ensure_sticks), so logs are only
 turned into planks when something needs them.
+
+Water: before the table is placed (craft_wood) and before each dig (get_stone)
+the agent looks straight down and checks its view for water (in_water). In
+water it swims toward the least watery direction until the ground below is
+dry (leave_water), because a table placed in water and a hole dug there fill
+with water, and digging under water is 5 to 25 times slower.
 """
 
 import stages
 from env_components import (
+    WATER_BLUENESS,
+    blueness,
+    lower_blue_share,
     str_to_act,
     inventory_snapshot,
     equipped_item_snapshot,
@@ -31,7 +40,7 @@ class ScriptController:
     Runs one scripted stage at a time. run(stage) returns True if it finished.
     """
 
-    def __init__(self, env, raw_obs_wrapper, log=print):
+    def __init__(self, env, raw_obs_wrapper, log=print, clock=None):
         # Environment that takes MineRL dictionary actions.
         self.env = env
 
@@ -43,8 +52,19 @@ class ScriptController:
         self.done = False
         self.last_failure = None
 
+        # Episode step number for the water record (lines up with video frames).
+        # Without a clock, the controller's own step count is used.
+        if clock is None:
+            clock = lambda: self.steps
+        self.clock = clock
+
         # Blocks we placed and are still next to: item -> "below" or "front".
         self.placed_here = {}
+
+        # Water record for the results CSV:
+        #   checks:  [step, where, blueness, in water] for every check
+        #   escapes: [start step, end step, "land" or "gave up"] for every leave_water
+        self.water = {"checks": [], "escapes": []}
 
     # Reading the observation
 
@@ -56,6 +76,14 @@ class ScriptController:
 
     def equipped(self):
         return equipped_item_snapshot(self.raw.last_raw_observation)
+
+    def pov(self):
+        observation = self.raw.last_raw_observation
+
+        if observation is None:
+            return None
+
+        return observation.get("pov")
 
     def fail(self, what):
         """
@@ -391,6 +419,11 @@ class ScriptController:
 
         # Dig a 1-block hole for the table, as in the baseline.
         self.look_down()
+
+        # Not in water: the table would go under water and the hole would flood.
+        if self.in_water("craft_wood"):
+            self.leave_water()
+
         self.repeat("attack", 20)
         self.wait(10)
 
@@ -416,12 +449,74 @@ class ScriptController:
         self.repeat("forward jump", steps)
         self.wait(10)
 
+    def in_water(self, where):
+        """
+        True if the view shows water (see WATER_BLUENESS). Call it while looking
+        straight down. Every check is recorded in self.water.
+        """
+
+        pov = self.pov()
+
+        if pov is None:
+            return False
+
+        score = blueness(pov)
+        wet = score >= WATER_BLUENESS
+        self.water["checks"].append([self.clock(), where, int(round(score)), wet])
+        return wet
+
+    def leave_water(self, legs=6, leg_steps=40):
+        """
+        Swim to dry ground. Each leg: look level, look around in 4 directions
+        (90 degrees apart), swim toward the one whose lower view has the least
+        water in it, then look down and check again. Jump is held while looking
+        around, so the agent stays at the surface (under water every direction
+        looks the same). Ends looking straight down. Returns True on dry ground;
+        after `legs` legs in water it gives up and the caller carries on there.
+        About 150 steps per leg.
+        """
+
+        start = self.clock()
+        self.log("  water under the feet; swimming to dry ground")
+
+        for leg in range(1, legs + 1):
+            self.repeat("camera:[-10,0] jump", 18)
+            self.repeat("camera:[10,0] jump", 9)
+
+            shares = []
+            for _ in range(4):
+                pov = self.pov()
+                shares.append(lower_blue_share(pov) if pov is not None else 1.0)
+                self.repeat("camera:[0,10] jump", 9)
+
+            # Four turns of 90 degrees: facing the first direction again.
+            best = shares.index(min(shares))
+            self.repeat("camera:[0,10] jump", 9 * best)
+            self.repeat("forward jump", leg_steps)
+            self.look_down()
+
+            if self.done:
+                self.water["escapes"].append([start, self.clock(), "episode ended"])
+                return False
+
+            if not self.in_water("leave_water"):
+                self.water["escapes"].append([start, self.clock(), "land"])
+                self.log("  on dry ground after {} leg(s)".format(leg))
+                return True
+
+        self.water["escapes"].append([start, self.clock(), "gave up"])
+        self.log("  still in water after {} legs; carrying on here".format(legs))
+        return False
+
     def get_stone(self, max_steps=1000, stall_steps=200, attempts=3):
         """
         Dig straight down until there is enough cobblestone for the stone tools.
 
         The first block broken is usually the table we stand on, which drops
         back into the inventory.
+
+        Each dig starts with a water check; in water the agent swims to dry
+        ground first (leave_water).
 
         If nothing new reaches the inventory for stall_steps steps, digging is
         stuck (in water mining is about 25 times slower; standing on the edge of
@@ -447,6 +542,11 @@ class ScriptController:
                     return False
 
             self.look_down()
+
+            # Dig on dry ground only (a table left in water stays behind;
+            # craft_stone crafts another).
+            if self.in_water("get_stone"):
+                self.leave_water()
 
             items = self.total_items()
             steps_without_progress = 0

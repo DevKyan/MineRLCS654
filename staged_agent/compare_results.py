@@ -28,7 +28,7 @@ def load(path):
         r["reward"] = float(r["reward"])
         for key in ("stage_entered_at", "log_gain_steps", "controller_failures"):
             r[key] = json.loads(r[key])
-        for key in ("stage_steps", "stage_gained"):             # not in older CSVs
+        for key in ("stage_steps", "stage_gained", "water"):    # not in older CSVs
             r[key] = json.loads(r[key]) if r.get(key) else None
     return rows
 
@@ -56,6 +56,20 @@ def summarize(rows):
     out["find_iron steps (total)"] = str(steps) if steps else "-"
     out["find_iron blocks / 1000 steps"] = "{:.1f}".format(1000 * blocks / steps) if steps else "-"
     out["find_iron iron ore / 1000 steps"] = "{:.2f}".format(1000 * ore / steps) if steps else "-"
+
+    # Digging for stone: failures, and how many of them collected nothing at all.
+    dug = [r for r in rows if "get_stone" in r["stage_entered_at"]]
+    failed = [r for r in dug if "in get_stone" in r["end_reason"]]
+    empty = [r for r in failed if r["stage_gained"] is not None and not r["stage_gained"].get("get_stone")]
+    out["get_stone failed / reached"] = "{}/{}".format(len(failed), len(dug)) if dug else "-"
+    out["  ...of which gained nothing"] = str(len(empty)) if failed and timed else "-"
+
+    # Water checks (CSVs from before the water check have none).
+    checked = [r for r in rows if r["water"] is not None]
+    wet = [r for r in checked if any(c[3] for c in r["water"]["checks"])]
+    escapes = Counter(e[2] for r in checked for e in r["water"]["escapes"])
+    out["episodes that met water"] = "{}/{}".format(len(wet), len(checked)) if checked else "-"
+    out["water escapes: land / gave up"] = "{}/{}".format(escapes["land"], escapes["gave up"]) if checked else "-"
     return out
 
 
