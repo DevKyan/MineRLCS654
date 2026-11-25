@@ -28,7 +28,7 @@ def load(path):
         r["reward"] = float(r["reward"])
         for key in ("stage_entered_at", "log_gain_steps", "controller_failures"):
             r[key] = json.loads(r[key])
-        for key in ("stage_steps", "stage_gained", "water"):    # not in older CSVs
+        for key in ("stage_steps", "stage_gained", "water", "ceiling"):    # not in older CSVs
             r[key] = json.loads(r[key]) if r.get(key) else None
     return rows
 
@@ -70,6 +70,14 @@ def summarize(rows):
     escapes = Counter(e[2] for r in checked for e in r["water"]["escapes"])
     out["episodes that met water"] = "{}/{}".format(len(wet), len(checked)) if checked else "-"
     out["water escapes: land / gave up"] = "{}/{}".format(escapes["land"], escapes["gave up"]) if checked else "-"
+
+    # Ceiling at the first craft_wood (CSVs from before clear_above have none).
+    looked = [r for r in rows if r["ceiling"]]
+    roofed = [r for r in looked if r["ceiling"][0][2] > 0]
+    stuck = [r for r in empty if r["ceiling"]]
+    out["ceiling at craft_wood"] = "{}/{}".format(len(roofed), len(looked)) if looked else "-"
+    out["  ...of the stuck failures"] = "{}/{}".format(
+        sum(r["ceiling"][0][2] > 0 for r in stuck), len(stuck)) if stuck else "-"
     return out
 
 

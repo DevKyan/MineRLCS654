@@ -50,6 +50,7 @@ FIELDS = [
     "stage_steps",
     "stage_gained",
     "water",
+    "ceiling",
 ]
 
 
@@ -469,6 +470,7 @@ def run_episode(seed, policies, policy_env, raw, stats, config, log=print):
         "stage_steps": tally.steps,
         "stage_gained": tally.gained,
         "water": controller.water,
+        "ceiling": controller.ceiling,
     }
 
 

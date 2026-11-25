@@ -162,6 +162,30 @@ def lower_blue_share(pov, margin=WATER_PIXEL_MARGIN):
     return float(blue.mean())
 
 
+# Sky, seen looking straight up. A pixel is sky when it is bright and at
+# least as blue as it is red or green (blue sky, white clouds and sun). In
+# the center of straight-up frames from the videos, canopy and logs had
+# 0.00-0.04 of their pixels sky, partly open canopy 0.13-0.30, open sky 0.93.
+# Open sky above = at least SKY_SHARE of the center is sky. At night the sky
+# is dark, so it reads as a ceiling (clear_above then just uses its step cap).
+SKY_SHARE = 0.5
+SKY_MIN_BLUE = 140
+
+
+def sky_share(pov):
+    """
+    Share of sky pixels in the central quarter of the view (what is straight
+    ahead of the crosshair: straight above the head when looking up).
+    """
+
+    image = np.asarray(pov, dtype=np.int32)
+    h, w = image.shape[0], image.shape[1]
+    center = image[3 * h // 8:5 * h // 8, 3 * w // 8:5 * w // 8]
+    r, g, b = center[..., 0], center[..., 1], center[..., 2]
+    sky = (b >= r) & (b >= g) & (b > SKY_MIN_BLUE)
+    return float(sky.mean())
+
+
 def str_to_act(env, actions):
     """
     Convert a readable action string into a MineRL dictionary action.

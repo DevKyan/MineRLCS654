@@ -13,6 +13,11 @@ Modelled:
     water-blue; looking level, the lower half is water-blue except toward land.
     Nothing under the feet breaks while in water. "shore": 20 forward steps
     toward land (facing yaw 90) reach dry ground; "lake": there is no land.
+  - ceiling (optional): that many leaf blocks above the starting spot (6
+    attack steps each, looking straight up). Looking up shows leaves while any
+    are left, else sky. Placing a table under the feet with leaves still above
+    wedges the agent, as in the videos: nothing under it breaks and walking
+    does not move it. Walking before that leaves the ceiling behind.
 Real-environment quirks kept on purpose:
   - inventory and equipped item show up one step late
   - crafting while looking exactly straight down fails
@@ -37,6 +42,9 @@ BREAK_TICKS = {"crafting_table": 75, "furnace": 75, "dirt": 15, "stone": 23}
 PICKAXES = ("wooden_pickaxe", "stone_pickaxe", "iron_pickaxe")
 WATER_RGB = (61, 69, 129)       # water seen from above in the digvid40 videos
 GRASS_RGB = (73, 96, 47)
+SKY_RGB = (110, 140, 200)       # straight up at open sky
+LEAVES_RGB = (24, 38, 14)       # straight up at canopy
+LEAF_TICKS = 6
 LAND_QUADRANT = 1               # land lies toward yaw 90 ("shore")
 STROKES_TO_LAND = 20
 
@@ -51,8 +59,9 @@ class MockActionSpace:
 class MockMineRL:
     def __init__(self, table_drops_itself=True, place_always_fails=False,
                  ticks_per_log=60, blocks_per_ore=9, ticks_per_diamond=400, stone_pickaxe_uses=None,
-                 stuck_digging=0, water=None):
+                 stuck_digging=0, water=None, ceiling=0):
         self.water = water                              # None, "shore" or "lake"
+        self.ceiling = ceiling                          # leaf blocks above the start
         self.table_drops_itself = table_drops_itself
         self.place_always_fails = place_always_fails
         self.ticks = {"log": ticks_per_log, "diamond": ticks_per_diamond}
@@ -73,7 +82,9 @@ class MockMineRL:
 
     def _pov(self):
         pov = np.zeros((64, 64, 3), dtype=np.uint8)
-        if self.wet:
+        if self.pitch <= -80:
+            pov[:] = LEAVES_RGB if self.above else SKY_RGB
+        elif self.wet:
             if self.pitch >= 80:
                 pov[:] = WATER_RGB
             elif abs(self.pitch) < 30:
@@ -114,6 +125,7 @@ class MockMineRL:
         self.mined, self.pickaxe_uses, self.pickaxes_broken = 0, 0, 0
         self.stuck_left, self.spot_stuck, self.moved = self.stuck_digging, False, True
         self.wet, self.strokes = self.water is not None, 0
+        self.above, self.wedged = self.ceiling, False
         self._shown_inventory, self._shown_equipped = dict(self.inv), self.equipped
         return self._obs()
 
@@ -136,8 +148,9 @@ class MockMineRL:
             self.progress = 0
         if a["jump"]:
             self.jumped_at = self.t
-        if a["forward"]:                       # walked off: placed blocks are left behind
+        if a["forward"] and not self.wedged:   # walked off: placed blocks are left behind
             self.placed, self.near, self.front = [], set(), {}
+            self.above = 0
             self.moved = True
             if self.wet and self.water == "shore" and self._quadrant() == LAND_QUADRANT:
                 self.strokes += 1
@@ -167,6 +180,7 @@ class MockMineRL:
                 self.inv[item] -= 1             # under the feet (needs room to jump)
                 self.placed.append(item)
                 self.near.add(item)
+                self.wedged = self.wedged or self.above > 0
             elif 40 <= self.pitch <= 75 and self._front() == "open":
                 self.inv[item] -= 1             # on the floor ahead
                 self.front[self._quadrant()] = item
@@ -183,7 +197,7 @@ class MockMineRL:
                     self.moved = False
                 block = self._below()
                 can_break = (block != "stone" or self.equipped in PICKAXES) and not self.spot_stuck \
-                    and not self.wet
+                    and not self.wet and not self.wedged
                 if can_break and self.progress >= BREAK_TICKS[block]:
                     self.progress = 0
                     if self.placed:
@@ -207,6 +221,10 @@ class MockMineRL:
                     self.near.discard(block)
                     if block != "crafting_table" or self.table_drops_itself:
                         self.inv[block] += 1
+            elif self.pitch <= -80:             # the block above the head
+                if self.above and self.progress >= LEAF_TICKS:
+                    self.progress = 0
+                    self.above -= 1                  # leaves: nothing tracked drops
             elif abs(self.pitch) < 30:          # looking level
                 if self.depth == 0 and self.progress >= self.ticks["log"]:
                     self.progress = 0

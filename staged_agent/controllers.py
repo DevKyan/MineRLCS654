@@ -19,13 +19,21 @@ the agent looks straight down and checks its view for water (in_water). In
 water it swims toward the least watery direction until the ground below is
 dry (leave_water), because a table placed in water and a hole dug there fill
 with water, and digging under water is 5 to 25 times slower.
+
+Ceiling: placing the table under the feet needs room to jump. Where chopping
+ended under a canopy or a log, the agent could end up wedged (it then could
+neither dig nor move). So before the table goes down, craft_wood looks
+straight up and, unless it sees open sky, breaks what is above the head
+(clear_above).
 """
 
 import stages
 from env_components import (
+    SKY_SHARE,
     WATER_BLUENESS,
     blueness,
     lower_blue_share,
+    sky_share,
     str_to_act,
     inventory_snapshot,
     equipped_item_snapshot,
@@ -65,6 +73,10 @@ class ScriptController:
         #   checks:  [step, where, blueness, in water] for every check
         #   escapes: [start step, end step, "land" or "gave up"] for every leave_water
         self.water = {"checks": [], "escapes": []}
+
+        # Ceiling record for the results CSV, one entry per clear_above:
+        #   [step, sky share before, attack steps, sky share after]
+        self.ceiling = []
 
     # Reading the observation
 
@@ -149,6 +161,10 @@ class ScriptController:
     def look_down(self):
         # Pitch is capped at +90, so this always ends looking straight down.
         self.repeat("camera:[10,0]", 18)
+
+    def look_up(self):
+        # Pitch is capped at -90, so this always ends looking straight up.
+        self.repeat("camera:[-10,0]", 18)
 
     def look_level(self):
         # Look straight up (capped at -90), then 90 degrees down = level.
@@ -424,6 +440,10 @@ class ScriptController:
         if self.in_water("craft_wood"):
             self.leave_water()
 
+        # Room to jump for placing the table under the feet.
+        self.clear_above()
+        self.look_down()
+
         self.repeat("attack", 20)
         self.wait(10)
 
@@ -448,6 +468,40 @@ class ScriptController:
         self.repeat("camera:[0,10]", 9)
         self.repeat("forward jump", steps)
         self.wait(10)
+
+    def clear_above(self, max_steps=100):
+        """
+        Look straight up. Unless open sky is above (see SKY_SHARE), attack
+        upward until it is, or for max_steps steps. The crosshair always hits
+        the lowest block left above the head, so blocks break bottom up:
+        leaves take about 6 steps each, logs about 60 (by hand). Blocks out of
+        reach just use up the step cap. Ends looking straight up; recorded in
+        self.ceiling.
+        """
+
+        self.look_up()
+
+        if self.done:
+            return
+
+        pov = self.pov()
+
+        if pov is None:
+            return
+
+        start, before = self.clock(), sky_share(pov)
+        share, steps = before, 0
+
+        while share < SKY_SHARE and steps < max_steps and not self.done:
+            self.step("attack")
+            steps += 1
+            share = sky_share(self.pov())
+
+        self.ceiling.append([start, round(before, 2), steps, round(share, 2)])
+
+        if steps:
+            self.log("  ceiling above (sky {:.2f}); attacked upward {} steps (sky now {:.2f})".format(
+                before, steps, share))
 
     def in_water(self, where):
         """
