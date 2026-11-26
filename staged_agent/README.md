@@ -13,7 +13,7 @@ The inventory decides the stage; the stage decides who acts.
 | Stage | Who acts | Done when |
 |---|---|---|
 | `chop` | learned policy | enough wood (`CHOP_LOGS` logs' worth) |
-| `craft_wood` | controller (swims to dry ground first if it sees water below; clears leaves and logs above the head unless it sees open sky) | wooden pickaxe crafted |
+| `craft_wood` | controller (swims to dry ground first if it sees water below; places the table in front, trying 4 directions, and under the feet only as a last resort; takes the table back) | wooden pickaxe crafted |
 | `get_stone` | controller (digs straight down, on dry ground; if digging stalls, first shuffles to drop into its hole, then moves and retries, up to 3 spots) | at least 11 cobblestone |
 | `craft_stone` | controller | stone pickaxe (and furnace) crafted |
 | `find_iron` | learned policy | at least 3 iron ore |
@@ -239,7 +239,7 @@ One row per episode. Dicts and lists are stored as JSON.
 | `stage_steps` | Steps spent in each stage, summed over all visits |
 | `stage_gained` | Items gained in each stage, summed over all visits |
 | `water` | `checks`: `[step, where, blueness, in water]` for every water check (looking straight down; 15 or more = water); `escapes`: `[start step, end step, result]` for every swim to dry ground (`land`, `gave up`, `episode ended`). Steps are episode steps (= video frames) |
-| `ceiling` | One entry per look up in `craft_wood`: `[step, sky share before, attack steps, sky share after]`. Sky share 0.5 or more = open sky; attack steps > 0 means a ceiling was broken through (at most 100 steps) |
+| `table_place` | One entry per table placement in `craft_wood`: `[step, "front" / "below" / "failed", directions tried, taken back]` (taken back is true/false for a table in front, null otherwise) |
 | `drop_in` | One entry per shuffle after a stall in `get_stone`: `[start step, end step, "in" or "not in"]`. "in" = new items came in (the agent dropped into its hole and picked up what had fallen there) |
 
 ## Swapping Policies (BC, PPO, or Your Own)

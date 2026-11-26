@@ -28,7 +28,7 @@ def load(path):
         r["reward"] = float(r["reward"])
         for key in ("stage_entered_at", "log_gain_steps", "controller_failures"):
             r[key] = json.loads(r[key])
-        for key in ("stage_steps", "stage_gained", "water", "ceiling", "drop_in"):    # not in older CSVs
+        for key in ("stage_steps", "stage_gained", "water", "table_place", "drop_in"):    # not in older CSVs
             r[key] = json.loads(r[key]) if r.get(key) else None
     return rows
 
@@ -71,13 +71,16 @@ def summarize(rows):
     out["episodes that met water"] = "{}/{}".format(len(wet), len(checked)) if checked else "-"
     out["water escapes: land / gave up"] = "{}/{}".format(escapes["land"], escapes["gave up"]) if checked else "-"
 
-    # Ceiling at the first craft_wood (CSVs from before clear_above have none).
-    looked = [r for r in rows if r["ceiling"]]
-    roofed = [r for r in looked if r["ceiling"][0][2] > 0]
-    stuck = [r for r in empty if r["ceiling"]]
-    out["ceiling at craft_wood"] = "{}/{}".format(len(roofed), len(looked)) if looked else "-"
-    out["  ...of the stuck failures"] = "{}/{}".format(
-        sum(r["ceiling"][0][2] > 0 for r in stuck), len(stuck)) if stuck else "-"
+    # Where craft_wood put the table (CSVs from before place_after_chop have none).
+    placed = [t for r in rows if r["table_place"] for t in r["table_place"]]
+    known = [r for r in rows if r["table_place"] is not None]
+    where = Counter(t[1] for t in placed)
+    front = [t for t in placed if t[1] == "front"]
+    out["chop table: front/below/fail"] = "{}/{}/{}".format(
+        where["front"], where["below"], where["failed"]) if known else "-"
+    out["  ...front, 1st direction"] = str(sum(t[2] == 1 for t in front)) if known else "-"
+    out["  ...front, taken back"] = "{}/{}".format(
+        sum(len(t) > 3 and t[3] is True for t in front), len(front)) if known else "-"
 
     # Shuffles into the hole after a stall (CSVs from before drop_in have none).
     shuffles = [d for r in rows if r["drop_in"] for d in r["drop_in"]]

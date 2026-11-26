@@ -20,11 +20,12 @@ water it swims toward the least watery direction until the ground below is
 dry (leave_water), because a table placed in water and a hole dug there fill
 with water, and digging under water is 5 to 25 times slower.
 
-Ceiling: placing the table under the feet needs room to jump. Where chopping
-ended under a canopy or a log, the agent could end up wedged (it then could
-neither dig nor move). So before the table goes down, craft_wood looks
-straight up and, unless it sees open sky, breaks what is above the head
-(clear_above).
+Table after chopping: craft_wood places the table in front, trying up to 4
+directions, and under the feet only as a last resort. Placing under the feet
+needs a full jump; under a low canopy the jump falls short and the table can
+go into the space the agent still occupies, leaving it stuck inside its own
+table (seen in the dropin210 videos). Other stages still place under the
+feet first (place_here).
 
 Dropping in: the player is 0.6 blocks wide and a dug hole 1 block wide, so it
 only falls into the hole under its crosshair when its center is within 0.2 of
@@ -45,11 +46,9 @@ SHUFFLE = [("forward", 1), ("right", 1), ("back", 2), ("left", 2),
            ("forward", 5), ("right", 5), ("back", 6), ("left", 6)]
 
 from env_components import (
-    SKY_SHARE,
     WATER_BLUENESS,
     blueness,
     lower_blue_share,
-    sky_share,
     str_to_act,
     inventory_snapshot,
     equipped_item_snapshot,
@@ -90,9 +89,9 @@ class ScriptController:
         #   escapes: [start step, end step, "land" or "gave up"] for every leave_water
         self.water = {"checks": [], "escapes": []}
 
-        # Ceiling record for the results CSV, one entry per clear_above:
-        #   [step, sky share before, attack steps, sky share after]
-        self.ceiling = []
+        # Table placement in craft_wood, one entry per placement for the results CSV:
+        #   [step, "front" / "below" / "failed", directions tried, taken back (True/False, None if below)]
+        self.table_place = []
 
         # drop_in record for the results CSV: [start step, end step, "in" or "not in"]
         self.drop_ins = []
@@ -180,10 +179,6 @@ class ScriptController:
     def look_down(self):
         # Pitch is capped at +90, so this always ends looking straight down.
         self.repeat("camera:[10,0]", 18)
-
-    def look_up(self):
-        # Pitch is capped at -90, so this always ends looking straight up.
-        self.repeat("camera:[-10,0]", 18)
 
     def look_level(self):
         # Look straight up (capped at -90), then 90 degrees down = level.
@@ -333,7 +328,7 @@ class ScriptController:
         self.log("  could not place {} under the feet (no room to jump?); trying in front".format(item))
         return False
 
-    def place_in_front(self, item, attempts=2, clear_steps=40):
+    def place_in_front(self, item, attempts=2, clear_steps=40, report=True):
         """
         Place `item` on the floor directly ahead, after mining whatever is
         there at foot level. Needs no headroom.
@@ -381,7 +376,11 @@ class ScriptController:
             if self.done:
                 return False
 
-        return self.fail("place {} (under the feet and in front)".format(item))
+        if report:
+            return self.fail("place {} (under the feet and in front)".format(item))
+
+        self.log("  could not place {} in front".format(item))
+        return False
 
     def place_here(self, item):
         """
@@ -403,6 +402,47 @@ class ScriptController:
             return False
 
         return self.place_in_front(item)
+
+    def place_after_chop(self, item, directions=4):
+        """
+        craft_wood's placement: in front first, in up to `directions`
+        directions 90 degrees apart (right after chopping the agent faces the
+        trunk, which a 40-step clear cannot break). Under the feet only as a
+        last resort, after digging a 1-block hole for it. Recorded in
+        self.table_place.
+        """
+
+        if item in self.placed_here:
+            return True
+
+        start = self.clock()
+
+        for turn in range(directions):
+            if turn:
+                self.repeat("camera:[0,10]", 9)
+
+            if self.place_in_front(item, report=False):
+                self.table_place.append([start, "front", turn + 1])
+                return True
+
+            if self.done:
+                return False
+
+        self.log("  trying {} under the feet".format(item))
+        self.look_down()
+        self.repeat("attack", 20)
+        self.wait(10)
+
+        if self.place_below(item, report=False):
+            self.table_place.append([start, "below", directions, None])
+            return True
+
+        self.table_place.append([start, "failed", directions, None])
+
+        if self.done:
+            return False
+
+        return self.fail("place {} (under the feet and in front)".format(item))
 
     def collect_placed(self, item, max_steps=200):
         """
@@ -452,27 +492,31 @@ class ScriptController:
         if not have_materials:
             return False
 
-        # Dig a 1-block hole for the table, as in the baseline.
+        # Not in water: the table would go under water and digging there fails.
         self.look_down()
 
-        # Not in water: the table would go under water and the hole would flood.
         if self.in_water("craft_wood"):
             self.leave_water()
 
-        # Room to jump for placing the table under the feet.
-        self.clear_above()
-        self.look_down()
-
-        self.repeat("attack", 20)
-        self.wait(10)
-
-        if not self.place_here("crafting_table"):
+        if not self.place_after_chop("crafting_table"):
             return False
 
         if not self.nearby("nearbyCraft", "wooden_pickaxe"):
             return self.fail("nearbyCraft wooden_pickaxe")
 
-        return self.equip("wooden_pickaxe")
+        if not self.equip("wooden_pickaxe"):
+            return False
+
+        # Take a table placed in front along (craft_stone needs one; if it does
+        # not come back, craft_stone crafts another). A table under the feet is
+        # mined first thing in get_stone, as before.
+        if self.placed_here.get("crafting_table") == "front":
+            taken = self.collect_placed("crafting_table")
+
+            if self.table_place and len(self.table_place[-1]) == 3:
+                self.table_place[-1].append(taken)
+
+        return True
 
     def total_items(self):
         return sum(self.inventory().values())
@@ -487,40 +531,6 @@ class ScriptController:
         self.repeat("camera:[0,10]", 9)
         self.repeat("forward jump", steps)
         self.wait(10)
-
-    def clear_above(self, max_steps=100):
-        """
-        Look straight up. Unless open sky is above (see SKY_SHARE), attack
-        upward until it is, or for max_steps steps. The crosshair always hits
-        the lowest block left above the head, so blocks break bottom up:
-        leaves take about 6 steps each, logs about 60 (by hand). Blocks out of
-        reach just use up the step cap. Ends looking straight up; recorded in
-        self.ceiling.
-        """
-
-        self.look_up()
-
-        if self.done:
-            return
-
-        pov = self.pov()
-
-        if pov is None:
-            return
-
-        start, before = self.clock(), sky_share(pov)
-        share, steps = before, 0
-
-        while share < SKY_SHARE and steps < max_steps and not self.done:
-            self.step("attack")
-            steps += 1
-            share = sky_share(self.pov())
-
-        self.ceiling.append([start, round(before, 2), steps, round(share, 2)])
-
-        if steps:
-            self.log("  ceiling above (sky {:.2f}); attacked upward {} steps (sky now {:.2f})".format(
-                before, steps, share))
 
     def in_water(self, where):
         """

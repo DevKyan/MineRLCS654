@@ -689,67 +689,60 @@ def test_water():
           got == ["1/1", "1", "1/1", "0/7"] and old["episodes that met water"] == "-", str(got))
 
 
-def test_sky_measure():
-    from env_components import SKY_SHARE, sky_share
-
-    def frame(rgb):
-        return np.tile(np.array(rgb, dtype=np.uint8), (64, 64, 1))
-
-    # Center colors of straight-up frames in the videos: canopy and logs (seeds 149, 164, 181,
-    # 184, 159, 109) and open sky with clouds (seed 27).
-    roof = [(31, 30, 13), (24, 21, 10), (19, 32, 10), (24, 19, 9), (21, 19, 10), (31, 41, 19), (20, 34, 10)]
-    sky = [(106, 133, 177), (230, 235, 240)]
-    wrong = [rgb for rgb in roof if sky_share(frame(rgb)) >= SKY_SHARE]
-    wrong += [rgb for rgb in sky if sky_share(frame(rgb)) < SKY_SHARE]
-    check("sky check: 7 canopy/log and 2 sky colors from the videos are told apart", not wrong,
-          "misread {}".format(wrong))
-
-    edge = frame((106, 133, 177))
-    edge[24:40, 24:40] = (24, 21, 10)             # a log right above, sky around it
-    check("sky check looks at the center: a log straight above with sky around it is a ceiling",
-          sky_share(edge) == 0.0, str(sky_share(edge)))
-
-
-def ceiling_episode(ceiling):
-    env = MockMineRL(ceiling=ceiling)
+def mock_episode(**kwargs):
+    lines = []
+    env = MockMineRL(**kwargs)
     policy_env, raw, stats = wrap_env(env, CONFIG["MAX_EPISODE_LEN"])
-    return run_episode(0, all_policies(), policy_env, raw, stats, dict(CONFIG), log=lambda *a: None)
+    r = run_episode(0, all_policies(), policy_env, raw, stats, dict(CONFIG), log=lines.append)
+    return r, env, lines
 
 
-def test_ceiling():
-    r = ceiling_episode(0)
-    check("ceiling, open sky: one look up in craft_wood, sky seen, no attacking; reaches diamond",
-          len(r["ceiling"]) == 1 and r["ceiling"][0][1:] == [1.0, 0, 1.0] and r["end_reason"] == "diamond",
-          "{} / {}".format(r["ceiling"], r["end_reason"]))
-
-    r = ceiling_episode(2)
-    entered = r["stage_entered_at"]
-    first = r["ceiling"][0] if r["ceiling"] else [None] * 4
-    check("ceiling, 2 leaf blocks: cleared in 12 attack steps before the table goes down "
-          "(in craft_wood), then sky; reaches diamond without controller failures",
-          first[1:] == [0.0, 12, 1.0] and entered["craft_wood"] < first[0] < entered["get_stone"]
+def test_table_after_chop():
+    r, env, _ = mock_episode(ceiling=2)
+    check("table after chop, low canopy: placed in front on the 1st direction (no jump), not stuck, "
+          "taken back; reaches diamond without controller failures",
+          [t[1:] for t in r["table_place"]] == [["front", 1, True]] and not env.wedged
           and r["end_reason"] == "diamond" and r["controller_failures"] == {},
-          "{} / {} / {}".format(r["ceiling"], r["end_reason"], r["controller_failures"]))
+          "{} / wedged {} / {} / {}".format(r["table_place"], env.wedged, r["end_reason"], r["controller_failures"]))
 
-    r = ceiling_episode(30)
-    first = r["ceiling"][0] if r["ceiling"] else [None] * 4
-    check("ceiling, 30 blocks (more than the cap): stops after 100 attack steps, still roofed; "
-          "the table goes down anyway and digging fails as before",
-          first[1:] == [0.0, 100, 0.0]
+    r, env, lines = mock_episode(blocked_front=2)
+    misses = sum("could not place crafting_table in front" in line for line in lines)
+    check("table after chop, 2 directions blocked by logs: placed in front on the 3rd direction; reaches diamond",
+          [t[1:] for t in r["table_place"]] == [["front", 3, True]] and misses == 2 and r["end_reason"] == "diamond",
+          "{} / misses {} / {}".format(r["table_place"], misses, r["end_reason"]))
+
+    r, env, _ = mock_episode(blocked_front=4)
+    check("table after chop, all 4 directions blocked: under the feet as a last resort; reaches diamond",
+          [t[1:] for t in r["table_place"]] == [["below", 4, None]] and r["end_reason"] == "diamond",
+          "{} / {}".format(r["table_place"], r["end_reason"]))
+
+    r, env, _ = mock_episode(blocked_front=4, ceiling=2)
+    check("table after chop, all directions blocked and a low canopy: the last resort under the feet "
+          "still gets stuck (the case this order avoids), and get_stone fails as before",
+          [t[1] for t in r["table_place"]][:1] == ["below"] and env.wedged
           and r["end_reason"] == "controller failed in get_stone: dig for cobblestone (0 of 11)",
-          "{} / {}".format(r["ceiling"], r["end_reason"]))
+          "{} / wedged {} / {}".format(r["table_place"], env.wedged, r["end_reason"]))
+
+    r, env, _ = mock_episode(place_always_fails=True)
+    check("table after chop, nothing can be placed: 4 directions in front, then under the feet, "
+          "then the usual failure",
+          [t[1:] for t in r["table_place"]][:1] == [["failed", 4, None]]
+          and r["end_reason"] == "controller failed in craft_wood: place crafting_table (under the feet and in front)",
+          "{} / {}".format(r["table_place"][:1], r["end_reason"]))
 
     import compare_results
-    csv_path = Path(tempfile.mkdtemp()) / "roof.csv"
+    csv_path = Path(tempfile.mkdtemp()) / "front.csv"
     config = dict(CONFIG)
-    evaluate([0], all_policies(), wrap_env(MockMineRL(ceiling=30), config["MAX_EPISODE_LEN"]),
+    evaluate([0], all_policies(), wrap_env(MockMineRL(blocked_front=2), config["MAX_EPISODE_LEN"]),
              config, csv_path, log=lambda *a: None)
     rows = compare_results.load(str(csv_path))
     summary = compare_results.summarize(rows)
-    old = compare_results.summarize([dict(rows[0], ceiling=None)])     # CSVs from before clear_above
-    got = [summary[k] for k in ("ceiling at craft_wood", "  ...of the stuck failures")]
-    check("compare: thick-ceiling run shows a ceiling in 1/1 episodes and 1/1 stuck failures; old CSVs '-'",
-          got == ["1/1", "1/1"] and old["ceiling at craft_wood"] == "-", str(got))
+    old = compare_results.summarize([dict(rows[0], table_place=None)])     # CSVs from before this change
+    got = [summary[k] for k in ("chop table: front/below/fail", "  ...front, 1st direction",
+                                "  ...front, taken back")]
+    check("compare: run with 2 blocked directions shows 1/0/0, 0 on the 1st direction, 1/1 taken back; "
+          "old CSVs '-'", got == ["1/0/0", "0", "1/1"] and old["chop table: front/below/fail"] == "-",
+          str(got))
 
 
 def test_drop_in():
@@ -770,7 +763,7 @@ def test_drop_in():
           and r["end_reason"] == "diamond" and r["controller_failures"] == {},
           "{} / moves {} / {} / {}".format(shuffles, moves, r["end_reason"], r["controller_failures"]))
 
-    r_dry = ceiling_episode(0)
+    r_dry, _, _ = mock_episode()
     check("drop_in, normal digging: no stall, no shuffle", r_dry["drop_in"] == [], str(r_dry["drop_in"]))
 
     import compare_results
@@ -792,7 +785,7 @@ if __name__ == "__main__":
                  test_tunnel_placement, test_end_labels, test_temperature, test_gain_steps,
                  test_load_chunk_gain, test_dig_recovery, test_stack_indices, test_stack_consistency,
                  test_load_chunk_frames, test_find_iron_start, test_stage_tally,
-                 test_water_measures, test_water, test_sky_measure, test_ceiling,
+                 test_water_measures, test_water, test_table_after_chop,
                  test_drop_in):
         test()
     print("\n{} of {} checks passed".format(sum(RESULTS), len(RESULTS)))

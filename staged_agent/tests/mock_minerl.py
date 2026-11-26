@@ -18,6 +18,9 @@ Modelled:
     are left, else sky. Placing a table under the feet with leaves still above
     wedges the agent, as in the videos: nothing under it breaks and walking
     does not move it. Walking before that leaves the ceiling behind.
+  - blocked_front (optional): at the start, the first N directions (yaw 0,
+    90, ...) have a log at knee height ahead (a 40-step clear does not break
+    it), so a table cannot go in front there.
   - edge (optional): at the first N spots dug at, the player stands on the
     edge of its hole (center 0.35 / -0.3 blocks off the hole's center). The
     table on top still comes back, but blocks dug below it fall to the bottom
@@ -70,10 +73,11 @@ class MockActionSpace:
 class MockMineRL:
     def __init__(self, table_drops_itself=True, place_always_fails=False,
                  ticks_per_log=60, blocks_per_ore=9, ticks_per_diamond=400, stone_pickaxe_uses=None,
-                 stuck_digging=0, water=None, ceiling=0, edge=0):
+                 stuck_digging=0, water=None, ceiling=0, edge=0, blocked_front=0):
         self.water = water                              # None, "shore" or "lake"
         self.ceiling = ceiling                          # leaf blocks above the start
         self.edge = edge                                # spots where the player stands on the edge
+        self.blocked_front = blocked_front              # directions blocked by a log at the start
         self.table_drops_itself = table_drops_itself
         self.place_always_fails = place_always_fails
         self.ticks = {"log": ticks_per_log, "diamond": ticks_per_diamond}
@@ -133,7 +137,8 @@ class MockMineRL:
         self.pitch, self.t, self.jumped_at = 0.0, 0, -100
         self.depth, self.placed, self.near = 0, [], set()
         self.progress, self.rewarded, self.done = 0, set(), False
-        self.yaw, self.in_tunnel, self.front = 0.0, False, {}   # front: facing quadrant -> block ahead
+        self.yaw, self.in_tunnel = 0.0, False
+        self.front = {q: "log" for q in range(self.blocked_front)}   # facing quadrant -> block ahead
         self.mined, self.pickaxe_uses, self.pickaxes_broken = 0, 0, 0
         self.stuck_left, self.spot_stuck, self.moved = self.stuck_digging, False, True
         self.wet, self.strokes = self.water is not None, 0
@@ -245,6 +250,8 @@ class MockMineRL:
                             self.inv[block] += 1
                     else:
                         self.depth += 1
+                        if self.depth >= 2:             # in a shaft: open above, the canopy is far up
+                            self.above = 0
                         item = "cobblestone" if block == "stone" else "dirt"
                         if self.hanging:                # falls to the bottom, out of pickup reach
                             self.held[item] = self.held.get(item, 0) + 1
