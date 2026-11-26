@@ -96,6 +96,10 @@ class ScriptController:
         # drop_in record for the results CSV: [start step, end step, "in" or "not in"]
         self.drop_ins = []
 
+        # dig_to_bedrock record for the results CSV:
+        #   [start step, end step, "bedrock" / "step limit" / "episode ended", items gained, shuffles in]
+        self.descents = []
+
     # Reading the observation
 
     def inventory(self):
@@ -597,13 +601,14 @@ class ScriptController:
         self.log("  still in water after {} legs; carrying on here".format(legs))
         return False
 
-    def drop_in(self, settle_steps=15):
+    def drop_in(self, settle_steps=15, record=True):
         """
         Shuffle into the hole under the crosshair (see SHUFFLE). Dropping in
         lands the agent on the items that fell to the bottom, so the inventory
         going up means it is in. Walls stop it from walking back out, so the
         rest of the spiral is harmless. Keeps looking down. Returns True if it
-        dropped in.
+        dropped in. With record=False the shuffle is left out of self.drop_ins
+        (dig_to_bedrock keeps its own count).
         """
 
         start, items = self.clock(), self.total_items()
@@ -625,7 +630,8 @@ class ScriptController:
             self.wait(settle_steps)
             dropped = self.total_items() > items
 
-        self.drop_ins.append([start, self.clock(), "in" if dropped else "not in"])
+        if record:
+            self.drop_ins.append([start, self.clock(), "in" if dropped else "not in"])
 
         if dropped:
             self.log("  dropped into the hole")
@@ -799,8 +805,81 @@ class ScriptController:
         if not self.equip("iron_pickaxe"):
             return False
 
+        # Diamond ore is only at y 0-15; find_diamond starts at the bottom.
+        self.dig_to_bedrock()
         self.look_level()
         return True
+
+    def dig_to_bedrock(self, max_steps=1500, stall_steps=100):
+        """
+        Dig straight down until the floor stops breaking. That floor is
+        bedrock (y 0-4), inside the band where diamond ore generates (y 0-15).
+        Observations carry no height, so the unbreakable floor is the depth gauge.
+
+        With the iron pickaxe stone takes about 8 steps a block; the table and
+        furnace craft_iron left under the feet take about 75 and 18. If nothing
+        new reaches the inventory for stall_steps steps, the agent may be on the
+        edge of its hole: shuffle in (drop_in) and carry on. A stall the shuffle
+        does not fix is taken as bedrock. Obsidian (the iron pickaxe cannot
+        break it) and deep water (mining 5-25 times slower) look the same.
+
+        Breaking into lava on the way down kills the agent: the record counts
+        it. Breaking diamond ore on the way down ends the episode with the diamond.
+
+        Recorded in self.descents (see __init__). Ends looking straight down;
+        returns True at bedrock.
+        """
+
+        start, start_items = self.clock(), self.total_items()
+        self.log("  digging down to bedrock")
+        self.placed_here.clear()
+        self.look_down()
+
+        items = start_items
+        steps_without_progress = 0
+        shuffles_in = 0
+        outcome = "step limit"
+
+        for _ in range(max_steps):
+            self.step("attack")
+
+            if self.done:
+                outcome = "episode ended"
+                break
+
+            now = self.total_items()
+
+            if now > items:
+                items = now
+                steps_without_progress = 0
+                continue
+
+            steps_without_progress += 1
+
+            if steps_without_progress >= stall_steps:
+                if self.drop_in(record=False):
+                    shuffles_in += 1
+                    items = self.total_items()
+                    steps_without_progress = 0
+                    continue
+
+                outcome = "episode ended" if self.done else "bedrock"
+                break
+
+        gained = self.total_items() - start_items
+
+        # Stopped in water? Recorded with the other water checks.
+        if not self.done:
+            self.in_water("dig_to_bedrock")
+
+        self.descents.append([start, self.clock(), outcome, gained, shuffles_in])
+
+        if outcome == "bedrock":
+            self.log("  reached bedrock after {} blocks".format(gained))
+        elif outcome == "step limit":
+            self.log("  still digging after {} steps ({} blocks); find_diamond starts here".format(max_steps, gained))
+
+        return outcome == "bedrock"
 
     def run(self, stage):
         """

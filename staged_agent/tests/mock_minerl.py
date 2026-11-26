@@ -4,7 +4,9 @@ Minecraft physics: break times, ore frequency and reach are made up.
 
 Modelled:
   - inventory, 2x2 crafting, nearbyCraft / nearbySmelt (need a placed table / furnace)
-  - a column under the player: placed blocks, then 3 dirt, then stone forever
+  - a column under the player: placed blocks, then 3 dirt, then stone down to
+    bedrock (bedrock_depth blocks below the surface; None: stone forever).
+    Bedrock never breaks.
   - looking down + attack breaks the block below (stone needs a pickaxe)
   - looking level + attack: chops at the surface; finds iron (stone pickaxe) or
     diamond (iron pickaxe) underground
@@ -76,11 +78,12 @@ class MockActionSpace:
 class MockMineRL:
     def __init__(self, table_drops_itself=True, place_always_fails=False,
                  ticks_per_log=60, blocks_per_ore=9, ticks_per_diamond=400, stone_pickaxe_uses=None,
-                 stuck_digging=0, water=None, ceiling=0, edge=0, blocked_front=0):
+                 stuck_digging=0, water=None, ceiling=0, edge=0, blocked_front=0, bedrock_depth=40):
         self.water = water                              # None, "shore" or "lake"
         self.ceiling = ceiling                          # leaf blocks above the start
         self.edge = edge                                # spots where the player stands on the edge
         self.blocked_front = blocked_front              # directions blocked by a log at the start
+        self.bedrock_depth = bedrock_depth              # depth of the unbreakable floor (None: none)
         self.table_drops_itself = table_drops_itself
         self.place_always_fails = place_always_fails
         self.ticks = {"log": ticks_per_log, "diamond": ticks_per_diamond}
@@ -130,6 +133,8 @@ class MockMineRL:
     def _below(self):
         if self.placed:
             return self.placed[-1]
+        if self.bedrock_depth is not None and self.depth >= self.bedrock_depth:
+            return "bedrock"
         return "dirt" if self.depth < 3 else "stone"
 
     # ------------------------------------------------------------------- API
@@ -241,7 +246,8 @@ class MockMineRL:
                     self.edge_left = max(0, self.edge_left - 1)
                     self.off, self.held, self.hang_dug = list(EDGE_OFFSET), {}, 0
                 block = self._below()
-                can_break = (block != "stone" or self.equipped in PICKAXES) and not self.spot_stuck \
+                can_break = (block != "stone" or self.equipped in PICKAXES) and block != "bedrock" \
+                    and not self.spot_stuck \
                     and not self.wet and not self.wedged \
                     and not (self.hanging and not self.placed and self.hang_dug >= EDGE_REACH)
                 if can_break and self.progress >= BREAK_TICKS[block]:

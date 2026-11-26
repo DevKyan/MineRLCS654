@@ -52,6 +52,7 @@ FIELDS = [
     "water",
     "table_place",
     "drop_in",
+    "descent",
 ]
 
 
@@ -473,6 +474,7 @@ def run_episode(seed, policies, policy_env, raw, stats, config, log=print):
         "water": controller.water,
         "table_place": controller.table_place,
         "drop_in": controller.drop_ins,
+        "descent": controller.descents,
     }
 
 

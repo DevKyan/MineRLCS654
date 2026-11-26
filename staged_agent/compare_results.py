@@ -28,7 +28,7 @@ def load(path):
         r["reward"] = float(r["reward"])
         for key in ("stage_entered_at", "log_gain_steps", "controller_failures"):
             r[key] = json.loads(r[key])
-        for key in ("stage_steps", "stage_gained", "water", "table_place", "drop_in"):    # not in older CSVs
+        for key in ("stage_steps", "stage_gained", "water", "table_place", "drop_in", "descent"):    # not in older CSVs
             r[key] = json.loads(r[key]) if r.get(key) else None
     return rows
 
@@ -87,6 +87,14 @@ def summarize(rows):
     tried = [r for r in rows if r["drop_in"] is not None]
     out["drop-ins: in / tried"] = "{}/{}".format(
         sum(d[2] == "in" for d in shuffles), len(shuffles)) if tried else "-"
+
+    # Digging down to bedrock after craft_iron (CSVs from before dig_to_bedrock have none).
+    descents = [d for r in rows if r["descent"] for d in r["descent"]]
+    known = [r for r in rows if r["descent"] is not None]
+    ends = Counter(d[2] for d in descents)
+    out["descent: bedrock/limit/ended"] = "{}/{}/{}".format(
+        ends["bedrock"], ends["step limit"], ends["episode ended"]) if known else "-"
+    out["  ...blocks dug (median)"] = str(int(statistics.median(d[3] for d in descents))) if descents else "-"
     return out
 
 

@@ -651,8 +651,9 @@ def water_episode(water):
 def test_water():
     r, _ = water_episode(None)
     checks, escapes = r["water"]["checks"], r["water"]["escapes"]
-    check("water, dry ground: one check in craft_wood and one in get_stone, both dry, no swimming",
-          [c[1] for c in checks] == ["craft_wood", "get_stone"] and not any(c[3] for c in checks)
+    check("water, dry ground: one check each in craft_wood, get_stone and at the bottom of "
+          "dig_to_bedrock, all dry, no swimming",
+          [c[1] for c in checks] == ["craft_wood", "get_stone", "dig_to_bedrock"] and not any(c[3] for c in checks)
           and escapes == [] and r["end_reason"] == "diamond", "{} / {}".format(checks, escapes))
 
     r, lines = water_episode("shore")
@@ -778,6 +779,60 @@ def test_drop_in():
           "{} / {}".format(got, old))
 
 
+def test_dig_to_bedrock():
+    r, env, lines = mock_episode()
+    d = r["descent"]
+    stage = r["stage_entered_at"]
+    check("dig_to_bedrock: once, after craft_iron, ends at bedrock (mock depth 40), no shuffle; "
+          "find_diamond starts there and reaches diamond, reward still 1571",
+          [x[2] for x in d] == ["bedrock"] and stage["craft_iron"] < d[0][0] < d[0][1] <= stage["find_diamond"]
+          and env.depth == 40 and d[0][4] == 0 and r["drop_in"] == []
+          and r["end_reason"] == "diamond" and r["reward"] == 1571
+          and sum("reached bedrock" in line for line in lines) == 1,
+          "{} / depth {} / {} / {}".format(d, env.depth, r["end_reason"], r["reward"]))
+
+    # Starting on the edge of the hole: in a full mock run find_iron never moves
+    # the agent, so set up the spot directly (new spot, iron pickaxe, depth 10).
+    from controllers import ScriptController
+    env, lines = MockMineRL(edge=1), []
+    policy_env, raw, stats = wrap_env(env, CONFIG["MAX_EPISODE_LEN"])
+    policy_env.reset()
+    env.inv["iron_pickaxe"], env.equipped, env.depth = 1, "iron_pickaxe", 10
+    controller = ScriptController(raw, raw, log=lines.append, clock=lambda: stats.steps)
+    controller.wait(2)
+    ok = controller.dig_to_bedrock()
+    d = controller.descents
+    check("dig_to_bedrock on the edge of its hole: shuffles in once, digs on to bedrock; "
+          "the shuffle is not counted with get_stone's drop-ins",
+          ok and [x[2] for x in d] == ["bedrock"] and d[0][4] == 1 and env.depth == 40
+          and controller.drop_ins == [],
+          "{} / drop_ins {} / depth {}".format(d, controller.drop_ins, env.depth))
+
+    r, env, lines = mock_episode(bedrock_depth=None)
+    d = r["descent"]
+    check("dig_to_bedrock with no bedrock: stops at the step limit, find_diamond still runs",
+          [x[2] for x in d] == ["step limit"] and r["end_reason"] == "diamond"
+          and sum("still digging after" in line for line in lines) == 1,
+          "{} / {}".format(d, r["end_reason"]))
+
+    r, env, lines = mock_episode(bedrock_depth=20)
+    check("dig_to_bedrock, shallow bedrock: fewer blocks than at depth 40",
+          r["descent"][0][2] == "bedrock" and env.depth == 20, "{} / depth {}".format(r["descent"], env.depth))
+
+    import compare_results
+    csv_path = Path(tempfile.mkdtemp()) / "descent.csv"
+    config = dict(CONFIG)
+    evaluate([0], all_policies(), wrap_env(MockMineRL(), config["MAX_EPISODE_LEN"]),
+             config, csv_path, log=lambda *a: None)
+    rows = compare_results.load(str(csv_path))
+    summary = compare_results.summarize(rows)
+    old = compare_results.summarize([dict(rows[0], descent=None)])
+    got = [summary["descent: bedrock/limit/ended"], summary["  ...blocks dug (median)"]]
+    check("compare: one descent to bedrock with its blocks; old CSVs '-'",
+          got[0] == "1/0/0" and int(got[1]) == rows[0]["descent"][0][3] > 0
+          and old["descent: bedrock/limit/ended"] == "-", "{} / {}".format(got, rows[0]["descent"]))
+
+
 if __name__ == "__main__":
     for test in (test_stage_function, test_full_run, test_no_iron_policy, test_placement_fails,
                  test_tables_lost, test_segments, test_split, test_csv_and_compare, test_video,
@@ -786,7 +841,7 @@ if __name__ == "__main__":
                  test_load_chunk_gain, test_dig_recovery, test_stack_indices, test_stack_consistency,
                  test_load_chunk_frames, test_find_iron_start, test_stage_tally,
                  test_water_measures, test_water, test_table_after_chop,
-                 test_drop_in):
+                 test_drop_in, test_dig_to_bedrock):
         test()
     print("\n{} of {} checks passed".format(sum(RESULTS), len(RESULTS)))
     sys.exit(0 if all(RESULTS) else 1)
