@@ -651,9 +651,10 @@ def water_episode(water):
 def test_water():
     r, _ = water_episode(None)
     checks, escapes = r["water"]["checks"], r["water"]["escapes"]
-    check("water, dry ground: one check each in craft_wood, get_stone and at the bottom of "
-          "dig_to_bedrock, all dry, no swimming",
-          [c[1] for c in checks] == ["craft_wood", "get_stone", "dig_to_bedrock"] and not any(c[3] for c in checks)
+    check("water, dry ground: one check each in craft_wood, get_stone, at the top of dig_to_bedrock "
+          "and at bedrock, all dry, no swimming",
+          [c[1] for c in checks] == ["craft_wood", "get_stone", "dig_to_bedrock", "bedrock"]
+          and not any(c[3] for c in checks)
           and escapes == [] and r["end_reason"] == "diamond", "{} / {}".format(checks, escapes))
 
     r, lines = water_episode("shore")
@@ -783,9 +784,9 @@ def test_dig_to_bedrock():
     r, env, lines = mock_episode()
     d = r["descent"]
     stage = r["stage_entered_at"]
-    check("dig_to_bedrock: once, after craft_iron, ends at bedrock (mock depth 40), no shuffle; "
-          "find_diamond starts there and reaches diamond, reward still 1571",
-          [x[2] for x in d] == ["bedrock"] and stage["craft_iron"] < d[0][0] < d[0][1] <= stage["find_diamond"]
+    check("dig_to_bedrock: once, as find_diamond starts (after craft_iron), ends at bedrock (mock depth 40), "
+          "no shuffle; the policy runs there and reaches diamond, reward still 1571",
+          [x[2] for x in d] == ["bedrock"] and stage["craft_iron"] < stage["find_diamond"] <= d[0][0] < d[0][1]
           and env.depth == 40 and d[0][4] == 0 and r["drop_in"] == []
           and r["end_reason"] == "diamond" and r["reward"] == 1571
           and sum("reached bedrock" in line for line in lines) == 1,
@@ -833,6 +834,45 @@ def test_dig_to_bedrock():
           and old["descent: bedrock/limit/ended"] == "-", "{} / {}".format(got, rows[0]["descent"]))
 
 
+def test_find_diamond_start():
+    from start_envs import FIND_DIAMOND_START_ITEMS, START_CHOICES, START_ITEMS
+
+    class StartWithIronPickaxe(MockMineRL):
+        """The mock, starting with the find_diamond start's inventory (as the custom MineRL env does)."""
+        def reset(self):
+            super().reset()
+            for item in FIND_DIAMOND_START_ITEMS:
+                self.inv[item["type"]] += item["quantity"]
+            self._shown_inventory = dict(self.inv)
+            return self._obs()
+
+    start_inventory = {item["type"]: item["quantity"] for item in FIND_DIAMOND_START_ITEMS}
+    env, lines = StartWithIronPickaxe(), []
+    policy_env, raw, stats = wrap_env(env, CONFIG["MAX_EPISODE_LEN"])
+    r = run_episode(0, all_policies(), policy_env, raw, stats, dict(CONFIG), log=lines.append)
+    d = r["descent"]
+    check("find_diamond start: inventory means find_diamond; digs from the surface through 3 dirt "
+          "and 37 stone to bedrock (40 items), then the policy reaches diamond; nothing else runs",
+          "find_diamond" in START_CHOICES and START_ITEMS["find_diamond"] is FIND_DIAMOND_START_ITEMS
+          and stages.current_stage(start_inventory, 6) == stages.FIND_DIAMOND
+          and list(r["stage_entered_at"]) == ["find_diamond"]
+          and [x[2:4] for x in d] == [["bedrock", 40]] and env.depth == 40
+          and r["end_reason"] == "diamond" and r["controller_failures"] == {},
+          "{} / {} / depth {} / {}".format(list(r["stage_entered_at"]), d, env.depth, r["end_reason"]))
+
+    class WetStart(StartWithIronPickaxe):
+        pass
+
+    env = WetStart(water="shore")
+    policy_env, raw, stats = wrap_env(env, CONFIG["MAX_EPISODE_LEN"])
+    r = run_episode(0, all_policies(), policy_env, raw, stats, dict(CONFIG), log=lambda *a: None)
+    d = r["descent"]
+    check("find_diamond start in water: swims to dry ground first, then digs to bedrock; reaches diamond",
+          [e[2] for e in r["water"]["escapes"]] == ["land"] and [x[2] for x in d] == ["bedrock"]
+          and env.depth == 40 and r["end_reason"] == "diamond",
+          "{} / {} / depth {} / {}".format(r["water"]["escapes"], d, env.depth, r["end_reason"]))
+
+
 if __name__ == "__main__":
     for test in (test_stage_function, test_full_run, test_no_iron_policy, test_placement_fails,
                  test_tables_lost, test_segments, test_split, test_csv_and_compare, test_video,
@@ -841,7 +881,7 @@ if __name__ == "__main__":
                  test_load_chunk_gain, test_dig_recovery, test_stack_indices, test_stack_consistency,
                  test_load_chunk_frames, test_find_iron_start, test_stage_tally,
                  test_water_measures, test_water, test_table_after_chop,
-                 test_drop_in, test_dig_to_bedrock):
+                 test_drop_in, test_dig_to_bedrock, test_find_diamond_start):
         test()
     print("\n{} of {} checks passed".format(sum(RESULTS), len(RESULTS)))
     sys.exit(0 if all(RESULTS) else 1)

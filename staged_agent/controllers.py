@@ -805,8 +805,6 @@ class ScriptController:
         if not self.equip("iron_pickaxe"):
             return False
 
-        # Diamond ore is only at y 0-15; find_diamond starts at the bottom.
-        self.dig_to_bedrock()
         self.look_level()
         return True
 
@@ -825,15 +823,23 @@ class ScriptController:
 
         Breaking into lava on the way down kills the agent: the record counts
         it. Breaking diamond ore on the way down ends the episode with the diamond.
+        Starting in water (from the surface, with the find_diamond start), it
+        swims to dry ground first, as craft_wood does.
 
         Recorded in self.descents (see __init__). Ends looking straight down;
         returns True at bedrock.
         """
 
-        start, start_items = self.clock(), self.total_items()
+        start = self.clock()
         self.log("  digging down to bedrock")
         self.placed_here.clear()
         self.look_down()
+
+        if self.in_water("dig_to_bedrock"):
+            self.leave_water()
+            self.look_down()
+
+        start_items = self.total_items()
 
         items = start_items
         steps_without_progress = 0
@@ -870,7 +876,7 @@ class ScriptController:
 
         # Stopped in water? Recorded with the other water checks.
         if not self.done:
-            self.in_water("dig_to_bedrock")
+            self.in_water("bedrock")
 
         self.descents.append([start, self.clock(), outcome, gained, shuffles_in])
 
@@ -900,6 +906,8 @@ class ScriptController:
     def prepare_learned(self, stage):
         """
         Before handing over to a learned policy: best pickaxe in hand, camera level.
+        The first time find_diamond starts, dig down to bedrock first: diamond
+        ore is only at y 0-15.
         """
 
         # The policy may walk away from blocks we placed.
@@ -907,5 +915,11 @@ class ScriptController:
 
         if stage != stages.CHOP:
             self.equip_best_pickaxe()
+
+        if stage == stages.FIND_DIAMOND and not self.descents and not self.done:
+            self.dig_to_bedrock()
+
+        if self.done:
+            return
 
         self.look_level()

@@ -7,6 +7,7 @@ Entry point for the staged MineRL agent. Run it from this folder.
     python run_agent.py test --name ppo --chop ppo:../standalone/potato --find-iron none
     python run_agent.py test --name look --seed-start 7 --episodes 1 --video videos/look
     python run_agent.py test --name iron_test --start find_iron --episodes 60
+    python run_agent.py test --name diamond_test --start find_diamond --find-diamond bc:models/diamond_all.pth --episodes 30
 
   Train PPO for the chop stage (the team's baseline training, MineRLTreechop-v0):
     python run_agent.py train-ppo --model-name potato_v2
@@ -239,7 +240,8 @@ def main():
         choices=START_CHOICES,
         default=config["START"],
         help="spawn: normal start (default); find_iron: start with the wood tools, "
-             "so every episode digs, crafts a stone pickaxe and runs find_iron",
+             "so every episode digs, crafts a stone pickaxe and runs find_iron; "
+             "find_diamond: start with an iron pickaxe, dig to bedrock, run find_diamond",
     )
     test_parser.add_argument(
         "--video",

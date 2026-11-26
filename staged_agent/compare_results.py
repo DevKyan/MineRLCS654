@@ -88,7 +88,7 @@ def summarize(rows):
     out["drop-ins: in / tried"] = "{}/{}".format(
         sum(d[2] == "in" for d in shuffles), len(shuffles)) if tried else "-"
 
-    # Digging down to bedrock after craft_iron (CSVs from before dig_to_bedrock have none).
+    # Digging down to bedrock at the start of find_diamond (CSVs from before dig_to_bedrock have none).
     descents = [d for r in rows if r["descent"] for d in r["descent"]]
     known = [r for r in rows if r["descent"] is not None]
     ends = Counter(d[2] for d in descents)

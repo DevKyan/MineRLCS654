@@ -17,8 +17,8 @@ The inventory decides the stage; the stage decides who acts.
 | `get_stone` | controller (digs straight down, on dry ground; if digging stalls, first shuffles to drop into its hole, then moves and retries, up to 3 spots) | at least 11 cobblestone |
 | `craft_stone` | controller | stone pickaxe (and furnace) crafted |
 | `find_iron` | learned policy | at least 3 iron ore |
-| `craft_iron` | controller (smelts the ore, crafts the iron pickaxe, then digs straight down until the floor stops breaking: bedrock, y 0-4, inside the diamond band y 0-15) | iron pickaxe crafted |
-| `find_diamond` | learned policy | diamond (the episode ends) |
+| `craft_iron` | controller | iron pickaxe crafted (smelts the ore first) |
+| `find_diamond` | controller first, once per episode: digs straight down until the floor stops breaking (bedrock, y 0-4, inside the diamond band y 0-15); then the learned policy | diamond (the episode ends) |
 
 1. **Stage from the inventory.** Each time round the loop, the stage is read from the inventory alone. That lets an episode recover by itself: if crafting uses up wood, the inventory says `chop` again; if the stone pickaxe wears out underground, it says `craft_stone` again and a new one is made.
 2. **Learned stages.** The policy sees only the 64x64 image and picks one of 7 actions (attack, forward, forward+jump, four 10-degree camera turns). It runs until the inventory shows a different stage, or its step budget runs out.
@@ -148,6 +148,7 @@ Plays `--episodes` episodes (default 50) on seeds `--seed-start` onward, prints 
 | `--skip-existing` | Do nothing if the CSV already has enough episodes |
 | `--temperature T` | BC sampling temperature (default 1.0); below 1 sharpens the choice, so unsure random turns mostly disappear |
 | `--start find_iron` | Start with what a full run holds after `craft_wood` (wooden pickaxe, table, 3 logs, 3 planks, 2 sticks), so every episode digs, crafts a stone pickaxe and runs `find_iron` (default `spawn`: normal start). See `start_envs.py` |
+| `--start find_diamond` | Start at spawn with an iron pickaxe and a stone pickaxe, so every episode digs to bedrock from the surface and runs `find_diamond` |
 
 Long runs: use `tmux`, keep one terminal window open, and keep the computer awake.
 
@@ -241,7 +242,7 @@ One row per episode. Dicts and lists are stored as JSON.
 | `water` | `checks`: `[step, where, blueness, in water]` for every water check (looking straight down; 15 or more = water); `escapes`: `[start step, end step, result]` for every swim to dry ground (`land`, `gave up`, `episode ended`). Steps are episode steps (= video frames) |
 | `table_place` | One entry per table placement in `craft_wood`: `[step, "front" / "below" / "failed", directions tried, taken back]` (taken back is true/false for a table in front, null otherwise) |
 | `drop_in` | One entry per shuffle after a stall in `get_stone`: `[start step, end step, "in" or "not in"]`. "in" = new items came in (the agent dropped into its hole and picked up what had fallen there) |
-| `descent` | One entry per dig to bedrock after `craft_iron`: `[start step, end step, "bedrock" / "step limit" / "episode ended", items gained, shuffles in]`. Items gained is about the number of blocks dug (it includes the table and furnace left under the feet). "episode ended" = died (often lava) or mined a diamond on the way down; the reward tells which. Its shuffles are not in `drop_in` |
+| `descent` | One entry per dig to bedrock at the start of `find_diamond`: `[start step, end step, "bedrock" / "step limit" / "episode ended", items gained, shuffles in]`. Items gained is about the number of blocks dug (it includes the table and furnace left under the feet). "episode ended" = died (often lava) or mined a diamond on the way down; the reward tells which. Its shuffles are not in `drop_in` |
 
 ## Swapping Policies (BC, PPO, or Your Own)
 
