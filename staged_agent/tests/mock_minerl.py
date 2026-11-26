@@ -18,6 +18,9 @@ Modelled:
     are left, else sky. Placing a table under the feet with leaves still above
     wedges the agent, as in the videos: nothing under it breaks and walking
     does not move it. Walking before that leaves the ceiling behind.
+  - surface pit: on the surface, attacking the open ground ahead (looking
+    60 degrees down) for 15 steps digs a pit there. A table placed into the
+    pit is out of the same aim's reach (the attack hits the pit's far side).
   - blocked_front (optional): at the start, the first N directions (yaw 0,
     90, ...) have a log at knee height ahead (a 40-step clear does not break
     it), so a table cannot go in front there.
@@ -219,9 +222,10 @@ class MockMineRL:
                 self.placed.append(item)
                 self.near.add(item)
                 self.wedged = self.wedged or self.above > 0
-            elif 40 <= self.pitch <= 75 and self._front() == "open":
-                self.inv[item] -= 1             # on the floor ahead
-                self.front[self._quadrant()] = item
+            elif 40 <= self.pitch <= 75 and self._front() in ("open", "pit"):
+                self.inv[item] -= 1             # on the floor ahead (or down in a pit dug there)
+                q = self._quadrant()
+                self.front[q] = item if self.front.get(q, "open") == "open" else "pit:" + item
                 self.near.add(item)
         if a["equip"] != "none" and self.inv.get(a["equip"], 0) >= 1:
             self.equipped = a["equip"]
@@ -264,6 +268,9 @@ class MockMineRL:
                     self.progress = 0
                     self.front[q] = "open"
                     self.inv["cobblestone"] += 1
+                elif block == "open" and self.depth == 0 and self.progress >= BREAK_TICKS["dirt"]:
+                    self.progress = 0
+                    self.front[q] = "pit"            # dug into the ground ahead
                 elif block in ("crafting_table", "furnace") and self.progress >= BREAK_TICKS[block]:
                     self.progress = 0
                     self.front[q] = "open"

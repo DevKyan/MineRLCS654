@@ -328,13 +328,18 @@ class ScriptController:
         self.log("  could not place {} under the feet (no room to jump?); trying in front".format(item))
         return False
 
-    def place_in_front(self, item, attempts=2, clear_steps=40, report=True):
+    def place_in_front(self, item, attempts=2, clear_steps=40, report=True, clear_first=True):
         """
         Place `item` on the floor directly ahead, after mining whatever is
         there at foot level. Needs no headroom.
 
         Turns 90 degrees for each block already placed in front, so placing
         a table never mines out the furnace.
+
+        clear_first=False (on the surface): the first try places without
+        clearing. There the crosshair is on the ground about a block ahead,
+        and clearing digs it out, so the table lands in the hole, where the
+        same aim no longer reaches it (seen in the front210 videos).
         """
 
         if self.count(item) < 1:
@@ -357,10 +362,11 @@ class ScriptController:
         self.repeat("camera:[0,10]", 9 * blocks_in_front)
         self.look_front_down()
 
-        for _ in range(attempts):
+        for attempt in range(attempts):
             # Open the space ahead (harmless if it is already open).
-            self.repeat("attack", clear_steps)
-            self.wait(5)
+            if clear_first or attempt:
+                self.repeat("attack", clear_steps)
+                self.wait(5)
 
             placed = self.act_and_confirm(
                 "place:" + item,
@@ -421,7 +427,7 @@ class ScriptController:
             if turn:
                 self.repeat("camera:[0,10]", 9)
 
-            if self.place_in_front(item, report=False):
+            if self.place_in_front(item, report=False, clear_first=False):
                 self.table_place.append([start, "front", turn + 1])
                 return True
 
