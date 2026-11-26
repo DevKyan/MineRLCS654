@@ -18,6 +18,14 @@ Modelled:
     are left, else sky. Placing a table under the feet with leaves still above
     wedges the agent, as in the videos: nothing under it breaks and walking
     does not move it. Walking before that leaves the ceiling behind.
+  - edge (optional): at the first N spots dug at, the player stands on the
+    edge of its hole (center 0.35 / -0.3 blocks off the hole's center). The
+    table on top still comes back, but blocks dug below it fall to the bottom
+    out of reach of pickup, and after 2 of them the bottom is out of reach.
+    Short moves without jump shift the player 0.2 blocks per step; once its
+    center is within 0.2 of the hole's center it drops in and picks them up;
+    then the hole's walls stop short moves (it only leaves with forward + jump).
+    Elsewhere forward (with or without jump) walks to a new spot, as before.
 Real-environment quirks kept on purpose:
   - inventory and equipped item show up one step late
   - crafting while looking exactly straight down fails
@@ -47,6 +55,9 @@ LEAVES_RGB = (24, 38, 14)       # straight up at canopy
 LEAF_TICKS = 6
 LAND_QUADRANT = 1               # land lies toward yaw 90 ("shore")
 STROKES_TO_LAND = 20
+EDGE_OFFSET = (0.35, -0.3)      # player center vs hole center, blocks
+SHUFFLE_STEP = 0.2
+EDGE_REACH = 2                  # blocks dug from the edge before the bottom is out of reach
 
 
 class MockActionSpace:
@@ -59,9 +70,10 @@ class MockActionSpace:
 class MockMineRL:
     def __init__(self, table_drops_itself=True, place_always_fails=False,
                  ticks_per_log=60, blocks_per_ore=9, ticks_per_diamond=400, stone_pickaxe_uses=None,
-                 stuck_digging=0, water=None, ceiling=0):
+                 stuck_digging=0, water=None, ceiling=0, edge=0):
         self.water = water                              # None, "shore" or "lake"
         self.ceiling = ceiling                          # leaf blocks above the start
+        self.edge = edge                                # spots where the player stands on the edge
         self.table_drops_itself = table_drops_itself
         self.place_always_fails = place_always_fails
         self.ticks = {"log": ticks_per_log, "diamond": ticks_per_diamond}
@@ -126,11 +138,26 @@ class MockMineRL:
         self.stuck_left, self.spot_stuck, self.moved = self.stuck_digging, False, True
         self.wet, self.strokes = self.water is not None, 0
         self.above, self.wedged = self.ceiling, False
+        self.edge_left, self.hanging, self.off, self.held, self.hang_dug = self.edge, False, [0.0, 0.0], {}, 0
+        self.in_hole = False
         self._shown_inventory, self._shown_equipped = dict(self.inv), self.equipped
         return self._obs()
 
     def _quadrant(self):
         return int(round(self.yaw / 90.0)) % 4
+
+    def _shuffle(self, a):
+        """A short move while standing on the edge of the hole."""
+        fx, fz = [(0, 1), (1, 0), (0, -1), (-1, 0)][self._quadrant()]   # forward, grid coordinates
+        rx, rz = fz, -fx                                                   # right
+        ahead, side = a["forward"] - a["back"], a["right"] - a["left"]
+        self.off[0] = round(self.off[0] + SHUFFLE_STEP * (ahead * fx + side * rx), 6)
+        self.off[1] = round(self.off[1] + SHUFFLE_STEP * (ahead * fz + side * rz), 6)
+        if abs(self.off[0]) < 0.2 and abs(self.off[1]) < 0.2:   # the body fits: drops in
+            self.hanging, self.in_hole = False, True
+            for item, n in self.held.items():
+                self.inv[item] += n
+            self.held = {}
 
     def _front(self):
         """Block ahead at foot level: solid stone underground, open air on the surface."""
@@ -148,9 +175,15 @@ class MockMineRL:
             self.progress = 0
         if a["jump"]:
             self.jumped_at = self.t
-        if a["forward"] and not self.wedged:   # walked off: placed blocks are left behind
+        moving = a["forward"] or a["back"] or a["left"] or a["right"]
+        if self.hanging and moving and not a["jump"]:
+            self._shuffle(a)                    # a short move on the edge of the hole
+        elif self.in_hole and moving and not a["jump"]:
+            pass                                # the hole's walls
+        elif a["forward"] and not self.wedged:  # walked off: placed blocks are left behind
             self.placed, self.near, self.front = [], set(), {}
             self.above = 0
+            self.hanging, self.held, self.hang_dug, self.in_hole = False, {}, 0, False
             self.moved = True
             if self.wet and self.water == "shore" and self._quadrant() == LAND_QUADRANT:
                 self.strokes += 1
@@ -195,9 +228,13 @@ class MockMineRL:
                     self.spot_stuck = self.stuck_left > 0
                     self.stuck_left = max(0, self.stuck_left - 1)
                     self.moved = False
+                    self.hanging = self.edge_left > 0
+                    self.edge_left = max(0, self.edge_left - 1)
+                    self.off, self.held, self.hang_dug = list(EDGE_OFFSET), {}, 0
                 block = self._below()
                 can_break = (block != "stone" or self.equipped in PICKAXES) and not self.spot_stuck \
-                    and not self.wet and not self.wedged
+                    and not self.wet and not self.wedged \
+                    and not (self.hanging and not self.placed and self.hang_dug >= EDGE_REACH)
                 if can_break and self.progress >= BREAK_TICKS[block]:
                     self.progress = 0
                     if self.placed:
@@ -208,7 +245,12 @@ class MockMineRL:
                             self.inv[block] += 1
                     else:
                         self.depth += 1
-                        self.inv["cobblestone" if block == "stone" else "dirt"] += 1
+                        item = "cobblestone" if block == "stone" else "dirt"
+                        if self.hanging:                # falls to the bottom, out of pickup reach
+                            self.held[item] = self.held.get(item, 0) + 1
+                            self.hang_dug += 1
+                        else:
+                            self.inv[item] += 1
             elif 40 <= self.pitch <= 75:        # the block ahead at foot level
                 block, q = self._front(), self._quadrant()
                 if block == "stone" and self.equipped in PICKAXES and self.progress >= BREAK_TICKS["stone"]:

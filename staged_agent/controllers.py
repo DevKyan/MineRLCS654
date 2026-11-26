@@ -25,9 +25,25 @@ ended under a canopy or a log, the agent could end up wedged (it then could
 neither dig nor move). So before the table goes down, craft_wood looks
 straight up and, unless it sees open sky, breaks what is above the head
 (clear_above).
+
+Dropping in: the player is 0.6 blocks wide and a dug hole 1 block wide, so it
+only falls into the hole under its crosshair when its center is within 0.2 of
+the hole's center. Otherwise it stands on the edge, keeps digging below
+itself, and the items fall to the bottom out of reach. When digging stalls,
+get_stone first shuffles in a small square spiral (drop_in): once the body
+lines up with the hole it falls in and cannot walk back out.
 """
 
 import stages
+
+# drop_in: a square spiral of short moves around where the agent stands, legs
+# growing by one step every two legs (42 steps). In a simple model of walking
+# on grass (top speed ~0.22 blocks per step, any facing angle to the block
+# grid) it passes over the drop-in window from 99.6% of standing positions.
+SHUFFLE = [("forward", 1), ("right", 1), ("back", 2), ("left", 2),
+           ("forward", 3), ("right", 3), ("back", 4), ("left", 4),
+           ("forward", 5), ("right", 5), ("back", 6), ("left", 6)]
+
 from env_components import (
     SKY_SHARE,
     WATER_BLUENESS,
@@ -77,6 +93,9 @@ class ScriptController:
         # Ceiling record for the results CSV, one entry per clear_above:
         #   [step, sky share before, attack steps, sky share after]
         self.ceiling = []
+
+        # drop_in record for the results CSV: [start step, end step, "in" or "not in"]
+        self.drop_ins = []
 
     # Reading the observation
 
@@ -562,6 +581,41 @@ class ScriptController:
         self.log("  still in water after {} legs; carrying on here".format(legs))
         return False
 
+    def drop_in(self, settle_steps=15):
+        """
+        Shuffle into the hole under the crosshair (see SHUFFLE). Dropping in
+        lands the agent on the items that fell to the bottom, so the inventory
+        going up means it is in. Walls stop it from walking back out, so the
+        rest of the spiral is harmless. Keeps looking down. Returns True if it
+        dropped in.
+        """
+
+        start, items = self.clock(), self.total_items()
+        self.log("  digging stalled; shuffling to drop into the hole")
+        dropped = False
+
+        for move, steps in SHUFFLE:
+            self.repeat(move, steps)
+
+            if self.done:
+                break
+
+            if self.total_items() > items:
+                dropped = True
+                break
+
+        # A fall of a few blocks and the pickup take a few steps.
+        if not dropped and not self.done:
+            self.wait(settle_steps)
+            dropped = self.total_items() > items
+
+        self.drop_ins.append([start, self.clock(), "in" if dropped else "not in"])
+
+        if dropped:
+            self.log("  dropped into the hole")
+
+        return dropped
+
     def get_stone(self, max_steps=1000, stall_steps=200, attempts=3):
         """
         Dig straight down until there is enough cobblestone for the stone tools.
@@ -574,8 +628,9 @@ class ScriptController:
 
         If nothing new reaches the inventory for stall_steps steps, digging is
         stuck (in water mining is about 25 times slower; standing on the edge of
-        the hole, the agent digs out of reach). Then climb out, move to a new
-        spot and dig again, up to `attempts` times. Normal digging never pauses
+        the hole, the agent digs out of reach). Then, once per spot, shuffle to
+        drop into the hole (drop_in) and keep digging there; otherwise climb
+        out, move to a new spot and dig again, up to `attempts` times. Normal digging never pauses
         that long: the table takes about 75 steps, stone about 23 per block.
         """
 
@@ -604,6 +659,7 @@ class ScriptController:
 
             items = self.total_items()
             steps_without_progress = 0
+            shuffled = False
 
             for _ in range(max_steps):
                 self.step("attack")
@@ -623,7 +679,20 @@ class ScriptController:
                     steps_without_progress += 1
 
                 if steps_without_progress >= stall_steps:
-                    break
+                    # Standing on the edge of the hole? Once per spot, shuffle in.
+                    if shuffled:
+                        break
+
+                    shuffled = True
+
+                    if not self.drop_in():
+                        break
+
+                    if self.count("cobblestone") >= target:
+                        return True
+
+                    items = self.total_items()
+                    steps_without_progress = 0
 
         return self.fail("dig for cobblestone ({} of {})".format(self.count("cobblestone"), target))
 

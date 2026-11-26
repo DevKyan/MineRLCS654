@@ -480,10 +480,14 @@ def test_dig_recovery():
     lines = []
     policy_env, raw, stats = wrap_env(MockMineRL(stuck_digging=1), config["MAX_EPISODE_LEN"])
     r = run_episode(0, all_policies(), policy_env, raw, stats, config, log=lines.append)
-    stalls = sum("digging stalled" in line for line in lines)
-    check("dig recovery: a stuck spot is left behind, digging resumes elsewhere, run reaches diamond",
-          r["end_reason"] == "diamond" and r["controller_failures"] == {} and stalls == 1,
-          "{} / failures {} / stalls {}".format(r["end_reason"], r["controller_failures"], stalls))
+    stalls = sum("moving to a new spot" in line for line in lines)
+    shuffles = [d[2] for d in r["drop_in"]]
+    check("dig recovery: a stuck spot is left behind (after one shuffle that does not drop in), "
+          "digging resumes elsewhere, run reaches diamond",
+          r["end_reason"] == "diamond" and r["controller_failures"] == {} and stalls == 1
+          and shuffles == ["not in"],
+          "{} / failures {} / moves {} / shuffles {}".format(r["end_reason"], r["controller_failures"],
+                                                           stalls, shuffles))
 
     lines = []
     policy_env, raw, stats = wrap_env(MockMineRL(stuck_digging=100), config["MAX_EPISODE_LEN"])
@@ -748,6 +752,39 @@ def test_ceiling():
           got == ["1/1", "1/1"] and old["ceiling at craft_wood"] == "-", str(got))
 
 
+def test_drop_in():
+    from controllers import SHUFFLE
+    check("drop_in spiral: 12 legs of 1-6 steps, 42 steps in all",
+          len(SHUFFLE) == 12 and sum(n for _, n in SHUFFLE) == 42, str(SHUFFLE))
+
+    lines = []
+    policy_env, raw, stats = wrap_env(MockMineRL(edge=100), CONFIG["MAX_EPISODE_LEN"])
+    r = run_episode(0, all_policies(), policy_env, raw, stats, dict(CONFIG), log=lines.append)
+    moves = sum("moving to a new spot" in line for line in lines)
+    shuffles = r["drop_in"]
+    stone = r["stage_entered_at"]
+    check("drop_in, standing on the edge at every spot: one shuffle drops in during get_stone, "
+          "picks up the dirt lying at the bottom, digs on at that spot (no move); reaches diamond",
+          [d[2] for d in shuffles] == ["in"] and moves == 0
+          and stone["get_stone"] < shuffles[0][0] < stone["craft_stone"]
+          and r["end_reason"] == "diamond" and r["controller_failures"] == {},
+          "{} / moves {} / {} / {}".format(shuffles, moves, r["end_reason"], r["controller_failures"]))
+
+    r_dry = ceiling_episode(0)
+    check("drop_in, normal digging: no stall, no shuffle", r_dry["drop_in"] == [], str(r_dry["drop_in"]))
+
+    import compare_results
+    csv_path = Path(tempfile.mkdtemp()) / "edge.csv"
+    config = dict(CONFIG)
+    evaluate([0], all_policies(), wrap_env(MockMineRL(edge=100), config["MAX_EPISODE_LEN"]),
+             config, csv_path, log=lambda *a: None)
+    rows = compare_results.load(str(csv_path))
+    got = compare_results.summarize(rows)["drop-ins: in / tried"]
+    old = compare_results.summarize([dict(rows[0], drop_in=None)])["drop-ins: in / tried"]
+    check("compare: edge run shows 1/1 drop-ins; old CSVs '-'", got == "1/1" and old == "-",
+          "{} / {}".format(got, old))
+
+
 if __name__ == "__main__":
     for test in (test_stage_function, test_full_run, test_no_iron_policy, test_placement_fails,
                  test_tables_lost, test_segments, test_split, test_csv_and_compare, test_video,
@@ -755,7 +792,8 @@ if __name__ == "__main__":
                  test_tunnel_placement, test_end_labels, test_temperature, test_gain_steps,
                  test_load_chunk_gain, test_dig_recovery, test_stack_indices, test_stack_consistency,
                  test_load_chunk_frames, test_find_iron_start, test_stage_tally,
-                 test_water_measures, test_water, test_sky_measure, test_ceiling):
+                 test_water_measures, test_water, test_sky_measure, test_ceiling,
+                 test_drop_in):
         test()
     print("\n{} of {} checks passed".format(sum(RESULTS), len(RESULTS)))
     sys.exit(0 if all(RESULTS) else 1)

@@ -28,7 +28,7 @@ def load(path):
         r["reward"] = float(r["reward"])
         for key in ("stage_entered_at", "log_gain_steps", "controller_failures"):
             r[key] = json.loads(r[key])
-        for key in ("stage_steps", "stage_gained", "water", "ceiling"):    # not in older CSVs
+        for key in ("stage_steps", "stage_gained", "water", "ceiling", "drop_in"):    # not in older CSVs
             r[key] = json.loads(r[key]) if r.get(key) else None
     return rows
 
@@ -78,6 +78,12 @@ def summarize(rows):
     out["ceiling at craft_wood"] = "{}/{}".format(len(roofed), len(looked)) if looked else "-"
     out["  ...of the stuck failures"] = "{}/{}".format(
         sum(r["ceiling"][0][2] > 0 for r in stuck), len(stuck)) if stuck else "-"
+
+    # Shuffles into the hole after a stall (CSVs from before drop_in have none).
+    shuffles = [d for r in rows if r["drop_in"] for d in r["drop_in"]]
+    tried = [r for r in rows if r["drop_in"] is not None]
+    out["drop-ins: in / tried"] = "{}/{}".format(
+        sum(d[2] == "in" for d in shuffles), len(shuffles)) if tried else "-"
     return out
 
 
