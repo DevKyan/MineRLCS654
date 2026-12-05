@@ -1,5 +1,6 @@
 # Generated files and experiments
-results/
+results/*
+!results/*.csv
 logs/
 runs/
 *.log
@@ -10,3 +11,32 @@ standalone/__pycache__/
 # Local environment archive
 *.tar.gz
 standalone/config.py
+
+# --- final-submission: never commit large data, caches, run folders or backups ---
+# (file size limit 10 MB is checked by hand: git cannot ignore by size)
+datasets/
+data/
+*.npy
+*.npz
+*.pkl
+*.tar
+*.tar.*
+__pycache__/
+*.pyc
+.pytest_cache/
+results_backup*/
+results_iron_backup*/
+*_backup_*/
+compare_out/*
+!compare_out/*.csv
+!compare_out/*.md
+videos/
+checkpoints/
+replay/
+bc-training/outputs/
+bc-training/data/
+dqfd/iron/runs/
+dqfd/iron/cache/*
+!dqfd/iron/cache/*.json
+compare/*/models/
+compare/*/logs/
