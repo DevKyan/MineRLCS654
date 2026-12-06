@@ -51,9 +51,9 @@ episode back to the right stage by itself. See `staged_agent/README.md` for deta
 
 | run | seeds | n | reached find_iron | iron pickaxe | reached find_diamond | diamond | died |
 |---|---|---|---|---|---|---|---|
-| full210 baseline (BC chop, BC `iron_all` find_iron, older controllers) | 0–209 | 210 | 42.9% | 5.2% (11) | 5.2% | 0 | 20.0% |
+| 210 baseline (BC chop, BC `iron_all` find_iron, older controllers) | 0–209 | 210 | 42.9% | 5.2% (11) | 5.2% | 0 | 20.0% |
 | Entry D (BC chop, macro PPO 200k find_iron, no find_diamond policy) | 500–599 | 100 | 53% | 13% (13) | – | – | 25% |
-| **Entry G, final 210** (bc_all_s2_e6 chop,PPO 200k, BC find_diamond) | 800–1009 | 210 | **60.5%** (53.7–66.8) | **11.4%** (24) | **11.4%** | **0** (≤ 1.8%) | 37.1% |
+| **Entry G 210** (bc_all_s2_e6 chop,PPO 200k, BC find_diamond) | 800–1009 | 210 | **60.5%** (53.7–66.8) | **11.4%** (24) | **11.4%** | **0** (≤ 1.8%) | 37.1% |
 | DQfD final 210 (Config D final weights in find_iron; otherwise as entry G) | 800–1009 | 210 | – | 5 of 210 | – | 0 | – |
 
 More results and their sources: [docs/RESULTS.md](docs/RESULTS.md).
@@ -122,7 +122,7 @@ smoke seeds, never reported. The same command on seeds 800–1009 (run as 7 chun
 | `dqfd/results_iron/` | The find_iron DQfD reports `report_{B,C,D,DCURVE,E,F,G,R1}.md` (archived script output). The DQfD code, scripts, tests and per-seed CSVs are kept privately |
 | [`docs/`](docs/RESULTS.md) | Results, pre-registrations, naming, limitations, protocol, provenance |
 | `environment-py37.yml` | `conda env export -n minerl-2021-py37 --no-builds` of the env every reported run used |
-| results | `staged_agent/results/final210.csv` (entry G), `staged_agent/results/final210_dqfd.csv` (DQfD final 210), `staged_agent/baselines/full210/results.csv` (full210 baseline). Every other result CSV (comparison cells, relax ablation, DQfD per-seed CSVs, smoke runs) is kept privately |
+| results | `staged_agent/results/final210.csv` (entry G), `staged_agent/results/final210_dqfd.csv` (DQfD), `staged_agent/baselines/full210/results.csv` (210 baseline). Every other result CSV (comparison cells, relax ablation, DQfD per-seed CSVs, smoke runs) is kept privately |
 | tests | `staged_agent/tests/` (mock env, no Minecraft) |
 
 ## More
@@ -131,14 +131,13 @@ smoke seeds, never reported. The same command on seeds 800–1009 (run as 7 chun
 - Protocol: [docs/EVAL_PROTOCOL.md](docs/EVAL_PROTOCOL.md)
 - Naming and limits: [docs/NAMING.md](docs/NAMING.md) (K0–K3, weights), [docs/LIMITATIONS.md](docs/LIMITATIONS.md)
 - Weights: [docs/PROVENANCE.md](docs/PROVENANCE.md)
-- Kept privately: the experiment queue and report scripts, the frozen comparison arms, the DQfD tooling and the lab notebook. The numbers in the docs come from them.
 
 ## Team
 
 - **Jordan Spencer**: staged agent, team controllers,advanced logging,find_diamond BC.
 - **Ryan Heavner**: basic controller,PPO Chop,find_iron macro PPO,find_iron DQfD, evaluations.
 - **Alvaro**: DQfD Wood chopping and original DQfD Structure.
-- **Jorge**: BC Treechopping original and better BC Training Envrionment
+- **Jorge**: BC Treechopping original and better BC Training Environment
 
 ## Upstream
 
