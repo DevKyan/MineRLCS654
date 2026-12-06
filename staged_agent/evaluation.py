@@ -345,7 +345,13 @@ def run_learned(stage, agent, policy_env, raw, config):
     obs = raw.last_raw_observation["pov"]
     steps_in_new_stage = 0
 
-    for _ in range(config["STAGE_BUDGET"][stage]):
+    for i in range(config["STAGE_BUDGET"][stage]):
+        if stage == "chop":
+            if i == 0:
+                config["CHOP_LOGS"] = config.get("CHOP_LOGS_FULL", config["CHOP_LOGS"])
+            for at, need in config.get("CHOP_LOGS_RELAX", []):
+                if i == at:
+                    config["CHOP_LOGS"] = need
         action = agent.get_action(obs)
         obs, _, done, _ = policy_env.step(action)
 

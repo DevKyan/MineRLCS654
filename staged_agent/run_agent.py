@@ -8,6 +8,8 @@ Entry point for the staged MineRL agent. Run it from this folder.
     python run_agent.py test --name look --seed-start 7 --episodes 1 --video videos/look
     python run_agent.py test --name iron_test --start find_iron --episodes 60
     python run_agent.py test --name diamond_test --start find_diamond --find-diamond bc:models/diamond_all.pth --episodes 30
+    python run_agent.py test --name iron_ppo_200k --start find_iron --episodes 30 \
+        --find-iron macro:models/iron_ppo/iron_ppo/iron_ppo_final.zip   (macro PPO, macro_agent.py)
 
   Train PPO for the chop stage (the team's baseline training, MineRLTreechop-v0):
     python run_agent.py train-ppo --model-name potato_v2
@@ -40,6 +42,7 @@ config = {
     # Stages
     "CHOP_LOGS": 6,                     # logs' worth of wood before crafting starts
     "HANDOFF_CONFIRM_STEPS": 5,         # the stage must change for this many steps in a row
+    "CHOP_LOGS_RELAX": [(2500, 5), (3500, 4)],  # (chop step, logs accepted from then on)
     "MAX_CONTROLLER_FAILS": 2,          # tries per scripted stage before the episode ends
     "STAGE_BUDGET": {                   # steps per visit to each learned stage
         "chop": 4_000,
@@ -86,7 +89,7 @@ def test(args):
     Run the staged evaluation and write results/<name>.csv.
     """
 
-    from agents import create_policies
+    from macro_agent import create_policies   # agents.create_policies plus "macro:" specs
     from evaluation import evaluate, make_env
 
     # Command-line options override the config.
@@ -100,6 +103,7 @@ def test(args):
         config["POLICIES"]["find_diamond"] = args.find_diamond
 
     config["CHOP_LOGS"] = args.chop_logs
+    config["CHOP_LOGS_FULL"] = args.chop_logs
     config["DEVICE"] = args.device
     config["BC_TEMPERATURE"] = args.temperature
     config["START"] = args.start
@@ -204,7 +208,7 @@ def main():
     )
     test_parser.add_argument(
         "--find-iron",
-        help="policy for find_iron (or none)",
+        help="policy for find_iron: bc:<path>, macro:<zip> or macro:random (or none)",
     )
     test_parser.add_argument(
         "--find-diamond",

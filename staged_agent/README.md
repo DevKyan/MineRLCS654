@@ -6,6 +6,30 @@ Everything runs from this folder. Nothing in `../standalone/` is changed; its st
 
 Evaluated on `MineRLObtainDiamond-v0`.
 
+## Original Baseline Recipe (full210, from `ppo_attempt`)
+
+_Merged from the `ppo_attempt` branch README (commit 7790cab). That branch's history is recorded in this branch. Its result CSV is in this repository (`baselines/full210/results.csv`); its run script `run_full210.sh`, the helpers `summarize_chop.py` and `wood_progress_env.py`, the PPO chop CSVs in `baselines/full210/` and the PPO chop model `models/ppo_diamond_wood.zip` are kept privately with the other experiment scripts. The text below describes that branch's harness; in this tree `CHOP_LOGS_RELAX` is the default in `run_agent.py`._
+
+This is the original version of the staged agent and the recipe behind the 210-episode full-pipeline baseline (seeds 0-209, from spawn). The team's current version of the staged agent is on the `staged-bc` branch; this branch keeps the baseline recipe separate so its numbers can be reproduced.
+
+**Baseline result (210 episodes):** enough wood 62% (131/210; 36-40% with the strict 6-log target), reached `find_iron` 43%, iron pickaxe 5.2% (11/210), diamond 0%. The earlier 210-episode run in the team's report had 29%, 15% and 2.4%.
+
+**What is different from the original staged-bc setup**
+
+| Area | Original staged-bc | This baseline |
+|---|---|---|
+| Chop model | `chop_all.pth` (3 epochs) | `bc_all_s2_e6.pth`: 6 epochs, all data sources including Treechop, sampling temperature 1.0 |
+| Chop budget | default | 4,000 steps |
+| Log target | always 6 logs | 6 logs, relaxed to 5 after step 2,500 and 4 after step 3,500 (`CHOP_LOGS_RELAX`) |
+| `get_stone` | team version | a variant with its own stall detection and recovery |
+
+It was run with `run_full210.sh` (kept privately): the 210 episodes in four chunks with `bc_all_s2_e6.pth` for chop and `iron_all.pth` for `find_iron`, that is `python run_agent.py test --chop bc:models/bc_all_s2_e6.pth --find-iron bc:models/iron_all.pth` per chunk. `python scripts/final210_report.py results/final210.csv --baseline baselines/full210/results.csv` prints its rates next to entry G's.
+
+**Caveats:** the seed range (0-209) is assumed to match the team's; log counts are lower bounds because one entry is stored per step even when two logs arrive together; episodes that finish chop with fewer than 6 logs convert worse after `find_iron`, but that is confounded with chopping late; and this version does not include the team's later changes (`--start find_iron`, frame stacking, the `get_stone` retry, the extra CSV columns).
+
+The PPO chop runs (`baselines/full210/ppo_best_ppo_diamond_wood_50.csv`, kept privately: 50 episodes, 32% reached craft_wood, 20% reached find_iron; `baselines/full210/ppo_reference_ppo_original_wood50.csv`, kept privately: the original PPO baseline, 26%) are the PPO comparison for the BC chop stage. They are within noise of each other at 50 episodes.
+
+
 ## How It Works
 
 The inventory decides the stage; the stage decides who acts.
@@ -28,7 +52,8 @@ The inventory decides the stage; the stage decides who acts.
 
 ## Results So Far
 
-All on fixed seeds (the same worlds for every policy).
+Early results of this harness, all on fixed seeds (the same worlds for every policy). The final
+numbers are in the root [README](../README.md#headline-result) and [docs/RESULTS.md](../docs/RESULTS.md).
 
 | What | Result |
 |---|---|
@@ -57,17 +82,22 @@ What we learned:
 | `agents.py` | Loads one policy per learned stage from a spec like `bc:<path>` or `ppo:<path>`. |
 | `bc_agent.py` | `NatureCNN` and `BCAgent` (same as in `standalone/`). |
 | `env_components.py` | Gym wrappers (`PovOnlyObservation`, `ActionShaping`) and helpers (`str_to_act`, `inventory_snapshot`). |
-| `models/` | Trained BC models used by default (see `models/README.md`). |
+| `macro_agent.py` | The `macro:<zip>` find_iron policy (macro PPO, `IronPPO.load`); `macros.py` (macro actions), `iron_policy.py` (SB3 pieces). |
+| `iron_env.py`, `reward.py` | find_iron macro PPO training environment and reward. For reading: the `train-ppo-iron` command that used them is kept privately (see `../docs/PROVENANCE.md`). |
+| `models/` | Trained weights: the BC defaults, `bc_all_s2_e6.pth`, `diamond_all.pth` and the macro PPO `iron_ppo/iron_ppo/iron_ppo_final.zip` (see `../weights/MANIFEST.md`). |
 | `check_env.py` | Checks the setup; `--launch` also starts Minecraft and measures speed. |
 | `compare_results.py` | Prints several results CSVs side by side. |
+| `results/`, `baselines/full210/` | Headline result CSVs (entry G, DQfD final 210, full210 baseline); see `results/README.md`. |
+| `scripts/final210_report.py` | Report for the final 210-episode runs (Wilson intervals); reads only CSVs. |
 | `bc-training/baselines_2021/` | BC data (`bc_data.py`, `segments.py`) and training (`train_bc.py`). |
+| `bc-training/environment-2021.yml`, `requirements-2021.txt` | The team's earlier environment files (Python 3.8, env `minerl-2021`). Not the environment of the reported runs: use `../environment-py37.yml`. |
 | `scripts/full_bc_run.sh` | Whole BC pipeline: checks, data, training, evaluation, comparison. |
 | `scripts/patch_minerl_build.py` | Fixes the MineRL 0.4.4 build (see Setup). |
 | `tests/` | Logic tests on a mock environment (no MineRL or Java needed). |
 
-## Setup (Ubuntu 24.04 or WSL, no Docker)
+## Setup (Ubuntu 24.04 or WSL, Python 3.7, env minerl-2021-py37)
 
-These are the steps that worked on a fresh Ubuntu 24.04 under WSL. On WSL, keep everything in your Linux home folder (`~`), not under `/mnt/c`.
+These are the steps that worked on a fresh Ubuntu 24.04 under WSL, without Docker. Every reported run used the conda env `minerl-2021-py37` (Python 3.7.12, Java 8), exported to `../environment-py37.yml`. On WSL, keep everything in your Linux home folder (`~`), not under `/mnt/c`.
 
 1. **System packages** (virtual display, OpenGL, X11 libraries Minecraft needs):
 
@@ -86,13 +116,15 @@ These are the steps that worked on a fresh Ubuntu 24.04 under WSL. On WSL, keep 
     ~/miniforge3/bin/conda init bash && exec bash
     ```
 
-3. **Python 3.8 + Java 8 environment and packages** (from this folder):
+3. **Python 3.7 environment `minerl-2021-py37`** (from this folder). `environment-py37.yml` pins every package, including `minerl==0.4.4`, which does not build from PyPI as is (step 4), so create the env without that line first:
 
     ```bash
-    conda env create -f bc-training/environment-2021.yml
-    conda activate minerl-2021
-    pip install -r bc-training/requirements-2021.txt
+    grep -v 'minerl==' ../environment-py37.yml > /tmp/environment-py37-no-minerl.yml
+    conda env create -f /tmp/environment-py37-no-minerl.yml
+    conda activate minerl-2021-py37
     ```
+
+    Java 8 is not in the conda env: `sudo apt install -y openjdk-8-jdk` (the root `Dockerfile` does the same).
 
 4. **MineRL 0.4.4.** Its Minecraft build needs a plugin (`MixinGradle dcfaf61`) that is no longer hosted, so point it at a community copy, then install from the patched source (10-30 minutes):
 
@@ -118,7 +150,7 @@ These are the steps that worked on a fresh Ubuntu 24.04 under WSL. On WSL, keep 
 6. **Settings for every terminal** (add to `~/.bashrc`):
 
     ```bash
-    conda activate minerl-2021
+    conda activate minerl-2021-py37
     export MINERL_DATA_ROOT=~/minerl-data
     export DISPLAY=:99
     export LIBGL_ALWAYS_SOFTWARE=1
@@ -196,7 +228,7 @@ Same training as `standalone/` (PPO on `MineRLTreechop-v0`). Evaluate it with `-
 python tests/run_tests.py
 ```
 
-Runs without MineRL, Java or PyTorch; expected `51 of 51 checks passed`.
+Runs without MineRL, Java or PyTorch; expected `74 of 74 checks passed`.
 
 ## Configuration
 
