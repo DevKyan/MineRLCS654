@@ -8,9 +8,7 @@ numbers here come from them. Paths below are relative to `staged_agent/` on the 
 
 Generated 2026-12-05, offline, from the result CSVs. The command is
 the report line logged by `scripts/queue_cmp2x2.sh` at the end of its run (2026-12-05 05:20:45).
-Run from `staged_agent/` with the `minerl-2021-py37` env's python. Pre-registration:
-`staged_agent/COMPARE_PLAN.md` (2x2 section; lab notebook, quoted in [PREREGISTRATION.md](PREREGISTRATION.md)). The output below is unedited.
-
+Run from `staged_agent/` with the `minerl-2021-py37` env's python.
 ```
 python scripts/compare_2x2.py --ppo-v2 compare/arm_v2/results/cmp600_v2.csv --ppo-v3 results/cmp600_v3.csv --bc-v2 compare/arm_v2/results/cmpbc600_v2.csv --bc-v3 compare/arm_v3k/results/cmpbc600_v3.csv
 ```
