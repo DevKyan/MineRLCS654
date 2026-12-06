@@ -4,9 +4,7 @@
 
 All numbers are copied from `staged_agent/RESULTS.md`, [`staged_agent/README.md`](../staged_agent/README.md),
 COMPARE_PLAN.md, [`dqfd/results_iron/report_G.md`](../dqfd/results_iron/report_G.md) and NOTES_IRON.md. None
-were recomputed here. `staged_agent/RESULTS.md` (the results log), COMPARE_PLAN.md and NOTES_IRON.md (the lab
-notebook) are kept privately, together with the experiment scripts, the comparison arms and the DQfD tooling
-that produced these numbers; the pre-registrations are quoted in [PREREGISTRATION.md](PREREGISTRATION.md).
+were recomputed here. `staged_agent/RESULTS.md` (the results log),
 The whole-pipeline CSVs are in this repository: `staged_agent/results/final210.csv`,
 `staged_agent/results/final210_dqfd.csv`, `staged_agent/baselines/full210/results.csv`.
 
