@@ -21,4 +21,4 @@ come from it.
 | `iron_all_bright.pth` | BC encoder used to initialise PPO 200k before training (brightened POV) | not loaded at evaluation (`macro_agent.py` loads only the PPO zip, which contains the trained encoder); not needed to run, not in this repository |
 | `iron_all.pth` | find_iron BC | `bc:models/iron_all.pth` |
 | `diamond_all.pth` | find_diamond BC (team) | `bc:models/diamond_all.pth` |
-| `ppo_diamond_wood.zip` | chop PPO (ppo_attempt branch) | `ppo:models/ppo_diamond_wood.zip` (not in this repository; see `weights/MANIFEST.md`) |
+| `ppo_diamond_wood.zip` | chop PPO (ppo_attempt branch) | `ppo:models/ppo_diamond_wood.zip` (not in this repository) |

@@ -61,7 +61,7 @@ dqfd/NOTES.md
 staged_agent/COMPARE_PLAN.md
 
 # Folded into other docs, kept on disk: merge manifests (now in each results README.md),
-# staged_agent/models/README.md (now in weights/MANIFEST.md); local-only diffs are not part of this repository.
+# staged_agent/models/README.md; local-only diffs are not part of this repository.
 staged_agent/compare/arm_v2/results/MERGE_MANIFEST.md
 staged_agent/compare/arm_v3k/results/MERGE_MANIFEST.md
 staged_agent/models/README.md

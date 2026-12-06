@@ -38,7 +38,7 @@ original full210 baseline (K1 controller).
 
 Weights produced, according to the code: `<model-name>.zip` and checkpoints for whatever
 `--model-name` was given. Which run and checkpoint became `staged_agent/models/ppo_diamond_wood.zip`
-is **unknown** (the code doesn't say; see [docs/PROVENANCE.md](../docs/PROVENANCE.md)). The model is not in this repository (sha256 in [weights/MANIFEST.md](../weights/MANIFEST.md)).
+is **unknown** (the code doesn't say; see [docs/PROVENANCE.md](../docs/PROVENANCE.md)). The model is not in this repository (sha256 prefix `977f1445` in [docs/PROVENANCE.md](../docs/PROVENANCE.md)).
 
 ## `standalone_finetune/`
 
@@ -54,5 +54,5 @@ These are early Treechop PPO experiments on the standalone (single-handoff) agen
 
 Other weights in that folder: `ppo_treechop_finetune_100k.zip` and `ppo_treechop_smoke_5000.zip`
 were produced by **unknown** code (no snapshot names them). `bc_all_s0.pth` is loaded
-(`BC_MODEL_NAME`), not produced, by this code; its producer is **unknown**. All five are listed in
-[weights/MANIFEST.md](../weights/MANIFEST.md) as external files.
+(`BC_MODEL_NAME`), not produced, by this code; its producer is **unknown**. All five are external files, not in this repository
+([docs/PROVENANCE.md](../docs/PROVENANCE.md) describes only the weights the reported runs use).

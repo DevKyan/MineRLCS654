@@ -86,7 +86,8 @@ comparison arms, queue and report scripts and the per-cell CSVs behind them are 
 Environment: conda env `minerl-2021-py37` (Python 3.7.12, MineRL 0.4.4, gym 0.19.0, torch 1.13.1,
 stable-baselines3 1.0rc0), exported to `environment-py37.yml`. Full setup (system packages, Java 8,
 the MineRL 0.4.4 build fix, dataset): [staged_agent/README.md, *Setup*](staged_agent/README.md#setup-ubuntu-2404-or-wsl-python-37-env-minerl-2021-py37).
-The packed env archive and the data are listed in [weights/MANIFEST.md](weights/MANIFEST.md).
+The packed env archive (`minerl-2021-py37.tar.gz`, used by the root `Dockerfile`) is a separate download, not in git:
+**TODO (Ryan): add the download link for the env archive here.**
 
 ### Mock tests (no Minecraft, no Java)
 
@@ -119,7 +120,6 @@ smoke seeds, never reported. The same command on seeds 800–1009 (run as 7 chun
 | [`standalone/`](standalone/README.md) | The original single-handoff hybrid agent (PPO/BC chop + script), unchanged; its stock weights `potato.zip` and `another_potato.pth` |
 | [`ppo/`](ppo/README.md) | PPO training code snapshots, for reading (not importable): `train_ppo_iron_run_agent_v2.py` (`train-ppo-iron`, which trained PPO 200k; its modules are `staged_agent/{iron_env,reward,iron_policy,macros}.py`), `staged_agent_ppo_attempt/` (chop PPO fine-tune, 7790cab) and `standalone_finetune/` (Treechop PPO experiments) |
 | `dqfd/results_iron/` | The find_iron DQfD reports `report_{B,C,D,DCURVE,E,F,G,R1}.md` (archived script output). The DQfD code, scripts, tests and per-seed CSVs are kept privately |
-| [`weights/`](weights/MANIFEST.md) | Every weight file in git and every large file kept out, with sha256 |
 | [`docs/`](docs/RESULTS.md) | Results, pre-registrations, naming, limitations, protocol, provenance |
 | `environment-py37.yml` | `conda env export -n minerl-2021-py37 --no-builds` of the env every reported run used |
 | results | `staged_agent/results/final210.csv` (entry G), `staged_agent/results/final210_dqfd.csv` (DQfD final 210), `staged_agent/baselines/full210/results.csv` (full210 baseline). Every other result CSV (comparison cells, relax ablation, DQfD per-seed CSVs, smoke runs) is kept privately |
@@ -130,7 +130,7 @@ smoke seeds, never reported. The same command on seeds 800–1009 (run as 7 chun
 - Results: [docs/RESULTS.md](docs/RESULTS.md), [docs/RESULTS_2x2.md](docs/RESULTS_2x2.md), [docs/RESULTS_relax.md](docs/RESULTS_relax.md), [docs/PREREGISTRATION.md](docs/PREREGISTRATION.md) (excerpts from the lab notebook NOTES_IRON.md, NOTES.md, COMPARE_PLAN.md and the results log `staged_agent/RESULTS.md`, all kept privately)
 - Protocol: [docs/EVAL_PROTOCOL.md](docs/EVAL_PROTOCOL.md)
 - Naming and limits: [docs/NAMING.md](docs/NAMING.md) (K0–K3, weights), [docs/LIMITATIONS.md](docs/LIMITATIONS.md)
-- Weights: [weights/MANIFEST.md](weights/MANIFEST.md), [docs/PROVENANCE.md](docs/PROVENANCE.md)
+- Weights: [docs/PROVENANCE.md](docs/PROVENANCE.md)
 - Kept privately: the experiment queue and report scripts, the frozen comparison arms, the DQfD tooling and the lab notebook. The numbers in the docs come from them.
 
 ## Team
