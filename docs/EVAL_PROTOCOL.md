@@ -1,7 +1,6 @@
 # Evaluation protocol (condensed)
 
-Condensed from the results log `staged_agent/RESULTS.md` and the lab notebook's COMPARE_PLAN.md and NOTES_IRON.md (all kept
-privately, not in this repository; excerpts with sha256 in [PREREGISTRATION.md](PREREGISTRATION.md)). The queue and report
+Condensed from the results log `staged_agent/RESULTS.md`. The queue and report
 scripts and the comparison arms named below are kept privately too; the reported numbers come from them. Those files are the record; where they differ from this summary, they win.
 The pre-registrations in them were written before the runs they describe and are not edited
 afterwards (`NOTES_IRON.md` is append-only).
