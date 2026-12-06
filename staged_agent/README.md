@@ -83,7 +83,7 @@ What we learned:
 | `bc_agent.py` | `NatureCNN` and `BCAgent` (same as in `standalone/`). |
 | `env_components.py` | Gym wrappers (`PovOnlyObservation`, `ActionShaping`) and helpers (`str_to_act`, `inventory_snapshot`). |
 | `macro_agent.py` | The `macro:<zip>` find_iron policy (macro PPO, `IronPPO.load`); `macros.py` (macro actions), `iron_policy.py` (SB3 pieces). |
-| `iron_env.py`, `reward.py` | find_iron macro PPO training environment and reward. For reading: the `train-ppo-iron` command that used them is kept privately (see `../docs/PROVENANCE.md`). |
+| `iron_env.py`, `reward.py` | find_iron macro PPO training environment and reward. The `train-ppo-iron` command that used them is not in this `run_agent.py`; its snapshot is `../ppo/train_ppo_iron_run_agent_v2.py` (for reading, see `../ppo/README.md`). |
 | `models/` | Trained weights: the BC defaults, `bc_all_s2_e6.pth`, `diamond_all.pth` and the macro PPO `iron_ppo/iron_ppo/iron_ppo_final.zip` (see `../weights/MANIFEST.md`). |
 | `check_env.py` | Checks the setup; `--launch` also starts Minecraft and measures speed. |
 | `compare_results.py` | Prints several results CSVs side by side. |

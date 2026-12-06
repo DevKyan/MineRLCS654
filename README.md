@@ -117,6 +117,7 @@ smoke seeds, never reported. The same command on seeds 800–1009 (run as 7 chun
 |---|---|
 | [`staged_agent/`](staged_agent/README.md) | The harness (v3): `run_agent.py` entry point, controllers, policy loaders, `models/`, BC training (`bc-training/`), `scripts/` (`final210_report.py`, `full_bc_run.sh`, `patch_minerl_build.py`) |
 | [`standalone/`](standalone/README.md) | The original single-handoff hybrid agent (PPO/BC chop + script), unchanged; its stock weights `potato.zip` and `another_potato.pth` |
+| [`ppo/`](ppo/README.md) | PPO training code snapshots, for reading (not importable): `train_ppo_iron_run_agent_v2.py` (`train-ppo-iron`, which trained PPO 200k; its modules are `staged_agent/{iron_env,reward,iron_policy,macros}.py`), `staged_agent_ppo_attempt/` (chop PPO fine-tune, 7790cab) and `standalone_finetune/` (Treechop PPO experiments) |
 | `dqfd/results_iron/` | The find_iron DQfD reports `report_{B,C,D,DCURVE,E,F,G,R1}.md` (archived script output). The DQfD code, scripts, tests and per-seed CSVs are kept privately |
 | [`weights/`](weights/MANIFEST.md) | Every weight file in git and every large file kept out, with sha256 |
 | [`docs/`](docs/RESULTS.md) | Results, pre-registrations, naming, limitations, protocol, provenance |

@@ -1,0 +1,4 @@
+Snapshot, not importable on its own (it needs the standalone/ modules agents.py, env_components.py, ...).
+Source: uncommitted working copy of ~/minerl-diamond-project/standalone/ (on top of 7790cab), copied
+byte-for-byte on 2026-12-05: run_agent.py, controllers.py, evaluation.py, run_agent_before_finetune.py.
+Not copied: models (ppo_treechop_*.zip, bc_all_s0.pth; listed in weights/MANIFEST.md), logs, config.py.
