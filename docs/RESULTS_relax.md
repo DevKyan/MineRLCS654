@@ -28,24 +28,23 @@ saved on 2026-12-06, unedited; re-running the logged command on the chunk CSVs g
 output.
 
 ```
-python scripts/compare_relax.py --ppo-off results/cmp600_v3.csv --ppo-on results/relax600_ppo_k3.csv --bc-off compare/arm_v3k/results/cmpbc600_v3.csv --bc-on results/relax600_bc_k3.csv
+python scripts/compare_relax.py --ppo-off results/cmp600_v3.csv --ppo-on results/relax600_ppo_k3.csv --bc-off results/cmpbc600_v3.csv --bc-on results/relax600_bc_k3.csv
 ```
 
-The chunk CSVs (`_a`..`_d`) named in the queue's logged command were merged into one CSV per cell
-(2026-12-06; merge manifest with sha256 in [`staged_agent/results/README.md`](../staged_agent/results/README.md)). The command above uses the merged files and gives the same
-output, except that each `episodes from` line names the merged file instead of the four chunks.
+The queue ran this on four chunks per cell (`_a` to `_d`); they were merged into one CSV per cell on 2026-12-06, and those
+are the files in `staged_agent/results/`. The command above runs on the merged files and gives the same numbers. The
+output below was produced from the chunks, so its `episodes from` lines name the chunk files. `compare_relax.py` is not in this repository.
 
 Output:
 
-```
-# Relax-ON ablation, K3 cells (report-only; paired by seed, 20,000 bootstrap resamples, RandomState(0))
+## Relax-ON ablation, K3 cells (report-only; paired by seed, 20,000 bootstrap resamples, RandomState(0))
 
-PPO 200k x K3     OFF 100 episodes from results/cmp600_v3_a.csv, results/cmp600_v3_b.csv, results/cmp600_v3_c.csv, results/cmp600_v3_d.csv
-PPO 200k x K3     ON  100 episodes from results/relax600_ppo_k3_a.csv, results/relax600_ppo_k3_b.csv, results/relax600_ppo_k3_c.csv, results/relax600_ppo_k3_d.csv
-BC iron_all x K3  OFF 100 episodes from compare/arm_v3k/results/cmpbc600_v3_a.csv, compare/arm_v3k/results/cmpbc600_v3_b.csv, compare/arm_v3k/results/cmpbc600_v3_c.csv, compare/arm_v3k/results/cmpbc600_v3_d.csv
-BC iron_all x K3  ON  100 episodes from results/relax600_bc_k3_a.csv, results/relax600_bc_k3_b.csv, results/relax600_bc_k3_c.csv, results/relax600_bc_k3_d.csv
+- PPO 200k x K3 OFF 100 episodes from results/cmp600_v3_a.csv, results/cmp600_v3_b.csv, results/cmp600_v3_c.csv, results/cmp600_v3_d.csv
+- PPO 200k x K3 ON 100 episodes from results/relax600_ppo_k3_a.csv, results/relax600_ppo_k3_b.csv, results/relax600_ppo_k3_c.csv, results/relax600_ppo_k3_d.csv
+- BC iron_all x K3 OFF 100 episodes from compare/arm_v3k/results/cmpbc600_v3_a.csv, compare/arm_v3k/results/cmpbc600_v3_b.csv, compare/arm_v3k/results/cmpbc600_v3_c.csv, compare/arm_v3k/results/cmpbc600_v3_d.csv
+- BC iron_all x K3 ON 100 episodes from results/relax600_bc_k3_a.csv, results/relax600_bc_k3_b.csv, results/relax600_bc_k3_c.csv, results/relax600_bc_k3_d.csv
 
-## PPO 200k x K3: relax ON - OFF
+### PPO 200k x K3: relax ON - OFF
 
 seed prefix: 100 seeds, 600-699 (in both cells); left out: none
 
@@ -70,7 +69,7 @@ Last stage reached (furthest_stage), share of the 100 seeds:
 | craft_iron | 6 (0.06) | 1 (0.01) |
 | find_diamond | 12 (0.12) | 10 (0.10) |
 
-## BC iron_all x K3: relax ON - OFF
+### BC iron_all x K3: relax ON - OFF
 
 seed prefix: 100 seeds, 600-699 (in both cells); left out: none
 
@@ -94,4 +93,3 @@ Last stage reached (furthest_stage), share of the 100 seeds:
 | find_iron | 42 (0.42) | 44 (0.44) |
 | craft_iron | 0 (0.00) | 4 (0.04) |
 | find_diamond | 3 (0.03) | 7 (0.07) |
-```

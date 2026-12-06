@@ -2,7 +2,7 @@
 results/*
 !results/*.csv
 !results/README.md
-# Chunked result CSVs, merged into one CSV per run (merge manifest in results/README.md); chunks stay on disk
+# Chunked result CSVs, merged into one CSV per run; chunks stay on disk
 results/cmp600_v3_[a-d].csv
 results/final210_[a-g].csv
 results/final210_dqfd_[a-g].csv
