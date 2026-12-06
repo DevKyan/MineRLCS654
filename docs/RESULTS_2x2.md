@@ -20,11 +20,10 @@ output, except that each `episodes from` line names the merged file instead of t
 
 Output:
 
-```
-PPO x K2  100 episodes from compare/arm_v2/results/cmp600_v2_a.csv, compare/arm_v2/results/cmp600_v2_b.csv, compare/arm_v2/results/cmp600_v2_c.csv, compare/arm_v2/results/cmp600_v2_d.csv
-PPO x K3  100 episodes from results/cmp600_v3_a.csv, results/cmp600_v3_b.csv, results/cmp600_v3_c.csv, results/cmp600_v3_d.csv
-BC x K2   100 episodes from compare/arm_v2/results/cmpbc600_v2_a.csv, compare/arm_v2/results/cmpbc600_v2_b.csv, compare/arm_v2/results/cmpbc600_v2_c.csv, compare/arm_v2/results/cmpbc600_v2_d.csv
-BC x K3   100 episodes from compare/arm_v3k/results/cmpbc600_v3_a.csv, compare/arm_v3k/results/cmpbc600_v3_b.csv, compare/arm_v3k/results/cmpbc600_v3_c.csv, compare/arm_v3k/results/cmpbc600_v3_d.csv
+- PPO x K2 100 episodes from compare/arm_v2/results/cmp600_v2_a.csv, compare/arm_v2/results/cmp600_v2_b.csv, compare/arm_v2/results/cmp600_v2_c.csv, compare/arm_v2/results/cmp600_v2_d.csv
+- PPO x K3 100 episodes from results/cmp600_v3_a.csv, results/cmp600_v3_b.csv, results/cmp600_v3_c.csv, results/cmp600_v3_d.csv
+- BC x K2 100 episodes from compare/arm_v2/results/cmpbc600_v2_a.csv, compare/arm_v2/results/cmpbc600_v2_b.csv, compare/arm_v2/results/cmpbc600_v2_c.csv, compare/arm_v2/results/cmpbc600_v2_d.csv
+- BC x K3 100 episodes from compare/arm_v3k/results/cmpbc600_v3_a.csv, compare/arm_v3k/results/cmpbc600_v3_b.csv, compare/arm_v3k/results/cmpbc600_v3_c.csv, compare/arm_v3k/results/cmpbc600_v3_d.csv
 
 seed prefix: 100 seeds, 600-699 (complete in all four cells); left out: none
 
@@ -45,4 +44,3 @@ Paired differences over the same 100 seeds (95% bootstrap interval, P(diff <= 0)
 | 3 iron ore in find_iron | -0.040 (-0.100, +0.020) P=0.928 | -0.140 (-0.220, -0.060) P=1.000 | +0.090 (+0.010, +0.170) P=0.023 | -0.010 (-0.060, +0.040) P=0.714 | -0.100 (-0.210, +0.010) P=0.973 |
 | iron pickaxe | -0.030 (-0.100, +0.030) P=0.859 | -0.090 (-0.170, -0.020) P=0.995 | +0.050 (-0.030, +0.130) P=0.137 | -0.010 (-0.060, +0.040) P=0.714 | -0.060 (-0.160, +0.040) P=0.897 |
 | died | -0.090 (-0.190, +0.010) P=0.965 | -0.030 (-0.150, +0.090) P=0.721 | -0.020 (-0.140, +0.100) P=0.650 | +0.040 (-0.070, +0.150) P=0.264 | +0.060 (-0.100, +0.220) P=0.246 |
-```
