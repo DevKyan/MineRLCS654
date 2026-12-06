@@ -128,6 +128,7 @@ smoke seeds, never reported. The same command on seeds 800–1009 (run as 7 chun
 ## More
 
 - Results: [docs/RESULTS.md](docs/RESULTS.md), [docs/RESULTS_2x2.md](docs/RESULTS_2x2.md), [docs/RESULTS_relax.md](docs/RESULTS_relax.md)
+- Stage funnel: [docs/RESULTS_stages.md](docs/RESULTS_stages.md)
 - Protocol: [docs/EVAL_PROTOCOL.md](docs/EVAL_PROTOCOL.md)
 - Naming and limits: [docs/NAMING.md](docs/NAMING.md) (K0–K3, weights), [docs/LIMITATIONS.md](docs/LIMITATIONS.md)
 
