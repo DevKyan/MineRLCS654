@@ -8,8 +8,7 @@ numbers here come from them. Paths below are relative to `staged_agent/` on the 
 
 **Ablation, exploratory.** One factor (chop relax) on the two K3 cells of the 2x2, seeds 600–699,
 paired by seed. It does not replace the 2x2: every 2x2 cell ran with relax **off**. Report-only, no
-pass/fail rule. Pre-registration: `staged_agent/COMPARE_PLAN.md`, *Relax-ON ablation of the K3
-cells* (2026-12-05; lab notebook, quoted in [PREREGISTRATION.md](PREREGISTRATION.md)).
+pass/fail rule.
 
 | cell | relax | CSVs |
 |---|---|---|
