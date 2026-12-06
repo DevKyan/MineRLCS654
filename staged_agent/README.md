@@ -8,7 +8,7 @@ Evaluated on `MineRLObtainDiamond-v0`.
 
 ## Original Baseline Recipe (full210, from `ppo_attempt`)
 
-_Merged from the `ppo_attempt` branch README (commit 7790cab). That branch's history is recorded in this branch. Its result CSV is in this repository (`baselines/full210/results.csv`); its run script `run_full210.sh`, the helpers `summarize_chop.py` and `wood_progress_env.py`, the PPO chop CSVs in `baselines/full210/` and the PPO chop model `models/ppo_diamond_wood.zip` are kept privately with the other experiment scripts. The text below describes that branch's harness; in this tree `CHOP_LOGS_RELAX` is the default in `run_agent.py`._
+_Merged from the `ppo_attempt` branch README (commit 7790cab). That branch's history is recorded in this branch. Its result CSV is in this repository (`baselines/full210/results.csv`); its run script `run_full210.sh`, the helpers `summarize_chop.py` and `wood_progress_env.py`, the PPO chop CSVs in `baselines/full210/` and the PPO chop model `models/ppo_diamond_wood.zip` are not in this repository. The text below describes that branch's harness; in this tree `CHOP_LOGS_RELAX` is the default in `run_agent.py`._
 
 This is the original version of the staged agent and the recipe behind the 210-episode full-pipeline baseline (seeds 0-209, from spawn). The team's current version of the staged agent is on the `staged-bc` branch; this branch keeps the baseline recipe separate so its numbers can be reproduced.
 
@@ -23,11 +23,11 @@ This is the original version of the staged agent and the recipe behind the 210-e
 | Log target | always 6 logs | 6 logs, relaxed to 5 after step 2,500 and 4 after step 3,500 (`CHOP_LOGS_RELAX`) |
 | `get_stone` | team version | a variant with its own stall detection and recovery |
 
-It was run with `run_full210.sh` (kept privately): the 210 episodes in four chunks with `bc_all_s2_e6.pth` for chop and `iron_all.pth` for `find_iron`, that is `python run_agent.py test --chop bc:models/bc_all_s2_e6.pth --find-iron bc:models/iron_all.pth` per chunk. `python scripts/final210_report.py results/final210.csv --baseline baselines/full210/results.csv` prints its rates next to entry G's.
+It was run with `run_full210.sh`: the 210 episodes in four chunks with `bc_all_s2_e6.pth` for chop and `iron_all.pth` for `find_iron`, that is `python run_agent.py test --chop bc:models/bc_all_s2_e6.pth --find-iron bc:models/iron_all.pth` per chunk. `python scripts/final210_report.py results/final210.csv --baseline baselines/full210/results.csv` prints its rates next to entry G's.
 
 **Caveats:** the seed range (0-209) is assumed to match the team's; log counts are lower bounds because one entry is stored per step even when two logs arrive together; episodes that finish chop with fewer than 6 logs convert worse after `find_iron`, but that is confounded with chopping late; and this version does not include the team's later changes (`--start find_iron`, frame stacking, the `get_stone` retry, the extra CSV columns).
 
-The PPO chop runs (`baselines/full210/ppo_best_ppo_diamond_wood_50.csv`, kept privately: 50 episodes, 32% reached craft_wood, 20% reached find_iron; `baselines/full210/ppo_reference_ppo_original_wood50.csv`, kept privately: the original PPO baseline, 26%) are the PPO comparison for the BC chop stage. They are within noise of each other at 50 episodes.
+The PPO chop runs (`baselines/full210/ppo_best_ppo_diamond_wood_50.csv`: 50 episodes, 32% reached craft_wood, 20% reached find_iron; `baselines/full210/ppo_reference_ppo_original_wood50.csv`: the original PPO baseline, 26%) are the PPO comparison for the BC chop stage. They are within noise of each other at 50 episodes.
 
 
 ## How It Works

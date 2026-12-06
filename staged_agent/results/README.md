@@ -2,18 +2,19 @@
 
 **In this repository:** `final210.csv` (entry G, seeds 800–1009) and `final210_dqfd.csv` (DQfD final 210,
 same seeds). Report: `python scripts/final210_report.py results/final210.csv` from `staged_agent/`.
-**Kept privately** (with the experiment scripts and comparison arms that produced them; their sha256 are
-listed below): `cmp600_v3.csv`, `relax600_bc_k3.csv`, `relax600_ppo_k3.csv`, all chunk CSVs and the smoke CSVs.
+The 2x2 cells (seeds 600–699, [docs/RESULTS_2x2.md](../../docs/RESULTS_2x2.md)): `cmp600_v2.csv`, `cmp600_v3.csv`,
+`cmpbc600_v2.csv`, `cmpbc600_v3.csv`. The relax ablation ([docs/RESULTS_relax.md](../../docs/RESULTS_relax.md)):
+`relax600_bc_k3.csv`, `relax600_ppo_k3.csv`. The chunk CSVs and the smoke CSVs are not in this repository.
 
 Chunks a-d (cmp600_v3, relax600_bc_k3, relax600_ppo_k3) and a-g (final210, final210_dqfd) merged; pre-registered docs still name the chunks. Each run's result CSV is `<prefix>.csv`. The chunks it was run in (`<prefix>_a.csv`, `<prefix>_b.csv`, ...)
 were merged: the header once, then the chunks' rows in order, bytes unchanged. Chunk names, sha256 and
 row counts are in the [Merge manifest](#merge-manifest) section below. The chunk files are no longer in git (see
 `.gitignore`) but stay on disk where they were produced.
 
-Pre-registered docs (COMPARE_PLAN.md and NOTES_IRON.md, the lab notebook: see `docs/PREREGISTRATION.md`;
-`staged_agent/RESULTS.md` (kept privately), `docs/RESULTS.md`) and the queue scripts (kept privately) still name the chunks; they were not edited. Report scripts give
+Pre-registered docs (COMPARE_PLAN.md and NOTES_IRON.md, the lab notebook;
+`staged_agent/RESULTS.md`, `docs/RESULTS.md`) and the queue scripts still name the chunks; they were not edited. Report scripts give
 the same results on `<prefix>.csv` as on its chunk list (checked 2026-12-06), except
-`scripts/compare_paired.py` (kept privately): it reads stall counts from `logs/<csv name>.log`, and the job logs are per chunk.
+the paired comparison script: it reads stall counts from `logs/<csv name>.log`, and the job logs are per chunk.
 
 ## Merge manifest
 
@@ -22,7 +23,7 @@ the header line once, then each chunk's data lines in chunk order (a, b, c, ...)
 The chunk files are no longer tracked in git (listed in `.gitignore`); they remain on disk
 and are identified below by sha256. Merged 2026-12-06.
 
-### `cmp600_v3.csv` (kept privately)
+### `cmp600_v3.csv`
 
 100 rows, sha256 `19d781559854999e15d194d34afc44e494c4318a9d46df4a779ae30089917619`
 
@@ -61,7 +62,7 @@ and are identified below by sha256. Merged 2026-12-06.
 | `final210_dqfd_f.csv` | 30 | `2a8ab02a36feb81c07126a1bc0100ebeb84e0bb7696847cc16ebfa6f1117e49c` |
 | `final210_dqfd_g.csv` | 30 | `165b817e8e73535311c2dc9cdfbeaac9d2295ae8ed7fa8020f6f7c1f11d1b767` |
 
-### `relax600_bc_k3.csv` (kept privately)
+### `relax600_bc_k3.csv`
 
 100 rows, sha256 `f19ecdaf1f4b876d00f6115807c72e61b5c726e64f27492ebfa4e5e327625c96`
 
@@ -72,7 +73,7 @@ and are identified below by sha256. Merged 2026-12-06.
 | `relax600_bc_k3_c.csv` | 25 | `43457bfd9088b04b69e47ec521a84eb63976e98feb4e0aeb46b6d7b4e5d7bde8` |
 | `relax600_bc_k3_d.csv` | 25 | `baf089940d43c37c1a682b2584fa8d6cc69697d346fe5e470e9a60d3060c2da9` |
 
-### `relax600_ppo_k3.csv` (kept privately)
+### `relax600_ppo_k3.csv`
 
 100 rows, sha256 `b433d16e7efa5a802456095bf4f5d7f8d45d6700f65fa10bda64133a476ada53`
 

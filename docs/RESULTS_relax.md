@@ -2,9 +2,10 @@
 
 [← Back to README](../README.md)
 
-**Archived output.** The comparison arms (`compare/arm_v2`, `compare/arm_v3k`), the queue and report
-scripts and the cell CSVs named below are kept privately with the other experiment scripts; the
-numbers here come from them. Paths below are relative to `staged_agent/` on the build machine.
+**Archived output.** The comparison arms (`compare/arm_v2`, `compare/arm_v3k`) and the queue and report
+scripts are not in this repository; the numbers here come from them. Paths below are relative to
+`staged_agent/` on the build machine. The merged cell CSVs are in [`staged_agent/results/`](../staged_agent/results/README.md)
+(`cmp600_v3.csv`, `cmpbc600_v3.csv`, `relax600_ppo_k3.csv`, `relax600_bc_k3.csv`).
 
 **Ablation, exploratory.** One factor (chop relax) on the two K3 cells of the 2x2, seeds 600–699,
 paired by seed. It does not replace the 2x2: every 2x2 cell ran with relax **off**. Report-only, no

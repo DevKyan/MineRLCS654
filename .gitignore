@@ -55,7 +55,6 @@ dqfd/results_iron/joined/
 dqfd/results_iron/_crashed_e_s225/
 
 # Lab notebook: kept in the submission package (notebook/, with SHA256SUMS.txt), not in this repository.
-# Pre-registrations are quoted in docs/PREREGISTRATION.md.
 dqfd/NOTES_IRON.md
 dqfd/NOTES.md
 staged_agent/COMPARE_PLAN.md

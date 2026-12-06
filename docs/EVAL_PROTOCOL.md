@@ -1,7 +1,7 @@
 # Evaluation protocol (condensed)
 
-Condensed from the results log `staged_agent/RESULTS.md`. The queue and report
-scripts and the comparison arms named below are kept privately too; the reported numbers come from them. Those files are the record; where they differ from this summary, they win.
+Condensed from the results log `staged_agent/RESULTS.md`, which is not in this repository, nor are the queue and report
+scripts and the comparison arms named below; the reported numbers come from them. Those files are the record; where they differ from this summary, they win.
 The pre-registrations in them were written before the runs they describe and are not edited
 afterwards (`NOTES_IRON.md` is append-only).
 
@@ -28,7 +28,7 @@ Seed ranges are never reused for a new question:
 | 0–29 | development / checkpoint choice (find_iron PPO) |
 | 0–209 | original full210 baseline (`ppo_attempt` recipe) |
 | 100–149, 200–249 | held-out find_iron evaluations; 200–249 also every DQfD config |
-| 300–349, 400–449 | other evaluations (see `staged_agent/RESULTS.md`, kept privately) |
+| 300–349, 400–449 | other evaluations |
 | 500–599 | entry D, end-to-end with PPO 200k find_iron |
 | 600–699 | controller comparison (cmp600) and the 2x2 |
 | 800–1009 | entry G, final 210-episode run; also the DQfD final 210 |
@@ -42,7 +42,7 @@ Seed ranges are never reused for a new question:
 - Runs go in chunks (25–50 seeds). A crashed chunk is retried once; the partial output is kept
   aside and not used. A chunk that fails twice is reported with the episodes it has.
 - Model files are checked by sha256 and code by md5 before every chunk (logged by the queue
-  scripts `staged_agent/scripts/queue_*.sh`, kept privately).
+  scripts).
 - Report scripts are written before the run; changes after the run are display-only and noted.
 
 ## Metrics and statistics
@@ -67,8 +67,7 @@ the report; each comparison is labelled "gate met" / "gate NOT met".
 Cells: {PPO 200k, BC `iron_all.pth`} x {K2 = v2 controller (team bbba99f, `compare/arm_v2`),
 K3 = team controller 6205f14 (`compare/arm_v3k`; for PPO, `staged_agent/` itself)}. Everything else
 is held equal (chop `bc_all_s2_e6.pth`, chop relax off, budgets as above, `--find-diamond none`).
-Run with `staged_agent/scripts/queue_cmp2x2.sh` and report with
-`staged_agent/scripts/compare_2x2.py` (both kept privately, with the arms); the report is
+The cell CSVs are in `staged_agent/results/`; the report is
 [RESULTS_2x2.md](RESULTS_2x2.md). Contrasts are weights at K2, weights at K3, controller at
 PPO, controller at BC, and the interaction. Stated confounds: harness and controller change
 together between columns, the cells ran on different dates, and the PPO column was seen before

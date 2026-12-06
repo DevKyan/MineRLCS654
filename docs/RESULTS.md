@@ -4,9 +4,11 @@
 
 All numbers are copied from `staged_agent/RESULTS.md`, [`staged_agent/README.md`](../staged_agent/README.md),
 COMPARE_PLAN.md, [`dqfd/results_iron/report_G.md`](../dqfd/results_iron/report_G.md) and NOTES_IRON.md. None
-were recomputed here. `staged_agent/RESULTS.md` (the results log),
+were recomputed here. The results log `staged_agent/RESULTS.md`, COMPARE_PLAN.md and NOTES_IRON.md
+(the lab notebook) are not in this repository.
 The whole-pipeline CSVs are in this repository: `staged_agent/results/final210.csv`,
-`staged_agent/results/final210_dqfd.csv`, `staged_agent/baselines/full210/results.csv`.
+`staged_agent/results/final210_dqfd.csv`, `staged_agent/baselines/full210/results.csv`. So are the
+2x2 and relax-ablation cell CSVs (see below and [`staged_agent/results/`](../staged_agent/results/README.md)).
 
 **Whole pipeline from spawn**: the table is in the [README](../README.md#headline-result).
 On the same seeds, the DQfD final 210 had ≥ 1 iron ore in 17/210 episodes and 3 iron ore in 6/210.
@@ -31,7 +33,7 @@ No DQfD arm is clearly better than the baselines on this metric (paired interval
 
 **Controller comparison, seeds 600–699** (`COMPARE_PLAN.md`): with PPO 200k in find_iron,
 reached find_iron was 40% with K2 and 50% with K3. Full 2x2 report (unedited `compare_2x2.py`
-output, all four cells, 100 paired seeds; the script and the cell CSVs are kept privately): [`docs/RESULTS_2x2.md`](RESULTS_2x2.md).
+output, all four cells, 100 paired seeds; cell CSVs `staged_agent/results/cmp600_v2.csv`, `cmp600_v3.csv`, `cmpbc600_v2.csv`, `cmpbc600_v3.csv`): [`docs/RESULTS_2x2.md`](RESULTS_2x2.md).
 All four 2x2 cells ran with chop relax **off** (log target 6 for the whole chop stage), so the
 weights contrast (PPO vs BC) was measured with relax off. final210 (entry G) and e2e (entry D) ran
 with relax on.
@@ -46,7 +48,8 @@ with relax on.
 **Relax-ON ablation of the K3 cells, seeds 600–699** (ablation, exploratory): the PPO x K3 and
 BC x K3 cells re-run with chop relax **on**, paired by seed against the relax-off K3 cells above.
 Report (unedited `compare_relax.py` output): [`docs/RESULTS_relax.md`](RESULTS_relax.md).
-The CSVs named below are kept privately (chunks merged into one CSV per cell).
+The chunks named below were merged into one CSV per cell, in `staged_agent/results/`: `cmp600_v3.csv`,
+`cmpbc600_v3.csv`, `relax600_ppo_k3.csv`, `relax600_bc_k3.csv`.
 
 | 100 episodes, seeds 600–699 | PPO x K3 | BC x K3 |
 |---|---|---|

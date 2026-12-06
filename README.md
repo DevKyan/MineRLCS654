@@ -15,10 +15,10 @@ handles crafting, placing and digging. Each learned stage is evaluated against t
   below from the CSVs in this repository (see *Headline result*).
 
 **What is in this repository and what is not.** This repository holds the pipeline code, the trained
-weights it runs, the mock tests, the headline result CSVs and the reports. The full experiment
+weights it runs, the mock tests, the result CSVs and the reports. The full experiment
 scripts (Minecraft job queues, comparison and diagnostic scripts), the frozen comparison arms
 (K2 / K3 harness copies), the DQfD experiment tooling (training, evaluation, report scripts and
-their tests) and the lab notebook are kept privately. The numbers in this README and in `docs/`
+their tests) and the lab notebook are not in this repository. The numbers in this README and in `docs/`
 come from them.
 
 ## Pipeline
@@ -67,14 +67,14 @@ python scripts/final210_report.py results/final210.csv --baseline baselines/full
 python scripts/final210_report.py results/final210_dqfd.csv
 ```
 
-Entry D (seeds 500–599) ran in harness v2; its CSV is kept privately.
+Entry D (seeds 500–599) ran in harness v2; its CSV is not in this repository.
 
 **Controller 2x2 and relax ablation, seeds 600–699.** The 2x2 (find_iron weights PPO 200k / BC
 `iron_all` x controller K2 / K3, [docs/RESULTS_2x2.md](docs/RESULTS_2x2.md)) ran all four cells
 with chop relax **off**, so its weights contrast was measured with relax off. The relax-ON
 ablation (exploratory) re-runs the two K3 cells with relax **on**:
 [docs/RESULTS_relax.md](docs/RESULTS_relax.md). Both reports are archived script output; the
-comparison arms, queue and report scripts and the per-cell CSVs behind them are kept privately.
+per-cell CSVs behind them are in [`staged_agent/results/`](staged_agent/results/README.md).
 
 | cell | PPO x K2 | PPO x K3 | BC x K2 | BC x K3 |
 |---|---|---|---|---|
@@ -97,7 +97,7 @@ python -B tests/run_tests.py                                 # 74 checks
 ```
 
 The pytest suites for the DQfD adapter, the queue scripts and the DQfD package (61 + 305 tests) are
-kept privately with that tooling.
+not in this repository.
 
 ### Smoke evaluation (one episode, smoke seed)
 
@@ -119,18 +119,17 @@ smoke seeds, never reported. The same command on seeds 800–1009 (run as 7 chun
 | [`staged_agent/`](staged_agent/README.md) | The harness (v3): `run_agent.py` entry point, controllers, policy loaders, `models/`, BC training (`bc-training/`), `scripts/` (`final210_report.py`, `full_bc_run.sh`, `patch_minerl_build.py`) |
 | [`standalone/`](standalone/README.md) | The original single-handoff hybrid agent (PPO/BC chop + script), unchanged; its stock weights `potato.zip` and `another_potato.pth` |
 | [`ppo/`](ppo/README.md) | PPO training code snapshots, for reading (not importable): `train_ppo_iron_run_agent_v2.py` (`train-ppo-iron`, which trained PPO 200k; its modules are `staged_agent/{iron_env,reward,iron_policy,macros}.py`), `staged_agent_ppo_attempt/` (chop PPO fine-tune, 7790cab) and `standalone_finetune/` (Treechop PPO experiments) |
-| `dqfd/results_iron/` | The find_iron DQfD reports `report_{B,C,D,DCURVE,E,F,G,R1}.md` (archived script output). The DQfD code, scripts, tests and per-seed CSVs are kept privately |
-| [`docs/`](docs/RESULTS.md) | Results, pre-registrations, naming, limitations, protocol, provenance |
+| `dqfd/results_iron/` | The find_iron DQfD reports `report_{B,C,D,DCURVE,E,F,G,R1}.md` (archived script output). The DQfD code, scripts, tests and per-seed CSVs are not in this repository |
+| [`docs/`](docs/RESULTS.md) | Results, naming, limitations, protocol |
 | `environment-py37.yml` | `conda env export -n minerl-2021-py37 --no-builds` of the env every reported run used |
-| results | `staged_agent/results/final210.csv` (entry G), `staged_agent/results/final210_dqfd.csv` (DQfD), `staged_agent/baselines/full210/results.csv` (210 baseline). Every other result CSV (comparison cells, relax ablation, DQfD per-seed CSVs, smoke runs) is kept privately |
+| results | `staged_agent/results/final210.csv` (entry G), `staged_agent/results/final210_dqfd.csv` (DQfD), `staged_agent/baselines/full210/results.csv` (210 baseline); the 2x2 cells `cmp600_v2.csv`, `cmp600_v3.csv`, `cmpbc600_v2.csv`, `cmpbc600_v3.csv` and the relax ablation `relax600_bc_k3.csv`, `relax600_ppo_k3.csv`, all in [`staged_agent/results/`](staged_agent/results/README.md). The DQfD per-seed CSVs, the entry D CSV and the smoke runs are not in this repository |
 | tests | `staged_agent/tests/` (mock env, no Minecraft) |
 
 ## More
 
-- Results: [docs/RESULTS.md](docs/RESULTS.md), [docs/RESULTS_2x2.md](docs/RESULTS_2x2.md), [docs/RESULTS_relax.md](docs/RESULTS_relax.md), [docs/PREREGISTRATION.md](docs/PREREGISTRATION.md) (excerpts from the lab notebook NOTES_IRON.md, NOTES.md, COMPARE_PLAN.md and the results log `staged_agent/RESULTS.md`, all kept privately)
+- Results: [docs/RESULTS.md](docs/RESULTS.md), [docs/RESULTS_2x2.md](docs/RESULTS_2x2.md), [docs/RESULTS_relax.md](docs/RESULTS_relax.md)
 - Protocol: [docs/EVAL_PROTOCOL.md](docs/EVAL_PROTOCOL.md)
 - Naming and limits: [docs/NAMING.md](docs/NAMING.md) (K0–K3, weights), [docs/LIMITATIONS.md](docs/LIMITATIONS.md)
-- Weights: [docs/PROVENANCE.md](docs/PROVENANCE.md)
 
 ## Team
 

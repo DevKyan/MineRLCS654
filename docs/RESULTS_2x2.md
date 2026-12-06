@@ -2,9 +2,10 @@
 
 [← Back to README](../README.md)
 
-**Archived output.** The comparison arms (`compare/arm_v2`, `compare/arm_v3k`), the queue and report
-scripts and the cell CSVs named below are kept privately with the other experiment scripts; the
-numbers here come from them. Paths below are relative to `staged_agent/` on the build machine.
+**Archived output.** The comparison arms (`compare/arm_v2`, `compare/arm_v3k`) and the queue and report
+scripts are not in this repository; the numbers here come from them. Paths below are relative to
+`staged_agent/` on the build machine. The merged cell CSVs are in [`staged_agent/results/`](../staged_agent/results/README.md)
+(`cmp600_v2.csv`, `cmp600_v3.csv`, `cmpbc600_v2.csv`, `cmpbc600_v3.csv`).
 
 Generated 2026-12-05, offline, from the result CSVs. The command is
 the report line logged by `scripts/queue_cmp2x2.sh` at the end of its run (2026-12-05 05:20:45).
@@ -14,7 +15,7 @@ python scripts/compare_2x2.py --ppo-v2 compare/arm_v2/results/cmp600_v2.csv --pp
 ```
 
 The chunk CSVs (`_a`..`_d`) named in the queue's logged command were merged into one CSV per cell
-(2026-12-06; merge manifest with sha256 of every chunk kept privately with the CSVs). The command above uses the merged files and gives the same
+(2026-12-06). The command above uses the merged files and gives the same
 output, except that each `episodes from` line names the merged file instead of the four chunks.
 
 Output:
