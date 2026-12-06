@@ -86,8 +86,8 @@ comparison arms, queue and report scripts and the per-cell CSVs behind them are 
 Environment: conda env `minerl-2021-py37` (Python 3.7.12, MineRL 0.4.4, gym 0.19.0, torch 1.13.1,
 stable-baselines3 1.0rc0), exported to `environment-py37.yml`. Full setup (system packages, Java 8,
 the MineRL 0.4.4 build fix, dataset): [staged_agent/README.md, *Setup*](staged_agent/README.md#setup-ubuntu-2404-or-wsl-python-37-env-minerl-2021-py37).
-The packed env archive (`minerl-2021-py37.tar.gz`, used by the root `Dockerfile`) is a separate download, not in git:
-**TODO (Ryan): add the download link for the env archive here.**
+The root `Dockerfile` builds from a packed env archive (`minerl-2021-py37.tar.gz`) that is not in git, so use `environment-py37.yml`
+or the Docker image on the course cluster (launch details to be added).
 
 ### Mock tests (no Minecraft, no Java)
 
