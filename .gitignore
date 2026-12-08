@@ -65,3 +65,10 @@ staged_agent/compare/arm_v2/results/MERGE_MANIFEST.md
 staged_agent/compare/arm_v3k/results/MERGE_MANIFEST.md
 staged_agent/models/README.md
 docs/LOCAL_DIFFS.md
+
+# --- DQfD agent ---
+vendor/
+**/MineRLTreechop-v0/
+*.pt
+*.jsonl
+DQfD_README.md
