@@ -9,7 +9,7 @@
 | Original | full210, 210 baseline | `staged_agent/baselines/full210/results.csv` | 0–209 |
 | Final (macro PPO find iron) | final210, entry G | `staged_agent/results/final210.csv` | 800–1009 |
 | DQfD find iron | final210_dqfd | `staged_agent/results/final210_dqfd.csv` | 800–1009 |
-| BC find iron | final210_bc | `staged_agent/results/final210_bc.csv` (re-run in progress) | 800–1009 |
+| BC find iron | final210_bc | `staged_agent/results/final210_bc_reconstructed.csv` (reconstructed from the run's log) | 800–1009 |
 | Find iron policy inside the full agent, BC / macro PPO, final controller | 2x2 cells BC x K3 / PPO x K3 | `cmpbc600_v3.csv` / `cmp600_v3.csv` | 600–699 |
 | the same, earlier controller | 2x2 cells BC x K2 / PPO x K2 | `cmpbc600_v2.csv` / `cmp600_v2.csv` | 600–699 |
 | Relaxed chop target, PPO / BC | relax ablation | `relax600_ppo_k3.csv` / `relax600_bc_k3.csv` | 600–699 |

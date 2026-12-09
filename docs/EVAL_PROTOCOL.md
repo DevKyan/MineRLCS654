@@ -41,6 +41,13 @@ successive versions of the same controller; training uses its own range.
 
 - The plan for each comparison (arms, metrics, seeds, chunking, report command) was written before its
   first episode. No re-runs, no added seeds, no tuning on evaluation seeds.
+- Exception: the BC find iron run on seeds 800–1009 lost its results CSV in a crash.
+  `final210_bc_reconstructed.csv` was rebuilt from that run's log for seeds 800–1007; seeds
+  1008–1009 come from a separate run (`final210_bc_tail.csv`, full columns). In that run seed 1008
+  collected 5 logs and still used up its chop budget, which the relaxed chop target would have
+  prevented, so it likely ran with the target off. Neither seed got past chop, and leaving both out
+  (seeds 800–1007) does not change the paired comparison with macro PPO. The reconstructed file has
+  no per-item columns, so this run is compared on stages, end reasons and deaths only (`paired_210.py`).
 - Runs go in chunks of 25–50 seeds. A crashed chunk is retried once and its partial output set aside; a
   chunk that fails twice is reported with the episodes it has.
 - Report scripts are written before the run; later changes to them only affect formatting.

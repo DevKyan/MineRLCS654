@@ -69,10 +69,18 @@ final controller (K3), BC for chop and find diamond, and the same seeds (800–1
 | Diamond | 0 | 0 | 0 |
 | Died | 65 (31.0%) | 78 (37.1%) | 36 (17.1%) |
 
-**Macro PPO vs BC for find iron.** On seeds 600–699 with the relaxed chop target off, macro PPO
-collected 3 iron ore during find iron in 17 episodes against 3 for BC. With the target on, as in the
-runs above, the two were level: 11 against 11, with iron pickaxes 10 against 7. The gain from PPO over
-BC is therefore not established for the final configuration; the BC column above is the direct test.
+**Macro PPO vs BC for find iron.** On seeds 800–1009, paired by seed, macro PPO collected 3 iron
+ore in 29 episodes against 20 for BC (+4.3 points, 95% bootstrap interval −1.9 to +10.0) and made
+an iron pickaxe in 24 against 18 (+2.9 points, −2.9 to +8.6). Both intervals include zero, so in
+the final configuration macro PPO is ahead of BC but not clearly better. This matches seeds 600–699
+with the relaxed chop target on, where the two were level (3 iron ore in find iron 11 vs 11); the
+larger gap there with the target off (17 vs 3) does not carry over to the final configuration.
+The BC column comes from a CSV reconstructed from the run's log
+(`staged_agent/results/final210_bc_reconstructed.csv`): it has every episode's stages, end reason
+and reward but not the per-item columns, so its "3 iron ore" is "reached craft iron" (the same
+count in every full CSV here). Recomputed by
+`python scripts/paired_210.py results/final210_bc_reconstructed.csv results/final210.csv`
+(from `staged_agent/`).
 
 **DQfD column.** It uses the DQfD Config D final weights, which did not meet their pre-set validity
 gate on seeds 200–249: on 1 of 50 seeds (240) the scripted play before find iron differed from the
@@ -82,8 +90,9 @@ re-run.
 
 For reference, the Original pipeline (older controller K1, BC find iron, seeds 0–209) reached find
 iron in 90 episodes (42.9%) and made 11 iron pickaxes (5.2%); it used other seeds and code, so that
-comparison is descriptive. Every number in the table is recomputed from the CSVs in this repository
-by `staged_agent/scripts/final210_report.py`, and the 600–699 counts by `staged_agent/scripts/iron_counts.py`
+comparison is descriptive. The PPO and DQfD columns are recomputed from the CSVs in this repository by
+`staged_agent/scripts/final210_report.py`, the BC column by `staged_agent/scripts/paired_210.py`,
+and the 600–699 counts by `staged_agent/scripts/iron_counts.py`
 (standard library only). The paired comparison of BC and
 macro PPO on seeds 600–699, the relaxed chop target and the other results are in
 [docs/RESULTS.md](docs/RESULTS.md); known limitations are in [docs/LIMITATIONS.md](docs/LIMITATIONS.md).

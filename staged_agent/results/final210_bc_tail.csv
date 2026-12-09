@@ -1,0 +1,3 @@
+seed,reward,steps,wall_seconds,end_reason,furthest_stage,stage_entered_at,first_obtained,log_gain_steps,controller_failures,final_inventory,gained,stage_steps,stage_gained,water,table_place,drop_in,descent
+1008,1.0,4027,84.6,budget used up in chop,chop,"{""chop"": 0}","{""dirt"": 356, ""log"": 356}","[356, 358, 438, 510, 580]",{},"{""dirt"": 1, ""log"": 5}","{""dirt"": 1, ""log"": 5}","{""chop"": 4027}","{""chop"": {""dirt"": 1, ""log"": 5}}","{""checks"": [], ""escapes"": []}",[],[],[]
+1009,1.0,4027,81.7,budget used up in chop,chop,"{""chop"": 0}","{""log"": 540, ""dirt"": 1046}","[540, 2983, 2987]",{},"{""dirt"": 9, ""log"": 3}","{""log"": 3, ""dirt"": 9}","{""chop"": 4027}","{""chop"": {""log"": 3, ""dirt"": 9}}","{""checks"": [], ""escapes"": []}",[],[],[]

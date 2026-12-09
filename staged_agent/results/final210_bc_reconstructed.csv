@@ -1,0 +1,211 @@
+seed,reward,steps,end_reason,furthest_stage,stage_entered_at,descent,source
+800,99.0,3774,died,find_iron,"{""chop"": 0, ""craft_wood"": 2187, ""get_stone"": 2405, ""craft_stone"": 2983, ""find_iron"": 3171}",,log of first run
+801,547.0,17979,time limit,find_diamond,"{""chop"": 0, ""craft_wood"": 1035, ""get_stone"": 1365, ""craft_stone"": 1766, ""find_iron"": 1960, ""craft_iron"": 6401, ""find_diamond"": 6831}",bedrock after 29 blocks,log of first run
+802,99.0,9649,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 708, ""get_stone"": 926, ""craft_stone"": 1434, ""find_iron"": 1622}",,log of first run
+803,99.0,9942,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 939, ""get_stone"": 1326, ""craft_stone"": 1727, ""find_iron"": 1915}",,log of first run
+804,163.0,10625,died,find_iron,"{""chop"": 0, ""craft_wood"": 726, ""get_stone"": 1056, ""craft_stone"": 2371, ""find_iron"": 2559}",,log of first run
+805,99.0,17975,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 1088, ""get_stone"": 1303, ""craft_stone"": 1719, ""find_iron"": 1907}",,log of first run
+806,163.0,17991,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 816, ""get_stone"": 1039, ""craft_stone"": 1491, ""find_iron"": 1679}",,log of first run
+807,163.0,5699,died,find_iron,"{""chop"": 0, ""craft_wood"": 2359, ""get_stone"": 2577, ""craft_stone"": 3152, ""find_iron"": 3340}",,log of first run
+808,163.0,17996,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 734, ""get_stone"": 949, ""craft_stone"": 1593, ""find_iron"": 1781}",,log of first run
+809,0.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+810,99.0,17997,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 629, ""get_stone"": 847, ""craft_stone"": 1494, ""find_iron"": 1682}",,log of first run
+811,99.0,11135,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 1864, ""get_stone"": 2362, ""craft_stone"": 2920, ""find_iron"": 3108}",,log of first run
+812,99.0,17982,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 2670, ""get_stone"": 2945, ""craft_stone"": 3703, ""find_iron"": 3891}",,log of first run
+813,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+814,99.0,9749,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 906, ""get_stone"": 1121, ""craft_stone"": 1534, ""find_iron"": 1722}",,log of first run
+815,99.0,10307,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 1050, ""get_stone"": 1437, ""craft_stone"": 2086, ""find_iron"": 2280}",,log of first run
+816,99.0,17995,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 2077, ""get_stone"": 2295, ""craft_stone"": 2811, ""find_iron"": 2999}",,log of first run
+817,163.0,17029,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 1793, ""get_stone"": 2011, ""craft_stone"": 2407, ""find_iron"": 2595}",,log of first run
+818,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+819,163.0,17993,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 1160, ""get_stone"": 1547, ""craft_stone"": 2947, ""find_iron"": 3135}",,log of first run
+820,547.0,17982,time limit,find_diamond,"{""chop"": 0, ""craft_wood"": 2218, ""get_stone"": 2436, ""craft_stone"": 3138, ""find_iron"": 3326, ""craft_iron"": 6356, ""find_diamond"": 6637}",bedrock after 38 blocks,log of first run
+821,99.0,4787,died,find_iron,"{""chop"": 0, ""craft_wood"": 2757, ""get_stone"": 3086, ""craft_stone"": 3502, ""find_iron"": 3690}",,log of first run
+822,99.0,5578,died,find_iron,"{""chop"": 0, ""craft_wood"": 1227, ""get_stone"": 1557, ""craft_stone"": 2654, ""find_iron"": 2842}",,log of first run
+823,547.0,17995,time limit,find_diamond,"{""chop"": 0, ""craft_wood"": 1136, ""get_stone"": 1634, ""craft_stone"": 2268, ""find_iron"": 2456, ""craft_iron"": 15375, ""find_diamond"": 15811}",bedrock after 45 blocks,log of first run
+824,547.0,9230,died,find_diamond,"{""chop"": 0, ""craft_wood"": 2652, ""get_stone"": 3093, ""craft_stone"": 3849, ""find_iron"": 4043, ""craft_iron"": 7870, ""find_diamond"": 8303}",died on the way down,log of first run
+825,99.0,17975,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 3068, ""get_stone"": 3566, ""craft_stone"": 3987, ""find_iron"": 4181}",,log of first run
+826,99.0,11334,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 2429, ""get_stone"": 2647, ""craft_stone"": 3119, ""find_iron"": 3307}",,log of first run
+827,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+828,99.0,10881,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 1615, ""get_stone"": 1944, ""craft_stone"": 2666, ""find_iron"": 2854}",,log of first run
+829,163.0,17980,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 1291, ""get_stone"": 1509, ""craft_stone"": 1945, ""find_iron"": 2133}",,log of first run
+830,1.0,3793,died,chop,"{""chop"": 0}",,log of first run
+831,0.0,2993,died,chop,"{""chop"": 0}",,log of first run
+832,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+833,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+834,0.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+835,0.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+836,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+837,99.0,15363,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 1537, ""get_stone"": 1755, ""craft_stone"": 2383, ""find_iron"": 2571}",,log of first run
+838,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+839,99.0,11275,died,find_iron,"{""chop"": 0, ""craft_wood"": 734, ""get_stone"": 952, ""craft_stone"": 1592, ""find_iron"": 1780}",,log of first run
+840,163.0,17976,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 2503, ""get_stone"": 2833, ""craft_stone"": 3963, ""find_iron"": 4151}",,log of first run
+841,547.0,17991,time limit,find_diamond,"{""chop"": 0, ""craft_wood"": 786, ""get_stone"": 1116, ""craft_stone"": 1816, ""find_iron"": 2004, ""craft_iron"": 12984, ""find_diamond"": 13113}",bedrock after 0 blocks,log of first run
+842,163.0,9247,died,find_iron,"{""chop"": 0, ""craft_wood"": 3944, ""get_stone"": 4331, ""craft_stone"": 5525, ""find_iron"": 5713}",,log of first run
+843,0.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+844,99.0,17993,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 1179, ""get_stone"": 1397, ""craft_stone"": 2095, ""find_iron"": 2283}",,log of first run
+845,0.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+846,99.0,7795,died,find_iron,"{""chop"": 0, ""craft_wood"": 1101, ""get_stone"": 1319, ""craft_stone"": 1976, ""find_iron"": 2164}",,log of first run
+847,99.0,17980,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 1225, ""get_stone"": 1443, ""craft_stone"": 2176, ""find_iron"": 2364}",,log of first run
+848,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+849,547.0,17996,time limit,find_diamond,"{""chop"": 0, ""craft_wood"": 1374, ""get_stone"": 1704, ""craft_stone"": 2356, ""find_iron"": 2550, ""craft_iron"": 7286, ""find_diamond"": 7719}",bedrock after 53 blocks,log of first run
+850,163.0,10117,died,find_iron,"{""chop"": 0, ""craft_wood"": 619, ""get_stone"": 894, ""craft_stone"": 1287, ""find_iron"": 1475}",,log of first run
+851,99.0,10744,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 1938, ""get_stone"": 2153, ""craft_stone"": 2529, ""find_iron"": 2717}",,log of first run
+852,163.0,17975,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 2178, ""get_stone"": 2508, ""craft_stone"": 3488, ""find_iron"": 3682}",,log of first run
+853,99.0,17993,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 3634, ""get_stone"": 4075, ""craft_stone"": 4720, ""find_iron"": 4908}",,log of first run
+854,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+855,99.0,10055,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 1169, ""get_stone"": 1387, ""craft_stone"": 1840, ""find_iron"": 2028}",,log of first run
+856,163.0,6347,died,find_iron,"{""chop"": 0, ""craft_wood"": 1596, ""get_stone"": 1819, ""craft_stone"": 2973, ""find_iron"": 3161}",,log of first run
+857,0.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+858,0.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+859,547.0,17976,time limit,find_diamond,"{""chop"": 0, ""craft_wood"": 674, ""get_stone"": 892, ""craft_stone"": 1534, ""find_iron"": 1722, ""craft_iron"": 6610, ""find_diamond"": 6742}",bedrock after 44 blocks,log of first run
+860,99.0,15998,died,find_iron,"{""chop"": 0, ""craft_wood"": 1021, ""get_stone"": 1410, ""craft_stone"": 2110, ""find_iron"": 2298}",,log of first run
+861,99.0,14737,died,find_iron,"{""chop"": 0, ""craft_wood"": 2255, ""get_stone"": 2585, ""craft_stone"": 3368, ""find_iron"": 3556}",,log of first run
+862,99.0,3141,died,find_iron,"{""chop"": 0, ""craft_wood"": 771, ""get_stone"": 989, ""craft_stone"": 1425, ""find_iron"": 1613}",,log of first run
+863,99.0,17980,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 1425, ""get_stone"": 1640, ""craft_stone"": 2099, ""find_iron"": 2287}",,log of first run
+864,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+865,99.0,17985,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 864, ""get_stone"": 1362, ""craft_stone"": 1960, ""find_iron"": 2148}",,log of first run
+866,163.0,15731,died,craft_iron,"{""chop"": 0, ""craft_wood"": 630, ""get_stone"": 848, ""craft_stone"": 1449, ""find_iron"": 1637, ""craft_iron"": 15663}",,log of first run
+867,163.0,12150,died,find_iron,"{""chop"": 0, ""craft_wood"": 1975, ""get_stone"": 2305, ""craft_stone"": 2861, ""find_iron"": 3055}",,log of first run
+868,99.0,9835,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 783, ""get_stone"": 1006, ""craft_stone"": 1620, ""find_iron"": 1808}",,log of first run
+869,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+870,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+871,0.0,1200,died,chop,"{""chop"": 0}",,log of first run
+872,99.0,17975,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 2384, ""get_stone"": 2602, ""craft_stone"": 3323, ""find_iron"": 3511}",,log of first run
+873,99.0,7168,died,find_iron,"{""chop"": 0, ""craft_wood"": 3070, ""get_stone"": 3288, ""craft_stone"": 3705, ""find_iron"": 3893}",,log of first run
+874,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+875,99.0,16082,died,find_iron,"{""chop"": 0, ""craft_wood"": 985, ""get_stone"": 1314, ""craft_stone"": 1897, ""find_iron"": 2085}",,log of first run
+876,0.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+877,99.0,12427,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 3388, ""get_stone"": 3718, ""craft_stone"": 4212, ""find_iron"": 4400}",,log of first run
+878,99.0,17993,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 1072, ""get_stone"": 1402, ""craft_stone"": 1874, ""find_iron"": 2068}",,log of first run
+879,99.0,2306,died,find_iron,"{""chop"": 0, ""craft_wood"": 1099, ""get_stone"": 1322, ""craft_stone"": 2020, ""find_iron"": 2208}",,log of first run
+880,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+881,0.0,2132,died,chop,"{""chop"": 0}",,log of first run
+882,35.0,1401,died,get_stone,"{""chop"": 0, ""craft_wood"": 752, ""get_stone"": 1193}",,log of first run
+883,0.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+884,0.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+885,163.0,14820,died,find_iron,"{""chop"": 0, ""craft_wood"": 1365, ""get_stone"": 1805, ""craft_stone"": 2278, ""find_iron"": 2466}",,log of first run
+886,99.0,10577,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 1462, ""get_stone"": 1737, ""craft_stone"": 2362, ""find_iron"": 2550}",,log of first run
+887,0.0,828,died,chop,"{""chop"": 0}",,log of first run
+888,99.0,17983,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 1686, ""get_stone"": 2184, ""craft_stone"": 3022, ""find_iron"": 3210}",,log of first run
+889,0.0,643,died,chop,"{""chop"": 0}",,log of first run
+890,163.0,17988,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 2714, ""get_stone"": 2933, ""craft_stone"": 3980, ""find_iron"": 4168}",,log of first run
+891,99.0,17981,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 3194, ""get_stone"": 3469, ""craft_stone"": 3926, ""find_iron"": 4114}",,log of first run
+892,99.0,11075,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 1411, ""get_stone"": 1741, ""craft_stone"": 2854, ""find_iron"": 3048}",,log of first run
+893,547.0,16772,budget used up in find_diamond,find_diamond,"{""chop"": 0, ""craft_wood"": 848, ""get_stone"": 1066, ""craft_stone"": 1482, ""find_iron"": 1670, ""craft_iron"": 3502, ""find_diamond"": 3938}",bedrock after 49 blocks,log of first run
+894,99.0,17976,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 570, ""get_stone"": 957, ""craft_stone"": 1511, ""find_iron"": 1699}",,log of first run
+895,99.0,9383,died,find_iron,"{""chop"": 0, ""craft_wood"": 686, ""get_stone"": 1073, ""craft_stone"": 1617, ""find_iron"": 1805}",,log of first run
+896,163.0,15335,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 615, ""get_stone"": 1002, ""craft_stone"": 2027, ""find_iron"": 2215}",,log of first run
+897,99.0,9688,controller failed in craft_stone: place crafting_table (under the feet and in front),find_iron,"{""chop"": 0, ""craft_wood"": 1217, ""get_stone"": 1715, ""craft_stone"": 2380, ""find_iron"": 2568}",,log of first run
+898,99.0,16799,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 653, ""get_stone"": 1151, ""craft_stone"": 1809, ""find_iron"": 1997}",,log of first run
+899,99.0,17976,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 1484, ""get_stone"": 1702, ""craft_stone"": 2115, ""find_iron"": 2303}",,log of first run
+900,99.0,17986,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 2393, ""get_stone"": 2671, ""craft_stone"": 3224, ""find_iron"": 3412}",,log of first run
+901,99.0,17993,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 2247, ""get_stone"": 2465, ""craft_stone"": 3081, ""find_iron"": 3269}",,log of first run
+902,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+903,99.0,8825,died,find_iron,"{""chop"": 0, ""craft_wood"": 3034, ""get_stone"": 3252, ""craft_stone"": 3671, ""find_iron"": 3859}",,log of first run
+904,0.0,1419,died,chop,"{""chop"": 0}",,log of first run
+905,99.0,6060,died,find_iron,"{""chop"": 0, ""craft_wood"": 1008, ""get_stone"": 1226, ""craft_stone"": 1619, ""find_iron"": 1807}",,log of first run
+906,163.0,17986,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 2035, ""get_stone"": 2422, ""craft_stone"": 3378, ""find_iron"": 3572}",,log of first run
+907,4.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+908,547.0,5226,died,find_diamond,"{""chop"": 0, ""craft_wood"": 1164, ""get_stone"": 1382, ""craft_stone"": 1925, ""find_iron"": 2113, ""craft_iron"": 4655, ""find_diamond"": 4787}",died on the way down,log of first run
+909,11.0,3529,died,craft_wood,"{""chop"": 0, ""craft_wood"": 3426}",,log of first run
+910,163.0,14262,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 584, ""get_stone"": 802, ""craft_stone"": 1527, ""find_iron"": 1715}",,log of first run
+911,99.0,12210,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 3092, ""get_stone"": 3422, ""craft_stone"": 3989, ""find_iron"": 4183}",,log of first run
+912,0.0,3012,died,chop,"{""chop"": 0}",,log of first run
+913,0.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+914,163.0,17982,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 1574, ""get_stone"": 1792, ""craft_stone"": 3016, ""find_iron"": 3204}",,log of first run
+915,1.0,2451,died,chop,"{""chop"": 0}",,log of first run
+916,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+917,0.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+918,163.0,15970,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 815, ""get_stone"": 1033, ""craft_stone"": 1505, ""find_iron"": 1693}",,log of first run
+919,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+920,99.0,13450,died,find_iron,"{""chop"": 0, ""craft_wood"": 997, ""get_stone"": 1212, ""craft_stone"": 1731, ""find_iron"": 1919}",,log of first run
+921,99.0,17975,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 2755, ""get_stone"": 3030, ""craft_stone"": 3407, ""find_iron"": 3595}",,log of first run
+922,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+923,0.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+924,0.0,3352,died,chop,"{""chop"": 0}",,log of first run
+925,0.0,2895,died,chop,"{""chop"": 0}",,log of first run
+926,99.0,5546,died,find_iron,"{""chop"": 0, ""craft_wood"": 3196, ""get_stone"": 3414, ""craft_stone"": 4215, ""find_iron"": 4564}",,log of first run
+927,0.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+928,35.0,1381,died,get_stone,"{""chop"": 0, ""craft_wood"": 889, ""get_stone"": 1107}",,log of first run
+929,163.0,17999,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 1163, ""get_stone"": 1492, ""craft_stone"": 2228, ""find_iron"": 2416}",,log of first run
+930,99.0,17986,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 866, ""get_stone"": 1307, ""craft_stone"": 2180, ""find_iron"": 2374}",,log of first run
+931,163.0,17977,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 704, ""get_stone"": 979, ""craft_stone"": 1791, ""find_iron"": 1979}",,log of first run
+932,99.0,10882,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 1645, ""get_stone"": 1975, ""craft_stone"": 2667, ""find_iron"": 2855}",,log of first run
+933,163.0,10429,died,find_iron,"{""chop"": 0, ""craft_wood"": 1390, ""get_stone"": 1850, ""craft_stone"": 2533, ""find_iron"": 2727}",,log of first run
+934,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+935,99.0,5490,died,find_iron,"{""chop"": 0, ""craft_wood"": 1680, ""get_stone"": 2067, ""craft_stone"": 2736, ""find_iron"": 2924}",,log of first run
+936,99.0,17984,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 1537, ""get_stone"": 1755, ""craft_stone"": 2171, ""find_iron"": 2359}",,log of first run
+937,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+938,163.0,15187,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 1057, ""get_stone"": 1387, ""craft_stone"": 2207, ""find_iron"": 2401}",,log of first run
+939,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+940,99.0,17993,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 1904, ""get_stone"": 2402, ""craft_stone"": 4059, ""find_iron"": 4253}",,log of first run
+941,163.0,17981,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 1600, ""get_stone"": 1987, ""craft_stone"": 2717, ""find_iron"": 2905}",,log of first run
+942,99.0,4780,died,find_iron,"{""chop"": 0, ""craft_wood"": 1143, ""get_stone"": 1752, ""craft_stone"": 2475, ""find_iron"": 2669}",,log of first run
+943,0.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+944,99.0,5195,died,find_iron,"{""chop"": 0, ""craft_wood"": 1324, ""get_stone"": 1602, ""craft_stone"": 2612, ""find_iron"": 2800}",,log of first run
+945,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+946,11.0,4812,controller failed in craft_wood: nearbyCraft wooden_pickaxe,craft_wood,"{""chop"": 0, ""craft_wood"": 3925}",,log of first run
+947,547.0,17993,time limit,find_diamond,"{""chop"": 0, ""craft_wood"": 1049, ""get_stone"": 1327, ""craft_stone"": 2158, ""find_iron"": 2346, ""craft_iron"": 6175, ""find_diamond"": 6611}",bedrock after 43 blocks,log of first run
+948,0.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+949,0.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+950,547.0,9647,died,find_diamond,"{""chop"": 0, ""craft_wood"": 2142, ""get_stone"": 2583, ""craft_stone"": 3276, ""find_iron"": 3470, ""craft_iron"": 8774, ""find_diamond"": 8906}",died on the way down,log of first run
+951,99.0,12117,died,find_iron,"{""chop"": 0, ""craft_wood"": 1773, ""get_stone"": 2102, ""craft_stone"": 2534, ""find_iron"": 2722}",,log of first run
+952,99.0,11741,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 2690, ""get_stone"": 2908, ""craft_stone"": 3526, ""find_iron"": 3714}",,log of first run
+953,99.0,17984,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 1101, ""get_stone"": 1379, ""craft_stone"": 2506, ""find_iron"": 2694}",,log of first run
+954,0.0,3322,died,chop,"{""chop"": 0}",,log of first run
+955,0.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+956,1.0,3273,died,chop,"{""chop"": 0}",,log of first run
+957,99.0,17796,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 1577, ""get_stone"": 1907, ""craft_stone"": 2497, ""find_iron"": 2685}",,log of first run
+958,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+959,0.0,2923,died,chop,"{""chop"": 0}",,log of first run
+960,99.0,16648,died,find_iron,"{""chop"": 0, ""craft_wood"": 1706, ""get_stone"": 2093, ""craft_stone"": 3039, ""find_iron"": 3233}",,log of first run
+961,99.0,14975,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 966, ""get_stone"": 1295, ""craft_stone"": 1869, ""find_iron"": 2057}",,log of first run
+962,547.0,13296,died,find_diamond,"{""chop"": 0, ""craft_wood"": 1964, ""get_stone"": 2293, ""craft_stone"": 2873, ""find_iron"": 3061, ""craft_iron"": 12512, ""find_diamond"": 12942}",died on the way down,log of first run
+963,547.0,17993,time limit,find_diamond,"{""chop"": 0, ""craft_wood"": 1043, ""get_stone"": 1261, ""craft_stone"": 1918, ""find_iron"": 2106, ""craft_iron"": 6007, ""find_diamond"": 6139}",bedrock after 0 blocks,log of first run
+964,99.0,17974,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 3221, ""get_stone"": 3551, ""craft_stone"": 4184, ""find_iron"": 4378}",,log of first run
+965,99.0,17992,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 3128, ""get_stone"": 3346, ""craft_stone"": 3826, ""find_iron"": 4014}",,log of first run
+966,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+967,0.0,117,died,chop,"{""chop"": 0}",,log of first run
+968,99.0,4465,died,find_iron,"{""chop"": 0, ""craft_wood"": 1748, ""get_stone"": 1966, ""craft_stone"": 2359, ""find_iron"": 2547}",,log of first run
+969,99.0,17993,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 3074, ""get_stone"": 3292, ""craft_stone"": 3688, ""find_iron"": 3876}",,log of first run
+970,547.0,7116,died,find_diamond,"{""chop"": 0, ""craft_wood"": 1568, ""get_stone"": 2009, ""craft_stone"": 2599, ""find_iron"": 2793, ""craft_iron"": 6470, ""find_diamond"": 6605}",died on the way down,log of first run
+971,0.0,120,died,chop,"{""chop"": 0}",,log of first run
+972,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+973,99.0,4797,died,find_iron,"{""chop"": 0, ""craft_wood"": 3019, ""get_stone"": 3406, ""craft_stone"": 4046, ""find_iron"": 4374}",,log of first run
+974,547.0,17979,time limit,find_diamond,"{""chop"": 0, ""craft_wood"": 1345, ""get_stone"": 1795, ""craft_stone"": 2231, ""find_iron"": 2419, ""craft_iron"": 5397, ""find_diamond"": 5833}",bedrock after 47 blocks,log of first run
+975,547.0,16501,budget used up in find_diamond,find_diamond,"{""chop"": 0, ""craft_wood"": 888, ""get_stone"": 1217, ""craft_stone"": 1871, ""find_iron"": 2059, ""craft_iron"": 3248, ""find_diamond"": 3681}",bedrock after 47 blocks,log of first run
+976,163.0,15156,died,find_iron,"{""chop"": 0, ""craft_wood"": 501, ""get_stone"": 719, ""craft_stone"": 1132, ""find_iron"": 1320}",,log of first run
+977,291.0,5687,controller failed in craft_iron: place crafting_table (under the feet and in front),craft_iron,"{""chop"": 0, ""craft_wood"": 913, ""get_stone"": 1131, ""craft_stone"": 1699, ""find_iron"": 1887, ""craft_iron"": 5124}",,log of first run
+978,0.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+979,99.0,17991,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 1610, ""get_stone"": 1828, ""craft_stone"": 2364, ""find_iron"": 2552}",,log of first run
+980,4.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+981,0.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+982,99.0,10732,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 1725, ""get_stone"": 1943, ""craft_stone"": 2517, ""find_iron"": 2705}",,log of first run
+983,547.0,17312,budget used up in find_diamond,find_diamond,"{""chop"": 0, ""craft_wood"": 584, ""get_stone"": 802, ""craft_stone"": 1542, ""find_iron"": 1730, ""craft_iron"": 3963, ""find_diamond"": 4399}",bedrock after 40 blocks,log of first run
+984,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+985,163.0,5005,died,find_iron,"{""chop"": 0, ""craft_wood"": 1450, ""get_stone"": 1780, ""craft_stone"": 2196, ""find_iron"": 2390}",,log of first run
+986,99.0,10167,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 1134, ""get_stone"": 1352, ""craft_stone"": 1952, ""find_iron"": 2140}",,log of first run
+987,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+988,163.0,4467,died,find_iron,"{""chop"": 0, ""craft_wood"": 1263, ""get_stone"": 1650, ""craft_stone"": 2226, ""find_iron"": 2420}",,log of first run
+989,0.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+990,0.0,2562,died,chop,"{""chop"": 0}",,log of first run
+991,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+992,163.0,16686,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 2097, ""get_stone"": 2427, ""craft_stone"": 3149, ""find_iron"": 3337}",,log of first run
+993,0.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+994,547.0,16546,budget used up in find_diamond,find_diamond,"{""chop"": 0, ""craft_wood"": 1240, ""get_stone"": 1681, ""craft_stone"": 2504, ""find_iron"": 2692, ""craft_iron"": 3496, ""find_diamond"": 3631}",bedrock after 44 blocks,log of first run
+995,0.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+996,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+997,99.0,3521,died,find_iron,"{""chop"": 0, ""craft_wood"": 1383, ""get_stone"": 1601, ""craft_stone"": 2293, ""find_iron"": 2481}",,log of first run
+998,163.0,17978,time limit,find_iron,"{""chop"": 0, ""craft_wood"": 1458, ""get_stone"": 1676, ""craft_stone"": 2316, ""find_iron"": 2504}",,log of first run
+999,1.0,2432,died,chop,"{""chop"": 0}",,log of first run
+1000,0.0,279,died,chop,"{""chop"": 0}",,log of first run
+1001,99.0,15685,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 2274, ""get_stone"": 2492, ""craft_stone"": 3056, ""find_iron"": 3244}",,log of first run
+1002,163.0,16054,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 821, ""get_stone"": 1099, ""craft_stone"": 1808, ""find_iron"": 1996}",,log of first run
+1003,99.0,5302,died,find_iron,"{""chop"": 0, ""craft_wood"": 1027, ""get_stone"": 1302, ""craft_stone"": 2219, ""find_iron"": 2407}",,log of first run
+1004,163.0,16058,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 1079, ""get_stone"": 1466, ""craft_stone"": 3260, ""find_iron"": 3454}",,log of first run
+1005,0.0,4027,budget used up in chop,chop,"{""chop"": 0}",,log of first run
+1006,99.0,10026,budget used up in find_iron,find_iron,"{""chop"": 0, ""craft_wood"": 973, ""get_stone"": 1191, ""craft_stone"": 1811, ""find_iron"": 1999}",,log of first run
+1007,0.0,1236,died,chop,"{""chop"": 0}",,log of first run
+1008,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,tail run
+1009,1.0,4027,budget used up in chop,chop,"{""chop"": 0}",,tail run

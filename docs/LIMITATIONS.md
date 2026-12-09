@@ -7,8 +7,10 @@
 - No episode obtained a diamond (0 of 210 in the final run). Depth is known only from blocks dug,
   because the observations carry no height.
 - The macro PPO gain in find iron rests on one trained policy and 100 paired seeds, so its intervals
-  are wide, and it appears only with the relaxed chop target off; with it on, as in the final run, BC
-  matched PPO on 3 iron ore (11 vs 11; RESULTS.md, sections 2 and 4).
+  are wide. It appears with the relaxed chop target off (seeds 600–699). With it on, as in the final
+  run, BC matched PPO on seeds 600–699 (3 iron ore 11 vs 11), and on seeds 800–1009 PPO is ahead
+  but both paired intervals include zero (RESULTS.md, sections 1, 2 and 4). The 800–1009 BC run
+  is a CSV reconstructed from its log (see EVAL_PROTOCOL.md).
   From the find iron start on held-out seeds, no find iron policy
   (BC, macro PPO, DQfD) was clearly better than random macro actions (seeds 200–249, dqfd/results_iron/report_D.md; per-seed CSVs not in this repository).
 - Deaths rise as more episodes reach find iron (37.1% in the final run), and the policies have no

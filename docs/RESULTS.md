@@ -17,12 +17,26 @@ end reasons and mining rates for every CSV are in [RESULTS_stages.md](RESULTS_st
 | Original (K1, BC find iron) | 0–209 | `baselines/full210/results.csv` |
 | Final, macro PPO find iron (K3) | 800–1009 | `results/final210.csv` |
 | DQfD find iron (K3) | 800–1009 | `results/final210_dqfd.csv` |
-| BC find iron (K3) | 800–1009 | re-run in progress |
+| BC find iron (K3) | 800–1009 | `results/final210_bc_reconstructed.csv` (reconstructed from the run's log) |
+
+On seeds 800–1009, paired by seed, macro PPO collected 3 iron
+ore in 29 episodes against 20 for BC (+4.3 points, 95% bootstrap interval −1.9 to +10.0) and made
+an iron pickaxe in 24 against 18 (+2.9 points, −2.9 to +8.6). Both intervals include zero, so in
+the final configuration macro PPO is ahead of BC but not clearly better. This matches seeds 600–699
+with the relaxed chop target on, where the two were level (3 iron ore in find iron 11 vs 11); the
+larger gap there with the target off (17 vs 3) does not carry over to the final configuration.
+The BC column comes from a CSV reconstructed from the run's log
+(`staged_agent/results/final210_bc_reconstructed.csv`): it has every episode's stages, end reason
+and reward but not the per-item columns, so its "3 iron ore" is "reached craft iron" (the same
+count in every full CSV here). Recomputed by
+`python scripts/paired_210.py results/final210_bc_reconstructed.csv results/final210.csv`
+(from `staged_agent/`).
 
 **Source:** recomputed by
 
     python scripts/final210_report.py results/final210.csv --baseline baselines/full210/results.csv
     python scripts/final210_report.py results/final210_dqfd.csv
+    python scripts/paired_210.py results/final210_bc_reconstructed.csv results/final210.csv
     python compare_results.py results/final210.csv results/final210_dqfd.csv baselines/full210/results.csv
 
 ## 2. Find iron policies (report: *Find iron policy inside the full agent*)

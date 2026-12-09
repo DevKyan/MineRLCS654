@@ -9,7 +9,8 @@ meanings are in [../README.md](../README.md#results-csv); run names match the re
 |---|---|---|---|---|---|
 | `final210.csv` | Final (macro PPO find iron) | 800–1009 | K3 | macro PPO 200k | on |
 | `final210_dqfd.csv` | DQfD find iron | 800–1009 | K3 | DQfD (Config D final) | on |
-| `final210_bc.csv` | BC find iron (re-run in progress) | 800–1009 | K3 | BC `iron_all` | on |
+| `final210_bc_reconstructed.csv` | BC find iron, reconstructed from the run's log (seed, reward, steps, end reason, stages, descent; no per-item columns; `source` says which run) |
+| `final210_bc_tail.csv` | BC find iron, seeds 1008–1009 only: the source of those two rows above (full columns; likely relaxed chop target off, see docs/EVAL_PROTOCOL.md) | 1008–1009 | K3 | BC `iron_all` | likely off | 800–1009 | K3 | BC `iron_all` | on |
 | `cmp600_v3.csv` | Find iron policy inside the full agent: macro PPO | 600–699 | K3 | macro PPO 200k | off |
 | `cmpbc600_v3.csv` | Find iron policy inside the full agent: BC | 600–699 | K3 | BC `iron_all` | off |
 | `cmp600_v2.csv` | the same with the earlier controller: macro PPO | 600–699 | K2 | macro PPO 200k | off |
