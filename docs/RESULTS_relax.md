@@ -20,6 +20,10 @@ The counts are recomputed (from `staged_agent/`) by
 rows, `python compare_results.py results/cmp*600_v3.csv results/relax600_*.csv`; the intervals are not
 recomputable here.
 
+**Re-running.** The "on" cells use the default `CHOP_LOGS_RELAX` in `staged_agent/run_agent.py` and the
+same command as the K3 cells in [RESULTS_2x2.md](RESULTS_2x2.md); the "off" cells need
+`"CHOP_LOGS_RELAX": []`.
+
 ## Macro PPO 200k x K3: on − off
 
 95% bootstrap interval over the 100 seeds (20,000 resamples), P(difference ≤ 0), and the number of

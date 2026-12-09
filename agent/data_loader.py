@@ -6,7 +6,7 @@ from minerl.data import BufferedBatchIter
 
 import numpy as np
 
-data_path = Path("Tree_Chop/MineRLTreechop-v0")
+data_path = Path(__file__).resolve().parent / "MineRLTreechop-v0"
 trajectory_files = sorted(data_path.rglob("rendered.npz"))
 
 if not trajectory_files:

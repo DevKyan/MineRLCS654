@@ -23,6 +23,17 @@ The counts below are recomputed from these CSVs (from `staged_agent/`) by
 `python scripts/iron_counts.py results/cmp*600_v*.csv` and, for reached find iron,
 `python compare_results.py results/cmp*600_v*.csv`; the intervals are not recomputable here.
 
+**Re-running a K3 cell.** In `staged_agent/run_agent.py`, set `"CHOP_LOGS_RELAX": []`, then for the
+macro PPO cell:
+
+    python run_agent.py test --name cmp600_v3_rerun --start spawn --episodes 100 --seed-start 600 \
+        --chop bc:models/bc_all_s2_e6.pth --temperature 1.0 --chop-logs 6 \
+        --find-iron macro:models/iron_ppo/iron_ppo/iron_ppo_final.zip --find-diamond none
+
+For the BC cell, use `--find-iron bc:models/iron_all.pth`. Set `CHOP_LOGS_RELAX` back afterwards.
+The K2 cells cannot be re-run: the K2 controller is not in this repository. BC samples its actions,
+so a re-run gives close, not identical, counts.
+
 ## Counts (100 seeds per cell)
 
 | metric | PPO x K2 | PPO x K3 | BC x K2 | BC x K3 |

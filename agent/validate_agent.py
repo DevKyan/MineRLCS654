@@ -1,8 +1,8 @@
 """
 Quick checks for the DQfD agent that do not need Minecraft.
 
-    python Tree_Chop/validate_agent.py                  # synthetic checks only
-    python Tree_Chop/validate_agent.py --real-data 3    # + load 3 real expert trajectories,
+    python agent/validate_agent.py                  # synthetic checks only
+    python agent/validate_agent.py --real-data 3    # + load 3 real expert trajectories,
                                                         #   report action coverage, 20 pretrain updates
 """
 import argparse

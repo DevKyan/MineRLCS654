@@ -21,6 +21,9 @@ run, `final210_dqfd` the DQfD find iron run; the other six are the 600–699 cel
 - *water*, *chop table*, *drop-ins*, *descent*: how often each K3 fix acted (water check and swim to dry
   land; table placed in front or below after chop; drop-in shuffle into the hole; dig to bedrock at the
   start of find diamond). `-` means the CSV predates that column (K2 cells).
+- *descent: bedrock/limit/ended* counts every descent that stopped breaking blocks as "bedrock",
+  including those that stalled with 0 blocks dug. `final210_report.py` separates them: in the final
+  run, 16 reached an unbreakable floor and 4 stalled (20 here), and 4 died on the way.
 - *how episodes ended*: the four most common end reasons per run.
 
 ```

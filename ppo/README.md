@@ -36,8 +36,8 @@ original full210 baseline (K1 controller).
 | `controllers.py` | `get_stone` with stall recovery: `nudge_in()` (step toward each side to drop into the hole), then `relocate()` |
 
 Weights produced, according to the code: `<model-name>.zip` and checkpoints for whatever
-`--model-name` was given. Which run and checkpoint became `staged_agent/models/ppo_diamond_wood.zip`
-is **unknown** (the code doesn't say). The model is not in this repository (sha256 prefix `977f1445`).
+`--model-name` was given. Which run and checkpoint became the chop PPO model `ppo_diamond_wood.zip`
+is **unknown** (the code doesn't say). That model is not in this repository (sha256 prefix `977f1445`).
 
 ## `standalone_finetune/`
 

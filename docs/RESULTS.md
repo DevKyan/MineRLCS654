@@ -41,6 +41,8 @@ Same controller (K3), same chop stage, same 100 seeds (600–699), relaxed chop 
 Paired differences, PPO − BC (95% bootstrap interval over seeds): 3 iron ore +14 points (+6 to +22),
 iron pickaxe +9 points (+2 to +17). With the earlier controller (K2) the differences point the same
 way but their intervals include zero: 3 iron ore +4 points (−2 to +10), iron pickaxe +3 (−3 to +10).
+With the relaxed chop target on (section 4), the gap closes: 3 iron ore in find iron 11 for PPO and
+11 for BC, iron pickaxe 10 and 7. The PPO advantage is measured only with the target off.
 
 **Source:** counts and rates recomputed by
 `python scripts/iron_counts.py results/cmpbc600_v3.csv results/cmp600_v3.csv` and
@@ -58,7 +60,10 @@ repository; its full output is [RESULTS_2x2.md](RESULTS_2x2.md).
 | Find iron ended by budget used up | 110 of 124 | 32 of 127 |
 | Died in find iron | 6 | 37 |
 
-The two runs used the same seeds but ran on different dates.
+The two runs used the same seeds but ran on different dates. The DQfD weights (Config D final) did not
+meet their pre-set validity gate on seeds 200–249: on 1 of 50 seeds (240) the scripted play before
+find iron differed from the baseline runs (`dqfd/results_iron/report_D.md`), so the DQfD evaluation
+code may not reproduce the scripted subtasks exactly.
 
 **Source:** recomputed by `python scripts/final210_report.py results/final210.csv` and
 `python scripts/final210_report.py results/final210_dqfd.csv` (95% Wilson intervals; end reasons in
@@ -76,7 +81,9 @@ at 3,500), K3 cells, seeds 600–699, paired with the cells of section 2:
 | 3 iron ore in find iron | 17 → 11 | 3 → 11 |
 | Iron pickaxe | 12 → 10 | 3 → 7 |
 
-The final run uses the relaxed target.
+Read across the "on" values, the two policies end level: reached find iron 55 and 55, 3 iron ore in
+find iron 11 and 11, iron pickaxe 10 and 7. The relaxed target lets more BC episodes reach find iron
+with enough wood, which closes most of the gap of section 2. The final run uses the relaxed target.
 
 **Source:** counts recomputed by `python scripts/iron_counts.py results/cmp600_v3.csv
 results/relax600_ppo_k3.csv results/cmpbc600_v3.csv results/relax600_bc_k3.csv`. The intervals come

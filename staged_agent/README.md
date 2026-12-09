@@ -45,7 +45,7 @@ The inventory decides the stage; the stage decides who acts.
 | `env_components.py` | Gym wrappers (`PovOnlyObservation`, `ActionShaping`) and helpers (`str_to_act`, `inventory_snapshot`). |
 | `macro_agent.py` | The `macro:<zip>` find_iron policy (macro PPO, `IronPPO.load`); `macros.py` (macro actions), `iron_policy.py` (SB3 pieces). |
 | `iron_env.py`, `reward.py` | find_iron macro PPO training environment and reward. The `train-ppo-iron` command that used them is not in this `run_agent.py`; its snapshot is `../ppo/train_ppo_iron_run_agent_v2.py` (for reading, see `../ppo/README.md`). |
-| `models/` | Trained weights: the BC defaults, `bc_all_s2_e6.pth`, `diamond_all.pth` and the macro PPO `iron_ppo/iron_ppo/iron_ppo_final.zip`. |
+| `models/` | Trained weights: the BC defaults, `bc_all_s2_e6.pth`, `diamond_all.pth` and the macro PPO `iron_ppo/iron_ppo/iron_ppo_final.zip`. `SHA256SUMS` holds their hashes: `cd models && sha256sum -c SHA256SUMS`. |
 | `check_env.py` | Checks the setup; `--launch` also starts Minecraft and measures speed. |
 | `compare_results.py` | Prints several results CSVs side by side. |
 | `results/`, `baselines/full210/` | Result CSVs: the final run, the DQfD and BC find iron runs, the 600–699 comparisons (`results/`), and the Original run (`baselines/full210/`); see [results/README.md](results/README.md). |
@@ -91,16 +91,16 @@ These are the steps that worked on a fresh Ubuntu 24.04 under WSL, without Docke
 4. **MineRL 0.4.4.** Its Minecraft build needs a plugin (`MixinGradle dcfaf61`) that is no longer hosted, so point it at a community copy, then install from the patched source (10-30 minutes):
 
     ```bash
-        REPO=$(cd .. && pwd)    # run from this folder (staged_agent/): the repository root
+    REPO=$(cd .. && pwd)    # run from this folder (staged_agent/): the repository root
     git clone https://github.com/verityw/MixinGradle-dcfaf61.git ~/mixin-repo/MixinGradle-dcfaf61
     mkdir -p ~/minerl-build && cd ~/minerl-build
     pip download minerl==0.4.4 --no-deps --no-binary :all:
     tar -xzf minerl-0.4.4.tar.gz
-        python "$REPO/staged_agent/scripts/patch_minerl_build.py" ~/minerl-build/minerl-0.4.4 ~/mixin-repo
+    python "$REPO/staged_agent/scripts/patch_minerl_build.py" ~/minerl-build/minerl-0.4.4 ~/mixin-repo
     pip install ~/minerl-build/minerl-0.4.4
     ```
 
-5. 5. **Dataset** (2019 MineRL data, Zenodo backup). Only needed to train BC; evaluation does not use it:
+5. **Dataset** (2019 MineRL data, Zenodo backup). Only needed to train BC; evaluation does not use it:
 
     ```bash
     mkdir -p ~/minerl-data && cd ~/minerl-data
@@ -204,6 +204,7 @@ All settings live in `config` in `run_agent.py`.
 | `EPISODES` | `50` | Episodes per `test` run |
 | `SEED_START` | `0` | First seed |
 | `CHOP_LOGS` | `6` | Logs' worth of wood before crafting starts |
+| `CHOP_LOGS_RELAX` | `[(2500, 5), (3500, 4)]` | Relaxed chop target: from chop step 2,500 of a chop visit, 5 logs are enough, and from 3,500, 4. On in the final run, because it raised chop success for both find iron policies on seeds 600–699 (PPO 53 → 60, BC 51 → 63). Set to `[]` to keep the target at `CHOP_LOGS` for the whole visit, as in the 600–699 comparison cells. There is no command-line option for it. |
 | `HANDOFF_CONFIRM_STEPS` | `5` | Steps the stage must stay changed before a policy hands over |
 | `MAX_CONTROLLER_FAILS` | `2` | Tries per scripted stage before the episode ends |
 | `STAGE_BUDGET` | chop 4000, find_iron 8000, find_diamond 12000 | Steps per visit to a learned stage |

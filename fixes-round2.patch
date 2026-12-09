@@ -1,0 +1,333 @@
+diff --git a/README.md b/README.md
+index cd405e2..cf59f62 100644
+--- a/README.md
++++ b/README.md
+@@ -10,7 +10,8 @@ obtained a diamond.
+ 
+ ## Quick start
+ 
+-**Reproduce the headline numbers** (seconds, no Minecraft; any Python 3.7+, standard library only):
++**Reproduce the headline numbers** (seconds, no Minecraft; any Python 3.7+, standard library only;
++`python` below means Python 3, so use `python3` where `python` is Python 2):
+ 
+ ```bash
+ cd staged_agent
+@@ -58,8 +59,9 @@ episode back to the right subtask by itself. Details: [staged_agent/README.md](s
+ ## Headline result
+ 
+ Share of 210 episodes reaching each stage (the report's stage table, key rows). Every column uses the
+-final controller (K3), BC for chop and find diamond, and the same seeds (800–1009), so the columns are
+-paired by seed and differ only in the find iron policy.
++final controller (K3), BC for chop and find diamond, the same code and the same seeds (800–1009), so
++the columns are paired by seed. Besides the find iron policy, they differ only in BC's random action
++sampling and in the date they ran.
+ 
+ | | BC find iron | **Final: macro PPO find iron** | DQfD find iron |
+ |---|---|---|---|
+@@ -69,10 +71,22 @@ paired by seed and differ only in the find iron policy.
+ | Diamond | TBD | 0 | 0 |
+ | Died | TBD | 78 (37.1%) | 36 (17.1%) |
+ 
++**Macro PPO vs BC for find iron.** On seeds 600–699 with the relaxed chop target off, macro PPO
++collected 3 iron ore during find iron in 17 episodes against 3 for BC. With the target on, as in the
++runs above, the two were level: 11 against 11, with iron pickaxes 10 against 7. The gain from PPO over
++BC is therefore not established for the final configuration; the BC column above is the direct test.
++
++**DQfD column.** It uses the DQfD Config D final weights, which did not meet their pre-set validity
++gate on seeds 200–249: on 1 of 50 seeds (240) the scripted play before find iron differed from the
++baseline runs ([dqfd/results_iron/report_D.md](dqfd/results_iron/report_D.md)). The DQfD find iron
++code and weights are not in this repository, so this column can be recomputed from its CSV but not
++re-run.
++
+ For reference, the Original pipeline (older controller K1, BC find iron, seeds 0–209) reached find
+ iron in 90 episodes (42.9%) and made 11 iron pickaxes (5.2%); it used other seeds and code, so that
+-comparison is descriptive. Every number above is recomputed from the CSVs in this repository by
+-`staged_agent/scripts/final210_report.py` (standard library only). The paired comparison of BC and
++comparison is descriptive. Every number in the table is recomputed from the CSVs in this repository
++by `staged_agent/scripts/final210_report.py`, and the 600–699 counts by `staged_agent/scripts/iron_counts.py`
++(standard library only). The paired comparison of BC and
+ macro PPO on seeds 600–699, the relaxed chop target and the other results are in
+ [docs/RESULTS.md](docs/RESULTS.md); known limitations are in [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+ 
+@@ -144,12 +158,12 @@ identical, numbers.
+ 
+ | path | what |
+ |---|---|
+-| [`staged_agent/`](staged_agent/README.md) | The agent: `run_agent.py` (entry point), controllers, policy loaders, `models/` (weights), `results/` (result CSVs, [README](staged_agent/results/README.md)), `tests/` (mock tests), `bc-training/` (BC training), `scripts/` (`final210_report.py`, `iron_counts.py`, `full_bc_run.sh`, `patch_minerl_build.py`) |
++| [`staged_agent/`](staged_agent/README.md) | The agent: `run_agent.py` (entry point), controllers, policy loaders, `models/` (weights, with `SHA256SUMS`), `results/` (result CSVs, [README](staged_agent/results/README.md)), `tests/` (mock tests), `bc-training/` (BC training), `scripts/` (`final210_report.py`, `iron_counts.py`, `full_bc_run.sh`, `patch_minerl_build.py`) |
+ | [`docs/`](docs/RESULTS.md) | [Results](docs/RESULTS.md) (follows the report), [naming](docs/NAMING.md) (report names, CSVs, controllers K0–K3, weights, metrics), [limitations](docs/LIMITATIONS.md), [evaluation protocol](docs/EVAL_PROTOCOL.md) |
+-| [`ppo/`](ppo/README.md) | PPO training code snapshots, for reading (not importable): the find iron macro PPO trainer and the chop PPO experiments |
+-| `agent/` | The DQfD Treechop agent (report section *DQfD Training and Experiments*) |
+-| `dqfd/results_iron/` | Archived reports of the find iron DQfD configurations; the DQfD find iron code is not in this repository |
+-| [`standalone/`](standalone/README.md) | The original single-handoff agent (learned chop, then a script), unchanged |
++| [`ppo/`](ppo/README.md) | **Archival.** PPO training code snapshots, for reading (not importable): the find iron macro PPO trainer and the chop PPO experiments |
++| `agent/` | **Archival.** The DQfD Treechop agent (report section *DQfD Training and Experiments*); not used by the staged agent |
++| `dqfd/results_iron/` | **Archival.** Reports of the find iron DQfD configurations; the DQfD find iron code is not in this repository |
++| [`standalone/`](standalone/README.md) | **Archival.** The original single-handoff agent (learned chop, then a script), unchanged |
+ | `environment-py37.yml` | The conda env of every reported run |
+ | Docker files | `Dockerfile.verne` builds the image of *Docker*; `Dockerfile.dqfd` and `DOCKER_README.md` set up the DQfD Treechop agent |
+ 
+diff --git a/agent/data_loader.py b/agent/data_loader.py
+index 7c5c2cb..0ad2e80 100644
+--- a/agent/data_loader.py
++++ b/agent/data_loader.py
+@@ -6,7 +6,7 @@ from minerl.data import BufferedBatchIter
+ 
+ import numpy as np
+ 
+-data_path = Path("Tree_Chop/MineRLTreechop-v0")
++data_path = Path(__file__).resolve().parent / "MineRLTreechop-v0"
+ trajectory_files = sorted(data_path.rglob("rendered.npz"))
+ 
+ if not trajectory_files:
+diff --git a/agent/test.py b/agent/test.py
+index 00cb173..30dc93f 100644
+--- a/agent/test.py
++++ b/agent/test.py
+@@ -9,8 +9,8 @@ import minerl
+ def parse_args():
+     parser = argparse.ArgumentParser(description="MineRL Treechop DQfD")
+     parser.add_argument("--resume", default=None,
+-                        help="run dir or checkpoint dir to resume (e.g. Tree_Chop/runs/t1)")
+-    parser.add_argument("--run_name", default="t1", help="folder name under Tree_Chop/runs/")
++                        help="run dir or checkpoint dir to resume (e.g. agent/runs/t1)")
++    parser.add_argument("--run_name", default="t1", help="folder name under agent/runs/")
+     parser.add_argument("--seed", type=int, default=0)
+     parser.add_argument("--test_dqn", action="store_true", help="evaluate trained weights instead of training")
+     parser.add_argument("--weights", default=None,
+diff --git a/agent/validate_agent.py b/agent/validate_agent.py
+index 7a9f24f..180ab20 100644
+--- a/agent/validate_agent.py
++++ b/agent/validate_agent.py
+@@ -1,8 +1,8 @@
+ """
+ Quick checks for the DQfD agent that do not need Minecraft.
+ 
+-    python Tree_Chop/validate_agent.py                  # synthetic checks only
+-    python Tree_Chop/validate_agent.py --real-data 3    # + load 3 real expert trajectories,
++    python agent/validate_agent.py                  # synthetic checks only
++    python agent/validate_agent.py --real-data 3    # + load 3 real expert trajectories,
+                                                         #   report action coverage, 20 pretrain updates
+ """
+ import argparse
+diff --git a/docs/LIMITATIONS.md b/docs/LIMITATIONS.md
+index c2a14bf..01e6422 100644
+--- a/docs/LIMITATIONS.md
++++ b/docs/LIMITATIONS.md
+@@ -7,7 +7,9 @@
+ - No episode obtained a diamond (0 of 210 in the final run). Depth is known only from blocks dug,
+   because the observations carry no height.
+ - The macro PPO gain in find iron rests on one trained policy and 100 paired seeds, so its intervals
+-  are wide (RESULTS.md, section 2). From the find iron start on held-out seeds, no find iron policy
++  are wide, and it appears only with the relaxed chop target off; with it on, as in the final run, BC
++  matched PPO on 3 iron ore (11 vs 11; RESULTS.md, sections 2 and 4).
++  From the find iron start on held-out seeds, no find iron policy
+   (BC, macro PPO, DQfD) was clearly better than random macro actions; those CSVs are not in this
+   repository.
+ - Deaths rise as more episodes reach find iron (37.1% in the final run), and the policies have no
+@@ -21,8 +23,9 @@
+   ablation, the BC changes, PPO chop, DQfD Treechop, PPO 500k, and the bootstrap intervals.
+   [RESULTS.md](RESULTS.md) gives the source of every number.
+ - Not every model can be retrained from this repository. The find iron macro PPO trainer
+-  (`train-ppo-iron`) is kept only as a snapshot for reading (`ppo/`), and the find iron DQfD tooling
+-  and its adapters are not included, so the DQfD find iron policy cannot be run. BC training
++  (`train-ppo-iron`) is kept only as a snapshot for reading (`ppo/`), and the find iron DQfD tooling,
++  its adapters and its weights are not included, so the DQfD find iron policy cannot be run. Its
++  weights (Config D final) also did not meet their pre-set validity gate (`dqfd/results_iron/report_D.md`). BC training
+   (`staged_agent/bc-training/`), chop PPO training (`run_agent.py train-ppo`) and the DQfD Treechop
+   agent (`agent/`) are included.
+-- BC policies sample their actions, so re-running a seed gives a similar episode, not the same one.
+\ No newline at end of file
++- BC policies sample their actions, so re-running a seed gives a similar episode, not the same one.
+diff --git a/docs/RESULTS.md b/docs/RESULTS.md
+index eeb7b8a..5938a3f 100644
+--- a/docs/RESULTS.md
++++ b/docs/RESULTS.md
+@@ -41,6 +41,8 @@ Same controller (K3), same chop stage, same 100 seeds (600–699), relaxed chop
+ Paired differences, PPO − BC (95% bootstrap interval over seeds): 3 iron ore +14 points (+6 to +22),
+ iron pickaxe +9 points (+2 to +17). With the earlier controller (K2) the differences point the same
+ way but their intervals include zero: 3 iron ore +4 points (−2 to +10), iron pickaxe +3 (−3 to +10).
++With the relaxed chop target on (section 4), the gap closes: 3 iron ore in find iron 11 for PPO and
++11 for BC, iron pickaxe 10 and 7. The PPO advantage is measured only with the target off.
+ 
+ **Source:** counts and rates recomputed by
+ `python scripts/iron_counts.py results/cmpbc600_v3.csv results/cmp600_v3.csv` and
+@@ -58,7 +60,10 @@ repository; its full output is [RESULTS_2x2.md](RESULTS_2x2.md).
+ | Find iron ended by budget used up | 110 of 124 | 32 of 127 |
+ | Died in find iron | 6 | 37 |
+ 
+-The two runs used the same seeds but ran on different dates.
++The two runs used the same seeds but ran on different dates. The DQfD weights (Config D final) did not
++meet their pre-set validity gate on seeds 200–249: on 1 of 50 seeds (240) the scripted play before
++find iron differed from the baseline runs (`dqfd/results_iron/report_D.md`), so the DQfD evaluation
++code may not reproduce the scripted subtasks exactly.
+ 
+ **Source:** recomputed by `python scripts/final210_report.py results/final210.csv` and
+ `python scripts/final210_report.py results/final210_dqfd.csv` (95% Wilson intervals; end reasons in
+@@ -76,7 +81,9 @@ at 3,500), K3 cells, seeds 600–699, paired with the cells of section 2:
+ | 3 iron ore in find iron | 17 → 11 | 3 → 11 |
+ | Iron pickaxe | 12 → 10 | 3 → 7 |
+ 
+-The final run uses the relaxed target.
++Read across the "on" values, the two policies end level: reached find iron 55 and 55, 3 iron ore in
++find iron 11 and 11, iron pickaxe 10 and 7. The relaxed target lets more BC episodes reach find iron
++with enough wood, which closes most of the gap of section 2. The final run uses the relaxed target.
+ 
+ **Source:** counts recomputed by `python scripts/iron_counts.py results/cmp600_v3.csv
+ results/relax600_ppo_k3.csv results/cmpbc600_v3.csv results/relax600_bc_k3.csv`. The intervals come
+diff --git a/docs/RESULTS_2x2.md b/docs/RESULTS_2x2.md
+index 2621cef..ed809cd 100644
+--- a/docs/RESULTS_2x2.md
++++ b/docs/RESULTS_2x2.md
+@@ -23,6 +23,17 @@ The counts below are recomputed from these CSVs (from `staged_agent/`) by
+ `python scripts/iron_counts.py results/cmp*600_v*.csv` and, for reached find iron,
+ `python compare_results.py results/cmp*600_v*.csv`; the intervals are not recomputable here.
+ 
++**Re-running a K3 cell.** In `staged_agent/run_agent.py`, set `"CHOP_LOGS_RELAX": []`, then for the
++macro PPO cell:
++
++    python run_agent.py test --name cmp600_v3_rerun --start spawn --episodes 100 --seed-start 600 \
++        --chop bc:models/bc_all_s2_e6.pth --temperature 1.0 --chop-logs 6 \
++        --find-iron macro:models/iron_ppo/iron_ppo/iron_ppo_final.zip --find-diamond none
++
++For the BC cell, use `--find-iron bc:models/iron_all.pth`. Set `CHOP_LOGS_RELAX` back afterwards.
++The K2 cells cannot be re-run: the K2 controller is not in this repository. BC samples its actions,
++so a re-run gives close, not identical, counts.
++
+ ## Counts (100 seeds per cell)
+ 
+ | metric | PPO x K2 | PPO x K3 | BC x K2 | BC x K3 |
+diff --git a/docs/RESULTS_relax.md b/docs/RESULTS_relax.md
+index c8fe4df..5aa6893 100644
+--- a/docs/RESULTS_relax.md
++++ b/docs/RESULTS_relax.md
+@@ -20,6 +20,10 @@ The counts are recomputed (from `staged_agent/`) by
+ rows, `python compare_results.py results/cmp*600_v3.csv results/relax600_*.csv`; the intervals are not
+ recomputable here.
+ 
++**Re-running.** The "on" cells use the default `CHOP_LOGS_RELAX` in `staged_agent/run_agent.py` and the
++same command as the K3 cells in [RESULTS_2x2.md](RESULTS_2x2.md); the "off" cells need
++`"CHOP_LOGS_RELAX": []`.
++
+ ## Macro PPO 200k x K3: on − off
+ 
+ 95% bootstrap interval over the 100 seeds (20,000 resamples), P(difference ≤ 0), and the number of
+diff --git a/docs/RESULTS_stages.md b/docs/RESULTS_stages.md
+index 3373bbf..2beafe5 100644
+--- a/docs/RESULTS_stages.md
++++ b/docs/RESULTS_stages.md
+@@ -21,6 +21,9 @@ run, `final210_dqfd` the DQfD find iron run; the other six are the 600–699 cel
+ - *water*, *chop table*, *drop-ins*, *descent*: how often each K3 fix acted (water check and swim to dry
+   land; table placed in front or below after chop; drop-in shuffle into the hole; dig to bedrock at the
+   start of find diamond). `-` means the CSV predates that column (K2 cells).
++- *descent: bedrock/limit/ended* counts every descent that stopped breaking blocks as "bedrock",
++  including those that stalled with 0 blocks dug. `final210_report.py` separates them: in the final
++  run, 16 reached an unbreakable floor and 4 stalled (20 here), and 4 died on the way.
+ - *how episodes ended*: the four most common end reasons per run.
+ 
+ ```
+diff --git a/ppo/README.md b/ppo/README.md
+index 08fd52c..42a5649 100644
+--- a/ppo/README.md
++++ b/ppo/README.md
+@@ -36,8 +36,8 @@ original full210 baseline (K1 controller).
+ | `controllers.py` | `get_stone` with stall recovery: `nudge_in()` (step toward each side to drop into the hole), then `relocate()` |
+ 
+ Weights produced, according to the code: `<model-name>.zip` and checkpoints for whatever
+-`--model-name` was given. Which run and checkpoint became `staged_agent/models/ppo_diamond_wood.zip`
+-is **unknown** (the code doesn't say). The model is not in this repository (sha256 prefix `977f1445`).
++`--model-name` was given. Which run and checkpoint became the chop PPO model `ppo_diamond_wood.zip`
++is **unknown** (the code doesn't say). That model is not in this repository (sha256 prefix `977f1445`).
+ 
+ ## `standalone_finetune/`
+ 
+diff --git a/staged_agent/README.md b/staged_agent/README.md
+index 8f2ebfd..379a4c5 100644
+--- a/staged_agent/README.md
++++ b/staged_agent/README.md
+@@ -45,7 +45,7 @@ The inventory decides the stage; the stage decides who acts.
+ | `env_components.py` | Gym wrappers (`PovOnlyObservation`, `ActionShaping`) and helpers (`str_to_act`, `inventory_snapshot`). |
+ | `macro_agent.py` | The `macro:<zip>` find_iron policy (macro PPO, `IronPPO.load`); `macros.py` (macro actions), `iron_policy.py` (SB3 pieces). |
+ | `iron_env.py`, `reward.py` | find_iron macro PPO training environment and reward. The `train-ppo-iron` command that used them is not in this `run_agent.py`; its snapshot is `../ppo/train_ppo_iron_run_agent_v2.py` (for reading, see `../ppo/README.md`). |
+-| `models/` | Trained weights: the BC defaults, `bc_all_s2_e6.pth`, `diamond_all.pth` and the macro PPO `iron_ppo/iron_ppo/iron_ppo_final.zip`. |
++| `models/` | Trained weights: the BC defaults, `bc_all_s2_e6.pth`, `diamond_all.pth` and the macro PPO `iron_ppo/iron_ppo/iron_ppo_final.zip`. `SHA256SUMS` holds their hashes: `cd models && sha256sum -c SHA256SUMS`. |
+ | `check_env.py` | Checks the setup; `--launch` also starts Minecraft and measures speed. |
+ | `compare_results.py` | Prints several results CSVs side by side. |
+ | `results/`, `baselines/full210/` | Result CSVs: the final run, the DQfD and BC find iron runs, the 600–699 comparisons (`results/`), and the Original run (`baselines/full210/`); see [results/README.md](results/README.md). |
+@@ -91,16 +91,16 @@ These are the steps that worked on a fresh Ubuntu 24.04 under WSL, without Docke
+ 4. **MineRL 0.4.4.** Its Minecraft build needs a plugin (`MixinGradle dcfaf61`) that is no longer hosted, so point it at a community copy, then install from the patched source (10-30 minutes):
+ 
+     ```bash
+-        REPO=$(cd .. && pwd)    # run from this folder (staged_agent/): the repository root
++    REPO=$(cd .. && pwd)    # run from this folder (staged_agent/): the repository root
+     git clone https://github.com/verityw/MixinGradle-dcfaf61.git ~/mixin-repo/MixinGradle-dcfaf61
+     mkdir -p ~/minerl-build && cd ~/minerl-build
+     pip download minerl==0.4.4 --no-deps --no-binary :all:
+     tar -xzf minerl-0.4.4.tar.gz
+-        python "$REPO/staged_agent/scripts/patch_minerl_build.py" ~/minerl-build/minerl-0.4.4 ~/mixin-repo
++    python "$REPO/staged_agent/scripts/patch_minerl_build.py" ~/minerl-build/minerl-0.4.4 ~/mixin-repo
+     pip install ~/minerl-build/minerl-0.4.4
+     ```
+ 
+-5. 5. **Dataset** (2019 MineRL data, Zenodo backup). Only needed to train BC; evaluation does not use it:
++5. **Dataset** (2019 MineRL data, Zenodo backup). Only needed to train BC; evaluation does not use it:
+ 
+     ```bash
+     mkdir -p ~/minerl-data && cd ~/minerl-data
+@@ -204,6 +204,7 @@ All settings live in `config` in `run_agent.py`.
+ | `EPISODES` | `50` | Episodes per `test` run |
+ | `SEED_START` | `0` | First seed |
+ | `CHOP_LOGS` | `6` | Logs' worth of wood before crafting starts |
++| `CHOP_LOGS_RELAX` | `[(2500, 5), (3500, 4)]` | Relaxed chop target: from chop step 2,500 of a chop visit, 5 logs are enough, and from 3,500, 4. On in the final run, because it raised chop success for both find iron policies on seeds 600–699 (PPO 53 → 60, BC 51 → 63). Set to `[]` to keep the target at `CHOP_LOGS` for the whole visit, as in the 600–699 comparison cells. There is no command-line option for it. |
+ | `HANDOFF_CONFIRM_STEPS` | `5` | Steps the stage must stay changed before a policy hands over |
+ | `MAX_CONTROLLER_FAILS` | `2` | Tries per scripted stage before the episode ends |
+ | `STAGE_BUDGET` | chop 4000, find_iron 8000, find_diamond 12000 | Steps per visit to a learned stage |
+diff --git a/staged_agent/models/SHA256SUMS b/staged_agent/models/SHA256SUMS
+new file mode 100644
+index 0000000..5135b9c
+--- /dev/null
++++ b/staged_agent/models/SHA256SUMS
+@@ -0,0 +1,5 @@
++bef2caea1f1a724682968cab61390e5dcd4f69cc69af422e211694eafb0db866  bc_all_s2_e6.pth
++e1cfdcdad22aef9e81eb900f9fff1c5412e1a1072a61412d928be8b96a3e225a  chop_all.pth
++82506accacef8d2bc45c73de8a593d5b9c25212f61d767cf471fa7ccfa8041b7  diamond_all.pth
++f58629bc53ede53b00cce9ec535844610f4efd480a879021c7a4383adc38d0f6  iron_all.pth
++5a3bc2ef68c4e9bf735847a7a6c9a220649ff9ceb92120c7193fe9b1daa51d74  iron_ppo/iron_ppo/iron_ppo_final.zip
+diff --git a/staged_agent/scripts/final210_report.py b/staged_agent/scripts/final210_report.py
+index 0810b7d..3c7aaf4 100644
+--- a/staged_agent/scripts/final210_report.py
++++ b/staged_agent/scripts/final210_report.py
+@@ -1,16 +1,18 @@
+ """
+-Report for the final 210-episode run (RESULTS.md, entry G). Read-only: it only reads CSVs.
++Report for one 210-episode run from spawn (the final run, or the DQfD / BC find iron runs on the
++same seeds). Read-only: it only reads CSVs.
+ 
+-    python scripts/final210_report.py results/final210_{a,b,c,d,e,f,g}.csv \
+-        [--baseline ../baselines/full210_bc_e6_relax/results.csv]
++    python scripts/final210_report.py results/final210.csv [--baseline baselines/full210/results.csv]
++
++Several CSVs (for example the chunks of one run) are read as one run.
+ 
+ Primary (each with a 95% Wilson interval, over all episodes in the files):
+ reached find_iron, 3 iron ore (episode total, `gained`), iron pickaxe, reached find_diamond,
+ diamond. Secondary: deaths and controller failures by stage; for episodes that reached
+ find_diamond, the descent to bedrock (outcome, blocks dug: observations carry no height)
+-and any diamond. With --baseline (original full210, seeds 0-209, BC find_iron, no
+-find_diamond policy, older code), the unpaired rates side by side for the rows that file
+-can give. Descriptive only: no pass/fail rule.
++and any diamond. With --baseline (the Original run: seeds 0-209, controller K1, BC find iron,
++no find diamond policy), the unpaired rates side by side for the rows that file can give.
++Descriptive only: no pass/fail rule.
+ """
+ 
+ import argparse
+@@ -81,7 +83,7 @@ def main():
+     eps = load(a.csvs)
+     n = len(eps)
+     seeds = [e["seed"] for e in eps]
+-    print("## Final run: {} episodes, seeds {}-{}".format(n, min(seeds), max(seeds)))
++    print("## {}: {} episodes, seeds {}-{}".format(", ".join(a.csvs), n, min(seeds), max(seeds)))
+     print()
+     print("| | episodes | share (95% Wilson interval) |")
+     print("|---|---|---|")
