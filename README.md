@@ -57,20 +57,17 @@ episode back to the right subtask by itself. Details: [staged_agent/README.md](s
 
 ## Headline result
 
-Share of 210 episodes reaching each stage (the report's stage table, key rows). Both columns use the
-final controller (K3), BC for chop and find diamond, and the same seeds (800–1009), so they are
+Share of 210 episodes reaching each stage (the report's stage table, key rows). Every column uses the
+final controller (K3), BC for chop and find diamond, and the same seeds (800–1009), so the columns are
 paired by seed and differ only in the find iron policy.
 
-| | **Final: macro PPO find iron** | DQfD find iron |
-|---|---|---|
-| Reached find iron | **127 (60.5%)** | 124 (59.0%) |
-| 3 iron ore | **29 (13.8%)** | 6 (2.9%) |
-| Iron pickaxe | **24 (11.4%)** | 5 (2.4%) |
-| Diamond | 0 | 0 |
-| Died | 78 (37.1%) | 36 (17.1%) |
-
-BC against macro PPO for find iron, with everything else held equal, is the paired comparison on
-seeds 600–699 in [docs/RESULTS.md](docs/RESULTS.md) (section 2).
+| | BC find iron | **Final: macro PPO find iron** | DQfD find iron |
+|---|---|---|---|
+| Reached find iron | TBD | **127 (60.5%)** | 124 (59.0%) |
+| 3 iron ore | TBD | **29 (13.8%)** | 6 (2.9%) |
+| Iron pickaxe | TBD | **24 (11.4%)** | 5 (2.4%) |
+| Diamond | TBD | 0 | 0 |
+| Died | TBD | 78 (37.1%) | 36 (17.1%) |
 
 For reference, the Original pipeline (older controller K1, BC find iron, seeds 0–209) reached find
 iron in 90 episodes (42.9%) and made 11 iron pickaxes (5.2%); it used other seeds and code, so that

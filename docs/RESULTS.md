@@ -17,6 +17,7 @@ end reasons and mining rates for every CSV are in [RESULTS_stages.md](RESULTS_st
 | Original (K1, BC find iron) | 0–209 | `baselines/full210/results.csv` |
 | Final, macro PPO find iron (K3) | 800–1009 | `results/final210.csv` |
 | DQfD find iron (K3) | 800–1009 | `results/final210_dqfd.csv` |
+| BC find iron (K3) | 800–1009 | re-run in progress |
 
 **Source:** recomputed by
 
