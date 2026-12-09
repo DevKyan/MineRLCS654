@@ -1,0 +1,1660 @@
+Saving each episode as videos/final_bc_800/seed<N>.mp4
+Policies: {'chop': 'bc:../jorge/bc_all_s0.pth', 'find_iron': 'bc:models/iron_all.pth', 'find_diamond': 'bc:models/diamond_all.pth'} | BC temperature: 1.0
+Episode 1/210 (seed 800)
+  step     0: chop
+  step  2187: craft_wood
+  step  2405: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2983: craft_stone
+  step  3171: find_iron
+  -> reward 99.0, 3774 steps, died
+Episode 2/210 (seed 801)
+  step     0: chop
+  step  1035: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  1365: get_stone
+  step  1766: craft_stone
+  step  1960: find_iron
+  step  6401: craft_iron
+  could not place furnace under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  step  6831: find_diamond
+  digging down to bedrock
+  digging stalled; shuffling to drop into the hole
+  reached bedrock after 29 blocks
+  -> reward 547.0, 17979 steps, time limit
+Episode 3/210 (seed 802)
+  step     0: chop
+  step   708: craft_wood
+  step   926: get_stone
+  step  1434: craft_stone
+  step  1622: find_iron
+  -> reward 99.0, 9649 steps, budget used up in find_iron
+Episode 4/210 (seed 803)
+  step     0: chop
+  step   939: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  1326: get_stone
+  step  1727: craft_stone
+  step  1915: find_iron
+  -> reward 99.0, 9942 steps, budget used up in find_iron
+Episode 5/210 (seed 804)
+  step     0: chop
+  step   726: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  1056: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  digging stalled; moving to a new spot (attempt 2 of 3)
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2371: craft_stone
+  step  2559: find_iron
+  could not recover crafting_table (will craft another if needed)
+  -> reward 163.0, 10625 steps, died
+Episode 6/210 (seed 805)
+  step     0: chop
+  step  1088: craft_wood
+  step  1303: get_stone
+  step  1719: craft_stone
+  step  1907: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 17975 steps, time limit
+Episode 7/210 (seed 806)
+  step     0: chop
+  step   816: craft_wood
+  step  1039: get_stone
+  step  1491: craft_stone
+  step  1679: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 163.0, 17991 steps, time limit
+Episode 8/210 (seed 807)
+  step     0: chop
+  step  2359: craft_wood
+  step  2577: get_stone
+  step  3152: craft_stone
+  step  3340: find_iron
+  -> reward 163.0, 5699 steps, died
+Episode 9/210 (seed 808)
+  step     0: chop
+  step   734: craft_wood
+  step   949: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  1593: craft_stone
+  step  1781: find_iron
+  could not recover crafting_table (will craft another if needed)
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 163.0, 17996 steps, time limit
+Episode 10/210 (seed 809)
+  step     0: chop
+  -> reward 0.0, 4027 steps, budget used up in chop
+Episode 11/210 (seed 810)
+  step     0: chop
+  step   629: craft_wood
+  step   847: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  1494: craft_stone
+  step  1682: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not recover crafting_table (will craft another if needed)
+  -> reward 99.0, 17997 steps, time limit
+Episode 12/210 (seed 811)
+  step     0: chop
+  step  1864: craft_wood
+  could not place crafting_table in front
+  could not recover crafting_table (will craft another if needed)
+  step  2362: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2920: craft_stone
+  step  3108: find_iron
+  -> reward 99.0, 11135 steps, budget used up in find_iron
+Episode 13/210 (seed 812)
+  step     0: chop
+  step  2670: craft_wood
+  step  2945: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  3703: craft_stone
+  step  3891: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 17982 steps, time limit
+Episode 14/210 (seed 813)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 15/210 (seed 814)
+  step     0: chop
+  step   906: craft_wood
+  step  1121: get_stone
+  step  1534: craft_stone
+  step  1722: find_iron
+  -> reward 99.0, 9749 steps, budget used up in find_iron
+Episode 16/210 (seed 815)
+  step     0: chop
+  step  1050: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  1437: get_stone
+  step  2086: craft_stone
+  step  2280: find_iron
+  -> reward 99.0, 10307 steps, budget used up in find_iron
+Episode 17/210 (seed 816)
+  step     0: chop
+  step  2077: craft_wood
+  step  2295: get_stone
+  step  2811: craft_stone
+  step  2999: find_iron
+  could not recover crafting_table (will craft another if needed)
+  could not recover crafting_table (will craft another if needed)
+  -> reward 99.0, 17995 steps, time limit
+Episode 18/210 (seed 817)
+  step     0: chop
+  step  1793: craft_wood
+  step  2011: get_stone
+  step  2407: craft_stone
+  step  2595: find_iron
+  could not recover crafting_table (will craft another if needed)
+  -> reward 163.0, 17029 steps, budget used up in find_iron
+Episode 19/210 (seed 818)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 20/210 (seed 819)
+  step     0: chop
+  step  1160: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  1547: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  digging stalled; moving to a new spot (attempt 2 of 3)
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2947: craft_stone
+  step  3135: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 163.0, 17993 steps, time limit
+Episode 21/210 (seed 820)
+  step     0: chop
+  step  2218: craft_wood
+  step  2436: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  3138: craft_stone
+  step  3326: find_iron
+  step  6356: craft_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  step  6637: find_diamond
+  digging down to bedrock
+  digging stalled; shuffling to drop into the hole
+  reached bedrock after 38 blocks
+  -> reward 547.0, 17982 steps, time limit
+Episode 22/210 (seed 821)
+  step     0: chop
+  step  2757: craft_wood
+  could not place crafting_table in front
+  step  3086: get_stone
+  step  3502: craft_stone
+  step  3690: find_iron
+  -> reward 99.0, 4787 steps, died
+Episode 23/210 (seed 822)
+  step     0: chop
+  step  1227: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  1557: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  digging stalled; moving to a new spot (attempt 2 of 3)
+  step  2654: craft_stone
+  step  2842: find_iron
+  -> reward 99.0, 5578 steps, died
+Episode 24/210 (seed 823)
+  step     0: chop
+  step  1136: craft_wood
+  could not place crafting_table in front
+  could not recover crafting_table (will craft another if needed)
+  step  1634: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2268: craft_stone
+  step  2456: find_iron
+  step 15375: craft_iron
+  could not place furnace under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  step 15811: find_diamond
+  digging down to bedrock
+  digging stalled; shuffling to drop into the hole
+  reached bedrock after 45 blocks
+  -> reward 547.0, 17995 steps, time limit
+Episode 25/210 (seed 824)
+  step     0: chop
+  step  2652: craft_wood
+  could not place crafting_table in front
+  could not recover crafting_table (will craft another if needed)
+  step  3093: get_stone
+  step  3849: craft_stone
+  step  4043: find_iron
+  step  7870: craft_iron
+  could not place furnace under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  step  8303: find_diamond
+  digging down to bedrock
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  -> reward 547.0, 9230 steps, died
+Episode 26/210 (seed 825)
+  step     0: chop
+  step  3068: craft_wood
+  could not place crafting_table in front
+  could not recover crafting_table (will craft another if needed)
+  step  3566: get_stone
+  step  3987: craft_stone
+  step  4181: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 17975 steps, time limit
+Episode 27/210 (seed 826)
+  step     0: chop
+  step  2429: craft_wood
+  step  2647: get_stone
+  step  3119: craft_stone
+  step  3307: find_iron
+  -> reward 99.0, 11334 steps, budget used up in find_iron
+Episode 28/210 (seed 827)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 29/210 (seed 828)
+  step     0: chop
+  step  1615: craft_wood
+  could not place crafting_table in front
+  step  1944: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2666: craft_stone
+  step  2854: find_iron
+  -> reward 99.0, 10881 steps, budget used up in find_iron
+Episode 30/210 (seed 829)
+  step     0: chop
+  step  1291: craft_wood
+  step  1509: get_stone
+  step  1945: craft_stone
+  step  2133: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 163.0, 17980 steps, time limit
+Episode 31/210 (seed 830)
+  step     0: chop
+  -> reward 1.0, 3793 steps, died
+Episode 32/210 (seed 831)
+  step     0: chop
+  -> reward 0.0, 2993 steps, died
+Episode 33/210 (seed 832)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 34/210 (seed 833)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 35/210 (seed 834)
+  step     0: chop
+  -> reward 0.0, 4027 steps, budget used up in chop
+Episode 36/210 (seed 835)
+  step     0: chop
+  -> reward 0.0, 4027 steps, budget used up in chop
+Episode 37/210 (seed 836)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 38/210 (seed 837)
+  step     0: chop
+  step  1537: craft_wood
+  step  1755: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2383: craft_stone
+  step  2571: find_iron
+  could not recover crafting_table (will craft another if needed)
+  -> reward 99.0, 15363 steps, budget used up in find_iron
+Episode 39/210 (seed 838)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 40/210 (seed 839)
+  step     0: chop
+  step   734: craft_wood
+  step   952: get_stone
+  step  1592: craft_stone
+  step  1780: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 11275 steps, died
+Episode 41/210 (seed 840)
+  step     0: chop
+  step  2503: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  2833: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  digging stalled; moving to a new spot (attempt 2 of 3)
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  3963: craft_stone
+  step  4151: find_iron
+  could not recover crafting_table (will craft another if needed)
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 163.0, 17976 steps, time limit
+Episode 42/210 (seed 841)
+  step     0: chop
+  step   786: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  1116: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  1816: craft_stone
+  step  2004: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  step 12984: craft_iron
+  step 13113: find_diamond
+  digging down to bedrock
+  digging stalled; shuffling to drop into the hole
+  reached bedrock after 0 blocks
+  -> reward 547.0, 17991 steps, time limit
+Episode 43/210 (seed 842)
+  step     0: chop
+  step  3944: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  4331: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  digging stalled; moving to a new spot (attempt 2 of 3)
+  step  5525: craft_stone
+  step  5713: find_iron
+  -> reward 163.0, 9247 steps, died
+Episode 44/210 (seed 843)
+  step     0: chop
+  -> reward 0.0, 4027 steps, budget used up in chop
+Episode 45/210 (seed 844)
+  step     0: chop
+  step  1179: craft_wood
+  step  1397: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2095: craft_stone
+  step  2283: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 17993 steps, time limit
+Episode 46/210 (seed 845)
+  step     0: chop
+  -> reward 0.0, 4027 steps, budget used up in chop
+Episode 47/210 (seed 846)
+  step     0: chop
+  step  1101: craft_wood
+  step  1319: get_stone
+  step  1976: craft_stone
+  step  2164: find_iron
+  -> reward 99.0, 7795 steps, died
+Episode 48/210 (seed 847)
+  step     0: chop
+  step  1225: craft_wood
+  step  1443: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2176: craft_stone
+  step  2364: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 17980 steps, time limit
+Episode 49/210 (seed 848)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 50/210 (seed 849)
+  step     0: chop
+  step  1374: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  1704: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2356: craft_stone
+  step  2550: find_iron
+  step  7286: craft_iron
+  could not place furnace under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  step  7719: find_diamond
+  digging down to bedrock
+  digging stalled; shuffling to drop into the hole
+  reached bedrock after 53 blocks
+  -> reward 547.0, 17996 steps, time limit
+Episode 51/210 (seed 850)
+  step     0: chop
+  step   619: craft_wood
+  step   894: get_stone
+  step  1287: craft_stone
+  step  1475: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 163.0, 10117 steps, died
+Episode 52/210 (seed 851)
+  step     0: chop
+  step  1938: craft_wood
+  step  2153: get_stone
+  step  2529: craft_stone
+  step  2717: find_iron
+  -> reward 99.0, 10744 steps, budget used up in find_iron
+Episode 53/210 (seed 852)
+  step     0: chop
+  step  2178: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  2508: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  3488: craft_stone
+  step  3682: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 163.0, 17975 steps, time limit
+Episode 54/210 (seed 853)
+  step     0: chop
+  step  3634: craft_wood
+  could not place crafting_table in front
+  could not recover crafting_table (will craft another if needed)
+  step  4075: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  4720: craft_stone
+  step  4908: find_iron
+  -> reward 99.0, 17993 steps, time limit
+Episode 55/210 (seed 854)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 56/210 (seed 855)
+  step     0: chop
+  step  1169: craft_wood
+  step  1387: get_stone
+  step  1840: craft_stone
+  step  2028: find_iron
+  -> reward 99.0, 10055 steps, budget used up in find_iron
+Episode 57/210 (seed 856)
+  step     0: chop
+  step  1596: craft_wood
+  step  1819: get_stone
+  digging stalled; shuffling to drop into the hole
+  digging stalled; moving to a new spot (attempt 2 of 3)
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2973: craft_stone
+  step  3161: find_iron
+  -> reward 163.0, 6347 steps, died
+Episode 58/210 (seed 857)
+  step     0: chop
+  -> reward 0.0, 4027 steps, budget used up in chop
+Episode 59/210 (seed 858)
+  step     0: chop
+  -> reward 0.0, 4027 steps, budget used up in chop
+Episode 60/210 (seed 859)
+  step     0: chop
+  step   674: craft_wood
+  step   892: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  1534: craft_stone
+  step  1722: find_iron
+  step  6610: craft_iron
+  step  6742: find_diamond
+  digging down to bedrock
+  digging stalled; shuffling to drop into the hole
+  reached bedrock after 44 blocks
+  -> reward 547.0, 17976 steps, time limit
+Episode 61/210 (seed 860)
+  step     0: chop
+  step  1021: craft_wood
+  could not place crafting_table in front
+  step  1410: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2110: craft_stone
+  step  2298: find_iron
+  could not recover crafting_table (will craft another if needed)
+  -> reward 99.0, 15998 steps, died
+Episode 62/210 (seed 861)
+  step     0: chop
+  step  2255: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  2585: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  3368: craft_stone
+  step  3556: find_iron
+  -> reward 99.0, 14737 steps, died
+Episode 63/210 (seed 862)
+  step     0: chop
+  step   771: craft_wood
+  step   989: get_stone
+  step  1425: craft_stone
+  step  1613: find_iron
+  -> reward 99.0, 3141 steps, died
+Episode 64/210 (seed 863)
+  step     0: chop
+  step  1425: craft_wood
+  step  1640: get_stone
+  step  2099: craft_stone
+  step  2287: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 17980 steps, time limit
+Episode 65/210 (seed 864)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 66/210 (seed 865)
+  step     0: chop
+  step   864: craft_wood
+  could not place crafting_table in front
+  could not recover crafting_table (will craft another if needed)
+  step  1362: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  1960: craft_stone
+  step  2148: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 17985 steps, time limit
+Episode 67/210 (seed 866)
+  step     0: chop
+  step   630: craft_wood
+  step   848: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  1449: craft_stone
+  step  1637: find_iron
+  could not recover crafting_table (will craft another if needed)
+  step 15663: craft_iron
+  controller failed: nearbySmelt iron_ingot | inventory {}
+  -> reward 163.0, 15731 steps, died
+Episode 68/210 (seed 867)
+  step     0: chop
+  step  1975: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  2305: get_stone
+  step  2861: craft_stone
+  step  3055: find_iron
+  -> reward 163.0, 12150 steps, died
+Episode 69/210 (seed 868)
+  step     0: chop
+  step   783: craft_wood
+  step  1006: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  1620: craft_stone
+  step  1808: find_iron
+  -> reward 99.0, 9835 steps, budget used up in find_iron
+Episode 70/210 (seed 869)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 71/210 (seed 870)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 72/210 (seed 871)
+  step     0: chop
+  -> reward 0.0, 1200 steps, died
+Episode 73/210 (seed 872)
+  step     0: chop
+  step  2384: craft_wood
+  step  2602: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  3323: craft_stone
+  step  3511: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 17975 steps, time limit
+Episode 74/210 (seed 873)
+  step     0: chop
+  step  3070: craft_wood
+  step  3288: get_stone
+  step  3705: craft_stone
+  step  3893: find_iron
+  -> reward 99.0, 7168 steps, died
+Episode 75/210 (seed 874)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 76/210 (seed 875)
+  step     0: chop
+  step   985: craft_wood
+  could not place crafting_table in front
+  step  1314: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  1897: craft_stone
+  step  2085: find_iron
+  could not recover crafting_table (will craft another if needed)
+  -> reward 99.0, 16082 steps, died
+Episode 77/210 (seed 876)
+  step     0: chop
+  -> reward 0.0, 4027 steps, budget used up in chop
+Episode 78/210 (seed 877)
+  step     0: chop
+  step  3388: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  3718: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  4212: craft_stone
+  step  4400: find_iron
+  -> reward 99.0, 12427 steps, budget used up in find_iron
+Episode 79/210 (seed 878)
+  step     0: chop
+  step  1072: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  1402: get_stone
+  step  1874: craft_stone
+  step  2068: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 17993 steps, time limit
+Episode 80/210 (seed 879)
+  step     0: chop
+  step  1099: craft_wood
+  step  1322: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2020: craft_stone
+  step  2208: find_iron
+  -> reward 99.0, 2306 steps, died
+Episode 81/210 (seed 880)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 82/210 (seed 881)
+  step     0: chop
+  -> reward 0.0, 2132 steps, died
+Episode 83/210 (seed 882)
+  step     0: chop
+  step   752: craft_wood
+  could not place crafting_table in front
+  could not recover crafting_table (will craft another if needed)
+  step  1193: get_stone
+  -> reward 35.0, 1401 steps, died
+Episode 84/210 (seed 883)
+  step     0: chop
+  -> reward 0.0, 4027 steps, budget used up in chop
+Episode 85/210 (seed 884)
+  step     0: chop
+  -> reward 0.0, 4027 steps, budget used up in chop
+Episode 86/210 (seed 885)
+  step     0: chop
+  step  1365: craft_wood
+  could not place crafting_table in front
+  could not place crafting_table in front
+  step  1805: get_stone
+  step  2278: craft_stone
+  step  2466: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 163.0, 14820 steps, died
+Episode 87/210 (seed 886)
+  step     0: chop
+  step  1462: craft_wood
+  step  1737: get_stone
+  step  2362: craft_stone
+  step  2550: find_iron
+  -> reward 99.0, 10577 steps, budget used up in find_iron
+Episode 88/210 (seed 887)
+  step     0: chop
+  -> reward 0.0, 828 steps, died
+Episode 89/210 (seed 888)
+  step     0: chop
+  step  1686: craft_wood
+  could not place crafting_table in front
+  could not recover crafting_table (will craft another if needed)
+  step  2184: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  3022: craft_stone
+  step  3210: find_iron
+  could not recover crafting_table (will craft another if needed)
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 17983 steps, time limit
+Episode 90/210 (seed 889)
+  step     0: chop
+  -> reward 0.0, 643 steps, died
+Episode 91/210 (seed 890)
+  step     0: chop
+  step  2714: craft_wood
+  step  2933: get_stone
+  digging stalled; shuffling to drop into the hole
+  digging stalled; moving to a new spot (attempt 2 of 3)
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  3980: craft_stone
+  step  4168: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 163.0, 17988 steps, time limit
+Episode 92/210 (seed 891)
+  step     0: chop
+  step  3194: craft_wood
+  step  3469: get_stone
+  step  3926: craft_stone
+  step  4114: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 17981 steps, time limit
+Episode 93/210 (seed 892)
+  step     0: chop
+  step  1411: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  1741: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  digging stalled; moving to a new spot (attempt 2 of 3)
+  step  2854: craft_stone
+  step  3048: find_iron
+  -> reward 99.0, 11075 steps, budget used up in find_iron
+Episode 94/210 (seed 893)
+  step     0: chop
+  step   848: craft_wood
+  step  1066: get_stone
+  step  1482: craft_stone
+  step  1670: find_iron
+  step  3502: craft_iron
+  could not place furnace under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  step  3938: find_diamond
+  digging down to bedrock
+  digging stalled; shuffling to drop into the hole
+  reached bedrock after 49 blocks
+  -> reward 547.0, 16772 steps, budget used up in find_diamond
+Episode 95/210 (seed 894)
+  step     0: chop
+  step   570: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step   957: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  1511: craft_stone
+  step  1699: find_iron
+  could not recover crafting_table (will craft another if needed)
+  -> reward 99.0, 17976 steps, time limit
+Episode 96/210 (seed 895)
+  step     0: chop
+  step   686: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  1073: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  1617: craft_stone
+  step  1805: find_iron
+  -> reward 99.0, 9383 steps, died
+Episode 97/210 (seed 896)
+  step     0: chop
+  step   615: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  1002: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  digging stalled; moving to a new spot (attempt 2 of 3)
+  step  2027: craft_stone
+  step  2215: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 163.0, 15335 steps, budget used up in find_iron
+Episode 98/210 (seed 897)
+  step     0: chop
+  step  1217: craft_wood
+  could not place crafting_table in front
+  could not recover crafting_table (will craft another if needed)
+  step  1715: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2380: craft_stone
+  step  2568: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  controller failed: place crafting_table (under the feet and in front) | inventory {'cobblestone': 82, 'crafting_table': 1, 'dirt': 5, 'furnace': 1, 'log': 3, 'planks': 1, 'stick': 4, 'stone': 13, 'wooden_pickaxe': 1}
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  controller failed: place crafting_table (under the feet and in front) | inventory {'cobblestone': 82, 'crafting_table': 1, 'dirt': 5, 'furnace': 1, 'log': 3, 'planks': 1, 'stick': 4, 'stone': 13, 'wooden_pickaxe': 1}
+  -> reward 99.0, 9688 steps, controller failed in craft_stone: place crafting_table (under the feet and in front)
+Episode 99/210 (seed 898)
+  step     0: chop
+  step   653: craft_wood
+  could not place crafting_table in front
+  could not recover crafting_table (will craft another if needed)
+  step  1151: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  1809: craft_stone
+  step  1997: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 16799 steps, budget used up in find_iron
+Episode 100/210 (seed 899)
+  step     0: chop
+  step  1484: craft_wood
+  step  1702: get_stone
+  step  2115: craft_stone
+  step  2303: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 17976 steps, time limit
+Episode 101/210 (seed 900)
+  step     0: chop
+  step  2393: craft_wood
+  step  2671: get_stone
+  step  3224: craft_stone
+  step  3412: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 17986 steps, time limit
+Episode 102/210 (seed 901)
+  step     0: chop
+  step  2247: craft_wood
+  step  2465: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  3081: craft_stone
+  step  3269: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not recover crafting_table (will craft another if needed)
+  -> reward 99.0, 17993 steps, time limit
+Episode 103/210 (seed 902)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 104/210 (seed 903)
+  step     0: chop
+  step  3034: craft_wood
+  step  3252: get_stone
+  step  3671: craft_stone
+  step  3859: find_iron
+  -> reward 99.0, 8825 steps, died
+Episode 105/210 (seed 904)
+  step     0: chop
+  -> reward 0.0, 1419 steps, died
+Episode 106/210 (seed 905)
+  step     0: chop
+  step  1008: craft_wood
+  step  1226: get_stone
+  step  1619: craft_stone
+  step  1807: find_iron
+  -> reward 99.0, 6060 steps, died
+Episode 107/210 (seed 906)
+  step     0: chop
+  step  2035: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  2422: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  digging stalled; moving to a new spot (attempt 2 of 3)
+  step  3378: craft_stone
+  step  3572: find_iron
+  could not recover crafting_table (will craft another if needed)
+  -> reward 163.0, 17986 steps, time limit
+Episode 108/210 (seed 907)
+  step     0: chop
+  -> reward 4.0, 4027 steps, budget used up in chop
+Episode 109/210 (seed 908)
+  step     0: chop
+  step  1164: craft_wood
+  step  1382: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  1925: craft_stone
+  step  2113: find_iron
+  step  4655: craft_iron
+  step  4787: find_diamond
+  digging down to bedrock
+  -> reward 547.0, 5226 steps, died
+Episode 110/210 (seed 909)
+  step     0: chop
+  step  3426: craft_wood
+  -> reward 11.0, 3529 steps, died
+Episode 111/210 (seed 910)
+  step     0: chop
+  step   584: craft_wood
+  step   802: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  1527: craft_stone
+  step  1715: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 163.0, 14262 steps, budget used up in find_iron
+Episode 112/210 (seed 911)
+  step     0: chop
+  step  3092: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  3422: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  3989: craft_stone
+  step  4183: find_iron
+  -> reward 99.0, 12210 steps, budget used up in find_iron
+Episode 113/210 (seed 912)
+  step     0: chop
+  -> reward 0.0, 3012 steps, died
+Episode 114/210 (seed 913)
+  step     0: chop
+  -> reward 0.0, 4027 steps, budget used up in chop
+Episode 115/210 (seed 914)
+  step     0: chop
+  step  1574: craft_wood
+  step  1792: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  digging stalled; moving to a new spot (attempt 2 of 3)
+  step  3016: craft_stone
+  step  3204: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not recover crafting_table (will craft another if needed)
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not recover crafting_table (will craft another if needed)
+  -> reward 163.0, 17982 steps, time limit
+Episode 116/210 (seed 915)
+  step     0: chop
+  -> reward 1.0, 2451 steps, died
+Episode 117/210 (seed 916)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 118/210 (seed 917)
+  step     0: chop
+  -> reward 0.0, 4027 steps, budget used up in chop
+Episode 119/210 (seed 918)
+  step     0: chop
+  step   815: craft_wood
+  step  1033: get_stone
+  step  1505: craft_stone
+  step  1693: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 163.0, 15970 steps, budget used up in find_iron
+Episode 120/210 (seed 919)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 121/210 (seed 920)
+  step     0: chop
+  step   997: craft_wood
+  step  1212: get_stone
+  step  1731: craft_stone
+  step  1919: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 13450 steps, died
+Episode 122/210 (seed 921)
+  step     0: chop
+  step  2755: craft_wood
+  step  3030: get_stone
+  step  3407: craft_stone
+  step  3595: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 17975 steps, time limit
+Episode 123/210 (seed 922)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 124/210 (seed 923)
+  step     0: chop
+  -> reward 0.0, 4027 steps, budget used up in chop
+Episode 125/210 (seed 924)
+  step     0: chop
+  -> reward 0.0, 3352 steps, died
+Episode 126/210 (seed 925)
+  step     0: chop
+  -> reward 0.0, 2895 steps, died
+Episode 127/210 (seed 926)
+  step     0: chop
+  step  3196: craft_wood
+  step  3414: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  4215: craft_stone
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  step  4564: find_iron
+  -> reward 99.0, 5546 steps, died
+Episode 128/210 (seed 927)
+  step     0: chop
+  -> reward 0.0, 4027 steps, budget used up in chop
+Episode 129/210 (seed 928)
+  step     0: chop
+  step   889: craft_wood
+  step  1107: get_stone
+  -> reward 35.0, 1381 steps, died
+Episode 130/210 (seed 929)
+  step     0: chop
+  step  1163: craft_wood
+  could not place crafting_table in front
+  step  1492: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2228: craft_stone
+  step  2416: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 163.0, 17999 steps, time limit
+Episode 131/210 (seed 930)
+  step     0: chop
+  step   866: craft_wood
+  could not place crafting_table in front
+  could not recover crafting_table (will craft another if needed)
+  step  1307: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2180: craft_stone
+  step  2374: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not recover crafting_table (will craft another if needed)
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 17986 steps, time limit
+Episode 132/210 (seed 931)
+  step     0: chop
+  step   704: craft_wood
+  step   979: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  1791: craft_stone
+  step  1979: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 163.0, 17977 steps, time limit
+Episode 133/210 (seed 932)
+  step     0: chop
+  step  1645: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  1975: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2667: craft_stone
+  step  2855: find_iron
+  -> reward 99.0, 10882 steps, budget used up in find_iron
+Episode 134/210 (seed 933)
+  step     0: chop
+  step  1390: craft_wood
+  water under the feet; swimming to dry ground
+  on dry ground after 1 leg(s)
+  could not recover crafting_table (will craft another if needed)
+  step  1850: get_stone
+  step  2533: craft_stone
+  step  2727: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 163.0, 10429 steps, died
+Episode 135/210 (seed 934)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 136/210 (seed 935)
+  step     0: chop
+  step  1680: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  2067: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2736: craft_stone
+  step  2924: find_iron
+  -> reward 99.0, 5490 steps, died
+Episode 137/210 (seed 936)
+  step     0: chop
+  step  1537: craft_wood
+  step  1755: get_stone
+  step  2171: craft_stone
+  step  2359: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 17984 steps, time limit
+Episode 138/210 (seed 937)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 139/210 (seed 938)
+  step     0: chop
+  step  1057: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  1387: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2207: craft_stone
+  step  2401: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 163.0, 15187 steps, budget used up in find_iron
+Episode 140/210 (seed 939)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 141/210 (seed 940)
+  step     0: chop
+  step  1904: craft_wood
+  could not place crafting_table in front
+  could not recover crafting_table (will craft another if needed)
+  step  2402: get_stone
+  digging stalled; shuffling to drop into the hole
+  digging stalled; moving to a new spot (attempt 2 of 3)
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  digging stalled; moving to a new spot (attempt 3 of 3)
+  digging stalled; shuffling to drop into the hole
+  controller failed: dig for cobblestone (6 of 11) | inventory {'cobblestone': 6, 'dirt': 8, 'log': 3, 'planks': 3, 'stick': 2, 'wooden_pickaxe': 1}
+  step  4059: craft_stone
+  step  4253: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 17993 steps, time limit
+Episode 142/210 (seed 941)
+  step     0: chop
+  step  1600: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  1987: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2717: craft_stone
+  step  2905: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 163.0, 17981 steps, time limit
+Episode 143/210 (seed 942)
+  step     0: chop
+  step  1143: craft_wood
+  could not place crafting_table in front
+  could not place crafting_table in front
+  could not recover crafting_table (will craft another if needed)
+  step  1752: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2475: craft_stone
+  step  2669: find_iron
+  -> reward 99.0, 4780 steps, died
+Episode 144/210 (seed 943)
+  step     0: chop
+  -> reward 0.0, 4027 steps, budget used up in chop
+Episode 145/210 (seed 944)
+  step     0: chop
+  step  1324: craft_wood
+  step  1602: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  digging stalled; moving to a new spot (attempt 2 of 3)
+  step  2612: craft_stone
+  step  2800: find_iron
+  -> reward 99.0, 5195 steps, died
+Episode 146/210 (seed 945)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 147/210 (seed 946)
+  step     0: chop
+  step  3925: craft_wood
+  water under the feet; swimming to dry ground
+  on dry ground after 5 leg(s)
+  controller failed: nearbyCraft wooden_pickaxe | inventory {'log': 4, 'planks': 6, 'stick': 4}
+  controller failed: nearbyCraft wooden_pickaxe | inventory {'crafting_table': 1, 'log': 3, 'planks': 6, 'stick': 4}
+  -> reward 11.0, 4812 steps, controller failed in craft_wood: nearbyCraft wooden_pickaxe
+Episode 148/210 (seed 947)
+  step     0: chop
+  step  1049: craft_wood
+  step  1327: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2158: craft_stone
+  step  2346: find_iron
+  step  6175: craft_iron
+  could not place furnace under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  step  6611: find_diamond
+  digging down to bedrock
+  digging stalled; shuffling to drop into the hole
+  reached bedrock after 43 blocks
+  -> reward 547.0, 17993 steps, time limit
+Episode 149/210 (seed 948)
+  step     0: chop
+  -> reward 0.0, 4027 steps, budget used up in chop
+Episode 150/210 (seed 949)
+  step     0: chop
+  -> reward 0.0, 4027 steps, budget used up in chop
+Episode 151/210 (seed 950)
+  step     0: chop
+  step  2142: craft_wood
+  could not place crafting_table in front
+  could not recover crafting_table (will craft another if needed)
+  step  2583: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  3276: craft_stone
+  step  3470: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  step  8774: craft_iron
+  step  8906: find_diamond
+  digging down to bedrock
+  digging stalled; shuffling to drop into the hole
+  -> reward 547.0, 9647 steps, died
+Episode 152/210 (seed 951)
+  step     0: chop
+  step  1773: craft_wood
+  could not place crafting_table in front
+  step  2102: get_stone
+  step  2534: craft_stone
+  step  2722: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 12117 steps, died
+Episode 153/210 (seed 952)
+  step     0: chop
+  step  2690: craft_wood
+  step  2908: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  3526: craft_stone
+  step  3714: find_iron
+  -> reward 99.0, 11741 steps, budget used up in find_iron
+Episode 154/210 (seed 953)
+  step     0: chop
+  step  1101: craft_wood
+  step  1379: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  digging stalled; moving to a new spot (attempt 2 of 3)
+  step  2506: craft_stone
+  step  2694: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 17984 steps, time limit
+Episode 155/210 (seed 954)
+  step     0: chop
+  -> reward 0.0, 3322 steps, died
+Episode 156/210 (seed 955)
+  step     0: chop
+  -> reward 0.0, 4027 steps, budget used up in chop
+Episode 157/210 (seed 956)
+  step     0: chop
+  -> reward 1.0, 3273 steps, died
+Episode 158/210 (seed 957)
+  step     0: chop
+  step  1577: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  1907: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2497: craft_stone
+  step  2685: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 17796 steps, budget used up in find_iron
+Episode 159/210 (seed 958)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 160/210 (seed 959)
+  step     0: chop
+  -> reward 0.0, 2923 steps, died
+Episode 161/210 (seed 960)
+  step     0: chop
+  step  1706: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  2093: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  digging stalled; moving to a new spot (attempt 2 of 3)
+  step  3039: craft_stone
+  step  3233: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 16648 steps, died
+Episode 162/210 (seed 961)
+  step     0: chop
+  step   966: craft_wood
+  could not place crafting_table in front
+  step  1295: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  1869: craft_stone
+  step  2057: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 14975 steps, budget used up in find_iron
+Episode 163/210 (seed 962)
+  step     0: chop
+  step  1964: craft_wood
+  could not place crafting_table in front
+  step  2293: get_stone
+  step  2873: craft_stone
+  step  3061: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  step 12512: craft_iron
+  could not place furnace under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  step 12942: find_diamond
+  digging down to bedrock
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  -> reward 547.0, 13296 steps, died
+Episode 164/210 (seed 963)
+  step     0: chop
+  step  1043: craft_wood
+  step  1261: get_stone
+  step  1918: craft_stone
+  step  2106: find_iron
+  step  6007: craft_iron
+  step  6139: find_diamond
+  digging down to bedrock
+  digging stalled; shuffling to drop into the hole
+  reached bedrock after 0 blocks
+  -> reward 547.0, 17993 steps, time limit
+Episode 165/210 (seed 964)
+  step     0: chop
+  step  3221: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  3551: get_stone
+  step  4184: craft_stone
+  step  4378: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not recover crafting_table (will craft another if needed)
+  -> reward 99.0, 17974 steps, time limit
+Episode 166/210 (seed 965)
+  step     0: chop
+  step  3128: craft_wood
+  step  3346: get_stone
+  step  3826: craft_stone
+  step  4014: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 17992 steps, time limit
+Episode 167/210 (seed 966)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 168/210 (seed 967)
+  step     0: chop
+  -> reward 0.0, 117 steps, died
+Episode 169/210 (seed 968)
+  step     0: chop
+  step  1748: craft_wood
+  step  1966: get_stone
+  step  2359: craft_stone
+  step  2547: find_iron
+  -> reward 99.0, 4465 steps, died
+Episode 170/210 (seed 969)
+  step     0: chop
+  step  3074: craft_wood
+  step  3292: get_stone
+  step  3688: craft_stone
+  step  3876: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 17993 steps, time limit
+Episode 171/210 (seed 970)
+  step     0: chop
+  step  1568: craft_wood
+  could not place crafting_table in front
+  could not recover crafting_table (will craft another if needed)
+  step  2009: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2599: craft_stone
+  step  2793: find_iron
+  step  6470: craft_iron
+  step  6605: find_diamond
+  digging down to bedrock
+  -> reward 547.0, 7116 steps, died
+Episode 172/210 (seed 971)
+  step     0: chop
+  -> reward 0.0, 120 steps, died
+Episode 173/210 (seed 972)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 174/210 (seed 973)
+  step     0: chop
+  step  3019: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  3406: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  4046: craft_stone
+  could not recover crafting_table (will craft another if needed)
+  step  4374: find_iron
+  -> reward 99.0, 4797 steps, died
+Episode 175/210 (seed 974)
+  step     0: chop
+  step  1345: craft_wood
+  water under the feet; swimming to dry ground
+  on dry ground after 1 leg(s)
+  could not place crafting_table in front
+  step  1795: get_stone
+  step  2231: craft_stone
+  step  2419: find_iron
+  step  5397: craft_iron
+  could not place furnace under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  step  5833: find_diamond
+  digging down to bedrock
+  digging stalled; shuffling to drop into the hole
+  reached bedrock after 47 blocks
+  -> reward 547.0, 17979 steps, time limit
+Episode 176/210 (seed 975)
+  step     0: chop
+  step   888: craft_wood
+  could not place crafting_table in front
+  step  1217: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  1871: craft_stone
+  step  2059: find_iron
+  step  3248: craft_iron
+  could not place furnace under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  step  3681: find_diamond
+  digging down to bedrock
+  digging stalled; shuffling to drop into the hole
+  reached bedrock after 47 blocks
+  -> reward 547.0, 16501 steps, budget used up in find_diamond
+Episode 177/210 (seed 976)
+  step     0: chop
+  step   501: craft_wood
+  step   719: get_stone
+  step  1132: craft_stone
+  step  1320: find_iron
+  -> reward 163.0, 15156 steps, died
+Episode 178/210 (seed 977)
+  step     0: chop
+  step   913: craft_wood
+  step  1131: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  1699: craft_stone
+  step  1887: find_iron
+  step  5124: craft_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  controller failed: place crafting_table (under the feet and in front) | inventory {'cobblestone': 109, 'crafting_table': 1, 'dirt': 3, 'iron_ingot': 3, 'log': 1, 'planks': 1, 'stick': 4, 'stone_pickaxe': 1, 'wooden_pickaxe': 1}
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  controller failed: place crafting_table (under the feet and in front) | inventory {'cobblestone': 109, 'crafting_table': 1, 'dirt': 3, 'iron_ingot': 3, 'log': 1, 'planks': 1, 'stick': 4, 'stone_pickaxe': 1, 'wooden_pickaxe': 1}
+  -> reward 291.0, 5687 steps, controller failed in craft_iron: place crafting_table (under the feet and in front)
+Episode 179/210 (seed 978)
+  step     0: chop
+  -> reward 0.0, 4027 steps, budget used up in chop
+Episode 180/210 (seed 979)
+  step     0: chop
+  step  1610: craft_wood
+  step  1828: get_stone
+  step  2364: craft_stone
+  step  2552: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 17991 steps, time limit
+Episode 181/210 (seed 980)
+  step     0: chop
+  -> reward 4.0, 4027 steps, budget used up in chop
+Episode 182/210 (seed 981)
+  step     0: chop
+  -> reward 0.0, 4027 steps, budget used up in chop
+Episode 183/210 (seed 982)
+  step     0: chop
+  step  1725: craft_wood
+  step  1943: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2517: craft_stone
+  step  2705: find_iron
+  -> reward 99.0, 10732 steps, budget used up in find_iron
+Episode 184/210 (seed 983)
+  step     0: chop
+  step   584: craft_wood
+  step   802: get_stone
+  step  1542: craft_stone
+  step  1730: find_iron
+  step  3963: craft_iron
+  could not place furnace under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  step  4399: find_diamond
+  digging down to bedrock
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  digging stalled; shuffling to drop into the hole
+  reached bedrock after 40 blocks
+  -> reward 547.0, 17312 steps, budget used up in find_diamond
+Episode 185/210 (seed 984)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 186/210 (seed 985)
+  step     0: chop
+  step  1450: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  1780: get_stone
+  step  2196: craft_stone
+  step  2390: find_iron
+  -> reward 163.0, 5005 steps, died
+Episode 187/210 (seed 986)
+  step     0: chop
+  step  1134: craft_wood
+  step  1352: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  1952: craft_stone
+  step  2140: find_iron
+  -> reward 99.0, 10167 steps, budget used up in find_iron
+Episode 188/210 (seed 987)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 189/210 (seed 988)
+  step     0: chop
+  step  1263: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  1650: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2226: craft_stone
+  step  2420: find_iron
+  -> reward 163.0, 4467 steps, died
+Episode 190/210 (seed 989)
+  step     0: chop
+  -> reward 0.0, 4027 steps, budget used up in chop
+Episode 191/210 (seed 990)
+  step     0: chop
+  -> reward 0.0, 2562 steps, died
+Episode 192/210 (seed 991)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 193/210 (seed 992)
+  step     0: chop
+  step  2097: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  2427: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  3149: craft_stone
+  step  3337: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 163.0, 16686 steps, budget used up in find_iron
+Episode 194/210 (seed 993)
+  step     0: chop
+  -> reward 0.0, 4027 steps, budget used up in chop
+Episode 195/210 (seed 994)
+  step     0: chop
+  step  1240: craft_wood
+  could not place crafting_table in front
+  could not recover crafting_table (will craft another if needed)
+  step  1681: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2504: craft_stone
+  step  2692: find_iron
+  step  3496: craft_iron
+  step  3631: find_diamond
+  digging down to bedrock
+  digging stalled; shuffling to drop into the hole
+  reached bedrock after 44 blocks
+  -> reward 547.0, 16546 steps, budget used up in find_diamond
+Episode 196/210 (seed 995)
+  step     0: chop
+  -> reward 0.0, 4027 steps, budget used up in chop
+Episode 197/210 (seed 996)
+  step     0: chop
+  -> reward 1.0, 4027 steps, budget used up in chop
+Episode 198/210 (seed 997)
+  step     0: chop
+  step  1383: craft_wood
+  step  1601: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2293: craft_stone
+  step  2481: find_iron
+  -> reward 99.0, 3521 steps, died
+Episode 199/210 (seed 998)
+  step     0: chop
+  step  1458: craft_wood
+  step  1676: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  2316: craft_stone
+  step  2504: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 163.0, 17978 steps, time limit
+Episode 200/210 (seed 999)
+  step     0: chop
+  -> reward 1.0, 2432 steps, died
+Episode 201/210 (seed 1000)
+  step     0: chop
+  -> reward 0.0, 279 steps, died
+Episode 202/210 (seed 1001)
+  step     0: chop
+  step  2274: craft_wood
+  step  2492: get_stone
+  step  3056: craft_stone
+  step  3244: find_iron
+  could not place crafting_table under the feet (no room to jump?); trying in front
+  -> reward 99.0, 15685 steps, budget used up in find_iron
+Episode 203/210 (seed 1002)
+  step     0: chop
+  step   821: craft_wood
+  step  1099: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  1808: craft_stone
+  step  1996: find_iron
+  -> reward 163.0, 16054 steps, budget used up in find_iron
+Episode 204/210 (seed 1003)
+  step     0: chop
+  step  1027: craft_wood
+  step  1302: get_stone
+  digging stalled; shuffling to drop into the hole
+  digging stalled; moving to a new spot (attempt 2 of 3)
+  step  2219: craft_stone
+  step  2407: find_iron
+  -> reward 99.0, 5302 steps, died
+Episode 205/210 (seed 1004)
+  step     0: chop
+  step  1079: craft_wood
+  could not recover crafting_table (will craft another if needed)
+  step  1466: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  digging stalled; moving to a new spot (attempt 2 of 3)
+  water under the feet; swimming to dry ground
+  on dry ground after 1 leg(s)
+  digging stalled; shuffling to drop into the hole
+  digging stalled; moving to a new spot (attempt 3 of 3)
+  water under the feet; swimming to dry ground
+  on dry ground after 1 leg(s)
+  step  3260: craft_stone
+  step  3454: find_iron
+  could not recover crafting_table (will craft another if needed)
+  -> reward 163.0, 16058 steps, budget used up in find_iron
+Episode 206/210 (seed 1005)
+  step     0: chop
+  -> reward 0.0, 4027 steps, budget used up in chop
+Episode 207/210 (seed 1006)
+  step     0: chop
+  step   973: craft_wood
+  step  1191: get_stone
+  step  1811: craft_stone
+  step  1999: find_iron
+  -> reward 99.0, 10026 steps, budget used up in find_iron
+Episode 208/210 (seed 1007)
+  step     0: chop
+  -> reward 0.0, 1236 steps, died
+Episode 209/210 (seed 1008)
+  step     0: chop
+  step  2636: craft_wood
+  step  2854: get_stone
+  digging stalled; shuffling to drop into the hole
+  dropped into the hole
+  step  3536: craft_stone
+  step  3724: find_iron
+Saving each episode as videos/final_bc_800/seed<N>.mp4
+Policies: {'chop': 'bc:../jorge/bc_all_s0.pth', 'find_iron': 'bc:models/iron_all.pth', 'find_diamond': 'bc:models/diamond_all.pth'} | BC temperature: 1.0
+Episode 1/210 (seed 800)
+  step     0: chop
+  step  2182: craft_wood
+  step  2400: get_stone
+  step  2928: craft_stone
