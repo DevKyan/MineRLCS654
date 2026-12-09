@@ -111,7 +111,7 @@ run with `python -B tests/run_tests.py` (74 checks).
 The report's tables *Behavioral cloning changes tested in the game*, the PPO chop table and *Episode
 returns over 20 evaluation episodes per DQfD Treechop experiment* come from runs whose CSVs are not
 in this repository. The code is here: BC training in `staged_agent/bc-training/`, chop PPO in
-`run_agent.py train-ppo` and `ppo/`, DQfD Treechop in `agent/`.
+`run_agent.py train-ppo` and `ppo/`, DQfD Treechop in `dqfd_treechop/`.
 
 The find iron DQfD configurations evaluated on seeds 200–249 are in `dqfd/results_iron/report_*.md`.
 

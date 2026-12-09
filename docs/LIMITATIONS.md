@@ -26,5 +26,5 @@
   its adapters and its weights are not included, so the DQfD find iron policy cannot be run. Its
   weights (Config D final) also did not meet their pre-set validity gate (`dqfd/results_iron/report_D.md`). BC training
   (`staged_agent/bc-training/`), chop PPO training (`run_agent.py train-ppo`) and the DQfD Treechop
-  agent (`agent/`) are included.
+  agent (`dqfd_treechop/`) are included.
 - BC policies sample their actions, so re-running a seed gives a similar episode, not the same one.
