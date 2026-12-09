@@ -1,0 +1,5 @@
+Snapshot, not importable on its own (it needs the ppo_attempt-era staged_agent modules).
+Source: `git show origin/ppo_attempt:staged_agent/<file>` at commit 7790cabb2301980cadf4022c5c3ebfda27802ae4
+("Add full210 baseline results, best PPO chop model, README intro"), byte-for-byte.
+Files: run_agent.py (train-ppo fine-tune), evaluation.py (chop-stall wander, CHOP_LOGS_RELAX),
+controllers.py (get_stone with nudge_in / relocate).

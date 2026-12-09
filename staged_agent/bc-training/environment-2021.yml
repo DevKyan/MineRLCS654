@@ -1,0 +1,12 @@
+name: minerl-2021
+channels:
+  - conda-forge
+dependencies:
+  - python=3.8
+  - openjdk=8
+  - pip<24.1
+  - setuptools=65.5.0
+  - wheel<0.40
+  - git
+  - patch
+  - unzip

@@ -1,0 +1,38 @@
+FROM eclipse-temurin:8-jdk-jammy AS java
+
+FROM python:3.9.23-bookworm
+
+COPY --from=java /opt/java/openjdk /opt/java/openjdk
+ENV JAVA_HOME=/opt/java/openjdk
+ENV PATH="/opt/java/openjdk/bin:${PATH}"
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        build-essential ca-certificates cmake ffmpeg git libasound2 libgl1 \
+        libgl1-mesa-dri libglu1-mesa libx11-6 libxcursor1 libxi6 \
+        libxinerama1 libxrandr2 libxxf86vm1 unzip xauth xvfb \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /opt/minerl-build
+COPY requirements-py39-working.txt .
+# Use the vendored MineRL source instead of the freeze file's MineRL entry.
+RUN sed -E '/^(-e[[:space:]]+.*minerl|(-e[[:space:]]+)?minerl([[:space:]@=<>!~]|$))/Id' \
+        requirements-py39-working.txt > requirements-container.txt \
+    && python -m pip install --no-cache-dir 'pip==24.0' setuptools wheel \
+    && python -m pip install --no-cache-dir \
+        --extra-index-url https://download.pytorch.org/whl/cu128 \
+        -r requirements-container.txt
+
+COPY vendor/MixinGradle-dcfaf61/MixinGradle/dcfaf61/MixinGradle-dcfaf61.jar ./MixinGradle-dcfaf61/MixinGradle-dcfaf61/MixinGradle/dcfaf61/MixinGradle-dcfaf61.jar
+COPY vendor/minerl-0.4.4/ ./minerl-0.4.4/
+
+# Register the JAR-only Maven repository for the Gradle buildscript.
+RUN sed -i '/^[[:space:]]*buildscript[[:space:]]*{/a\    repositories { maven { url = uri("/opt/minerl-build/MixinGradle-dcfaf61"); metadataSources { artifact() } } }' \
+        ./minerl-0.4.4/minerl/Malmo/Minecraft/build.gradle \
+    && grep -F 'metadataSources { artifact() }' \
+        ./minerl-0.4.4/minerl/Malmo/Minecraft/build.gradle \
+    && python -m pip install --no-cache-dir --no-build-isolation --no-deps ./minerl-0.4.4 \
+    && python -c "import gym, minerl, torch; gym.spec('MineRLTreechop-v0')"
+
+WORKDIR /workspace
+CMD ["bash"]
