@@ -2,14 +2,27 @@
 
 [← Back to README](../README.md)
 
-- Diamond 0/210 in the final run. Depth is known only from blocks dug, because observations carry
-  no height.
-- find_iron is close to random-macro level on held-out seeds. The gate result on seeds 0–29 did not hold up.
-- Deaths rise as more episodes reach find_iron (37% in entry G), and the policies have no hazard
-  awareness beyond the macro hazard guard.
-- DQfD cannot run from a fresh clone. The DQfD tooling (`dqfd/` package, scripts and tests, and the
-  adapters `staged_agent/dqfd_agent.py`, `run_dqfd.py`, `iron_pin.py`) is not in this repository, and it builds on the
-  teammate's chop DQfD agent folder (`DQfD_agent.py`, `dqn_model.py`, `action_maps.py`), work in progress that
-  is not included. Only the DQfD reports (`dqfd/results_iron/report_*.md`) and the DQfD final 210 CSV are here.
-- The comparisons across harness versions are confounded: harness and controller change together, and
-  the runs were on different dates.
+**Results**
+
+- No episode obtained a diamond (0 of 210 in the final run). Depth is known only from blocks dug,
+  because the observations carry no height.
+- The macro PPO gain in find iron rests on one trained policy and 100 paired seeds, so its intervals
+  are wide (RESULTS.md, section 2). From the find iron start on held-out seeds, no find iron policy
+  (BC, macro PPO, DQfD) was clearly better than random macro actions; those CSVs are not in this
+  repository.
+- Deaths rise as more episodes reach find iron (37.1% in the final run), and the policies have no
+  hazard awareness beyond the macro hazard guard.
+- Comparisons across controller versions are descriptive: controller and harness changed together,
+  and the runs were on different dates.
+
+**Reproducibility**
+
+- Several numbers in the report cannot be recomputed from this repository: the controller fix
+  ablation, the BC changes, PPO chop, DQfD Treechop, PPO 500k, and the bootstrap intervals.
+  [RESULTS.md](RESULTS.md) gives the source of every number.
+- Not every model can be retrained from this repository. The find iron macro PPO trainer
+  (`train-ppo-iron`) is kept only as a snapshot for reading (`ppo/`), and the find iron DQfD tooling
+  and its adapters are not included, so the DQfD find iron policy cannot be run. BC training
+  (`staged_agent/bc-training/`), chop PPO training (`run_agent.py train-ppo`) and the DQfD Treechop
+  agent (`agent/`) are included.
+- BC policies sample their actions, so re-running a seed gives a similar episode, not the same one.

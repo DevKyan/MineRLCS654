@@ -1,13 +1,27 @@
 # Stage funnel and diagnostics, all result CSVs
 
-[← Back to README](../README.md)
+[← Back to Results](RESULTS.md)
 
-Output of `compare_results.py`, run from `staged_agent/` on the eight CSVs in `staged_agent/results/`:
+Output of `compare_results.py` on the eight CSVs in `staged_agent/results/`. It is fully recomputable
+(from `staged_agent/`):
 
     python compare_results.py results/final210.csv results/final210_dqfd.csv results/cmp600_v2.csv results/cmp600_v3.csv \
       results/cmpbc600_v2.csv results/cmpbc600_v3.csv results/relax600_ppo_k3.csv results/relax600_bc_k3.csv
 
-"reached X" is the share of episodes that entered stage X (reached find_diamond = made the iron pickaxe).
+Column names are mapped to the report's run names in [NAMING.md](NAMING.md): `final210` is the final
+run, `final210_dqfd` the DQfD find iron run; the other six are the 600–699 cells.
+
+**How to read the rows**
+
+- *reached X*: share of episodes that entered stage X. Reached craft iron = 3 iron ore collected;
+  reached find diamond = iron pickaxe made.
+- *find iron blocks / iron ore per 1000 steps*: mining rates over all find iron steps, deaths included.
+- *get stone failed / reached*: controller failures in get stone. The K3 cells show `0/…`; the K2 cells
+  (`_v2`) show the failures the K3 fixes removed.
+- *water*, *chop table*, *drop-ins*, *descent*: how often each K3 fix acted (water check and swim to dry
+  land; table placed in front or below after chop; drop-in shuffle into the hole; dig to bedrock at the
+  start of find diamond). `-` means the CSV predates that column (K2 cells).
+- *how episodes ended*: the four most common end reasons per run.
 
 ```
                                        final210    final210_dqfd        cmp600_v2        cmp600_v3      cmpbc600_v2      cmpbc600_v3  relax600_ppo_k3   relax600_bc_k3

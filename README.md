@@ -1,65 +1,16 @@
-# MineRL Staged Agent: Learned Policies + Inventory-Aware Controllers
+# Diamonds in the Rough: A Staged Agent for MineRL ObtainDiamond
 
-CS654 project. The goal is a Minecraft agent that gets as far as possible toward a diamond in
-`MineRLObtainDiamond-v0` (MineRL 0.4.4, 2021 competition). We split the episode into seven stages:
-learned policies handle the stages that need vision, and an inventory-aware scripted controller
-handles crafting, placing and digging. Each learned stage is evaluated against the alternatives
-(BC, PPO, macro PPO, DQfD, random macros) on fixed, pre-registered seeds.
+CS 654 (Reinforcement Learning, San Diego State University) project. The agent tries to obtain a
+diamond in `MineRLObtainDiamond-v0` (MineRL 0.4.4, the 2021 Intro track setting). It reads its current
+subtask from the inventory: a scripted controller handles crafting, smelting and digging, and learned
+policies handle the three search subtasks (chop trees, find iron, and the search part of find
+diamond). We compared BC and PPO for chop, and BC, macro-action PPO and DQfD for find iron, on fixed
+seeds paired by seed. The final agent makes an iron pickaxe in 11.4% of 210 episodes; no episode
+obtained a diamond.
 
+## Quick start
 
-## Start here
-
-- Pipeline entry point: `staged_agent/run_agent.py` (commands under *Quickstart* below).
-- Setup: [*Setup* in staged_agent/README.md](staged_agent/README.md#setup-ubuntu-2404-or-wsl-python-37-env-minerl-2021-py37) and `environment-py37.yml`.
-- Headline report: `staged_agent/scripts/final210_report.py` recomputes the three whole-pipeline rows
-  below from the CSVs in this repository (see *Headline result*).
-
-**What is in this repository and what is not.** This repository holds the pipeline code, the trained
-weights it runs, the mock tests, the result CSVs and the reports. The full experiment
-scripts (Minecraft job queues, comparison and diagnostic scripts), the frozen comparison arms
-(K2 / K3 harness copies), the DQfD experiment tooling (training, evaluation, report scripts and
-their tests) and the lab notebook are not in this repository. The numbers in this README and in `docs/`
-come from them.
-
-## Pipeline
-
-```
- spawn
-   |
-   v
- [chop]          learned: BC bc_all_s2_e6.pth (or PPO)      -> 6 logs (5 after step 2500, 4 after 3500)
-   |
- [craft_wood]    controller: planks, sticks, table, wooden pickaxe
- [get_stone]     controller: dig down until 11 cobblestone (stall recovery, water checks)
- [craft_stone]   controller: stone pickaxe, furnace
-   |
-   v
- [find_iron]     learned: macro PPO 200k (iron_ppo_final.zip) | BC iron_all.pth | DQfD  -> 3 iron ore
-   |
- [craft_iron]    controller: smelt, iron pickaxe
-   |
-   v
- [find_diamond]  controller digs to bedrock, then learned: BC diamond_all.pth  -> diamond
-```
-
-The stage is read from the inventory on every step, so a lost tool or used-up wood sends the
-episode back to the right stage by itself. See `staged_agent/README.md` for details.
-
-## Headline result
-
-**Whole pipeline from spawn**
-
-| run | seeds | n | reached find_iron | iron pickaxe | reached find_diamond | diamond | died |
-|---|---|---|---|---|---|---|---|
-| 210 baseline (BC chop, BC `iron_all` find_iron, older controllers) | 0–209 | 210 | 42.9% | 5.2% (11) | 5.2% | 0 | 20.0% |
-| Entry D (BC chop, macro PPO 200k find_iron, no find_diamond policy) | 500–599 | 100 | 53% | 13% (13) | – | – | 25% |
-| **Entry G 210** (bc_all_s2_e6 chop,PPO 200k, BC find_diamond) | 800–1009 | 210 | **60.5%** (53.7–66.8) | **11.4%** (24) | **11.4%** | **0** (≤ 1.8%) | 37.1% |
-| DQfD final 210 (Config D final weights in find_iron; otherwise as entry G) | 800–1009 | 210 | – | 5 of 210 | – | 0 | – |
-
-More results and their sources: [docs/RESULTS.md](docs/RESULTS.md).
-
-Reproduce the three spawn rows (entry G, full210 baseline, DQfD final 210) from the CSVs in this repository
-(standard library only):
+**Reproduce the headline numbers** (seconds, no Minecraft; any Python 3.7+, standard library only):
 
 ```bash
 cd staged_agent
@@ -67,39 +18,111 @@ python scripts/final210_report.py results/final210.csv --baseline baselines/full
 python scripts/final210_report.py results/final210_dqfd.csv
 ```
 
-Entry D (seeds 500–599) ran in harness v2; its CSV is not in this repository.
+This prints the final run (`reached find_iron | 127/210 | 60.5%`, `iron pickaxe | 24/210 | 11.4%`),
+the Original run next to it, and the DQfD find iron run (`iron pickaxe | 5/210 | 2.4%`).
+[docs/RESULTS.md](docs/RESULTS.md) gives the command behind every other number in the report.
 
-**Controller 2x2 and relax ablation, seeds 600–699.** The 2x2 (find_iron weights PPO 200k / BC
-`iron_all` x controller K2 / K3, [docs/RESULTS_2x2.md](docs/RESULTS_2x2.md)) ran all four cells
-with chop relax **off**, so its weights contrast was measured with relax off. The relax-ON
-ablation (exploratory) re-runs the two K3 cells with relax **on**:
-[docs/RESULTS_relax.md](docs/RESULTS_relax.md). Both reports are archived script output; the
-per-cell CSVs behind them are in [`staged_agent/results/`](staged_agent/results/README.md).
+**Run the mock tests** (seconds, no Minecraft; needs numpy):
 
-| cell | PPO x K2 | PPO x K3 | BC x K2 | BC x K3 |
-|---|---|---|---|---|
-| 2x2 | relax OFF | relax OFF | relax OFF | relax OFF |
-| relax ablation | – | relax ON | – | relax ON |
+```bash
+python -B tests/run_tests.py      # 74 of 74 checks (71 without OpenCV)
+```
 
-## Quickstart
+**Play one episode** with the final configuration: the *Docker* commands under *Setup* (about
+15 minutes, most of it Minecraft start-up).
 
-Environment: conda env `minerl-2021-py37` (Python 3.7.12, MineRL 0.4.4, gym 0.19.0, torch 1.13.1,
-stable-baselines3 1.0rc0), exported to `environment-py37.yml`. Full setup (system packages, Java 8,
-the MineRL 0.4.4 build fix, dataset): [staged_agent/README.md, *Setup*](staged_agent/README.md#setup-ubuntu-2404-or-wsl-python-37-env-minerl-2021-py37).
-The root `Dockerfile` builds from a packed env archive (`minerl-2021-py37.tar.gz`) that is not in git, so use `environment-py37.yml`
-or the Docker image on the course cluster (launch details to be added).
+## Pipeline
+
+```
+ spawn
+   |
+   v
+ [chop]          learned: BC bc_all_s2_e6.pth                  -> 6 logs (5 after step 2500, 4 after 3500)
+   |
+ [craft_wood]    controller: planks, sticks, table, wooden pickaxe
+ [get_stone]     controller: dig down until 11 cobblestone (stall recovery, water check, drop-in)
+ [craft_stone]   controller: stone pickaxe, furnace
+   |
+   v
+ [find_iron]     learned: macro PPO 200k (iron_ppo_final.zip)  -> 3 iron ore
+   |
+ [craft_iron]    controller: smelt, iron pickaxe
+   |
+   v
+ [find_diamond]  controller digs to bedrock, then learned: BC diamond_all.pth  -> diamond
+```
+
+The subtask is read from the inventory on every step, so a lost tool or used-up wood sends the
+episode back to the right subtask by itself. Details: [staged_agent/README.md](staged_agent/README.md).
+
+## Headline result
+
+Share of 210 episodes reaching each stage (the report's stage table, key rows). Every column uses the
+final controller (K3), BC for chop and find diamond, and the same seeds (800–1009), so the columns are
+paired by seed and differ only in the find iron policy.
+
+| | BC find iron | **Final: macro PPO find iron** | DQfD find iron |
+|---|---|---|---|
+| Reached find iron | TBD | **127 (60.5%)** | 124 (59.0%) |
+| 3 iron ore | TBD | **29 (13.8%)** | 6 (2.9%) |
+| Iron pickaxe | TBD | **24 (11.4%)** | 5 (2.4%) |
+| Diamond | TBD | 0 | 0 |
+| Died | TBD | 78 (37.1%) | 36 (17.1%) |
+
+For reference, the Original pipeline (older controller K1, BC find iron, seeds 0–209) reached find
+iron in 90 episodes (42.9%) and made 11 iron pickaxes (5.2%); it used other seeds and code, so that
+comparison is descriptive. Every number above is recomputed from the CSVs in this repository by
+`staged_agent/scripts/final210_report.py` (standard library only). The paired comparison of BC and
+macro PPO on seeds 600–699, the relaxed chop target and the other results are in
+[docs/RESULTS.md](docs/RESULTS.md); known limitations are in [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+
+## Setup
+
+### Docker
+
+The image `aalpastor/minerl-env-verne:0.4.4` holds MineRL 0.4.4, Java 8, Xvfb and the Python
+packages the pipeline needs, in a Python 3.9 venv at `/opt/minerl-venv`. It runs locally (Docker
+Desktop with WSL 2) and on the course cluster. The image holds no code, so mount the repository.
+From the repository root:
+
+```bash
+IMG=aalpastor/minerl-env-verne:0.4.4
+PY=/opt/minerl-venv/bin/python
+docker pull $IMG
+
+# mock tests and the headline report (no Minecraft, seconds)
+docker run --rm -v "$PWD:/workspace" -w /workspace/staged_agent $IMG $PY -B tests/run_tests.py
+docker run --rm -v "$PWD:/workspace" -w /workspace/staged_agent $IMG \
+    $PY scripts/final210_report.py results/final210.csv --baseline baselines/full210/results.csv
+
+# one smoke episode with the final configuration (starts Minecraft; writes staged_agent/results/smoke.csv)
+docker run --rm -v "$PWD:/workspace" -w /workspace/staged_agent $IMG \
+    xvfb-run -a -s "-screen 0 1024x768x24" $PY run_agent.py test --name smoke --start spawn --episodes 1 \
+    --seed-start 9000 --chop bc:models/bc_all_s2_e6.pth --temperature 1.0 --chop-logs 6 \
+    --find-iron macro:models/iron_ppo/iron_ppo/iron_ppo_final.zip --find-diamond bc:models/diamond_all.pth
+```
+
+The image runs commands as uid 1000, so the mounted folder must be writable by that user (on most
+single-user Linux and WSL machines it is). Its packages differ from the Python 3.7 env behind the
+reported numbers (Python 3.9.23, torch 2.7.1, numpy 2.0.2, gym 0.17.3, stable-baselines3 1.0 instead
+of 3.7.12, 1.13.1, 1.21.6, 0.19.0, 1.0rc0); the code and weights are the same.
+
+### Without Docker
+
+Every reported run used the conda env `minerl-2021-py37` (Python 3.7.12, MineRL 0.4.4, gym 0.19.0,
+torch 1.13.1, stable-baselines3 1.0rc0), exported to `environment-py37.yml`. Full setup (system
+packages, Java 8, the MineRL 0.4.4 build fix): [staged_agent/README.md, *Setup*](staged_agent/README.md#setup-ubuntu-2404-or-wsl-python-37-env-minerl-2021-py37).
+
+## Running
 
 ### Mock tests (no Minecraft, no Java)
 
 ```bash
 cd staged_agent
-python -B tests/run_tests.py                                 # 74 checks
+python -B tests/run_tests.py      # 74 checks; needs numpy (OpenCV optional)
 ```
 
-The pytest suites for the DQfD adapter, the queue scripts and the DQfD package (61 + 305 tests) are
-not in this repository.
-
-### Smoke evaluation (one episode, smoke seed)
+### Smoke evaluation (one episode)
 
 ```bash
 cd staged_agent
@@ -108,36 +131,34 @@ python run_agent.py test --name smoke --start spawn --episodes 1 --seed-start 90
     --find-iron macro:models/iron_ppo/iron_ppo/iron_ppo_final.zip --find-diamond bc:models/diamond_all.pth
 ```
 
-Needs Minecraft (Java 8 and a display, see *Setup*). Writes `results/smoke.csv`. Seeds 9000+ are
-smoke seeds, never reported. The same command on seeds 800–1009 (run as 7 chunks of 30,
-`--seed-start 800 --episodes 30` and so on) is the entry G configuration.
+Needs Minecraft (Java 8 and a display, see *Setup*). Writes `results/smoke.csv`. Seeds 9000+ are smoke
+seeds, never reported. `python run_agent.py test` without these options uses the defaults in
+`run_agent.py` (`chop_all.pth`, BC `iron_all.pth`, no find diamond policy), which is **not** the final
+configuration.
+
+The final run is the same command on seeds 800–1009, in 7 chunks of 30 (`--seed-start 800
+--episodes 30`, then 830, and so on). BC policies sample their actions, so a re-run gives close, not
+identical, numbers.
 
 ## Repository map
 
 | path | what |
 |---|---|
-| [`staged_agent/`](staged_agent/README.md) | The harness (v3): `run_agent.py` entry point, controllers, policy loaders, `models/`, BC training (`bc-training/`), `scripts/` (`final210_report.py`, `full_bc_run.sh`, `patch_minerl_build.py`) |
-| [`standalone/`](standalone/README.md) | The original single-handoff hybrid agent (PPO/BC chop + script), unchanged; its stock weights `potato.zip` and `another_potato.pth` |
-| [`ppo/`](ppo/README.md) | PPO training code snapshots, for reading (not importable): `train_ppo_iron_run_agent_v2.py` (`train-ppo-iron`, which trained PPO 200k; its modules are `staged_agent/{iron_env,reward,iron_policy,macros}.py`), `staged_agent_ppo_attempt/` (chop PPO fine-tune, 7790cab) and `standalone_finetune/` (Treechop PPO experiments) |
-| `dqfd/results_iron/` | The find_iron DQfD reports `report_{B,C,D,DCURVE,E,F,G,R1}.md` (archived script output). The DQfD code, scripts, tests and per-seed CSVs are not in this repository |
-| [`docs/`](docs/RESULTS.md) | Results, naming, limitations, protocol |
-| `environment-py37.yml` | `conda env export -n minerl-2021-py37 --no-builds` of the env every reported run used |
-| results | `staged_agent/results/final210.csv` (entry G), `staged_agent/results/final210_dqfd.csv` (DQfD), `staged_agent/baselines/full210/results.csv` (210 baseline); the 2x2 cells `cmp600_v2.csv`, `cmp600_v3.csv`, `cmpbc600_v2.csv`, `cmpbc600_v3.csv` and the relax ablation `relax600_bc_k3.csv`, `relax600_ppo_k3.csv`, all in [`staged_agent/results/`](staged_agent/results/README.md). The DQfD per-seed CSVs, the entry D CSV and the smoke runs are not in this repository |
-| tests | `staged_agent/tests/` (mock env, no Minecraft) |
-
-## More
-
-- Results: [docs/RESULTS.md](docs/RESULTS.md), [docs/RESULTS_2x2.md](docs/RESULTS_2x2.md), [docs/RESULTS_relax.md](docs/RESULTS_relax.md)
-- Stage funnel: [docs/RESULTS_stages.md](docs/RESULTS_stages.md)
-- Protocol: [docs/EVAL_PROTOCOL.md](docs/EVAL_PROTOCOL.md)
-- Naming and limits: [docs/NAMING.md](docs/NAMING.md) (K0–K3, weights), [docs/LIMITATIONS.md](docs/LIMITATIONS.md)
+| [`staged_agent/`](staged_agent/README.md) | The agent: `run_agent.py` (entry point), controllers, policy loaders, `models/` (weights), `results/` (result CSVs, [README](staged_agent/results/README.md)), `tests/` (mock tests), `bc-training/` (BC training), `scripts/` (`final210_report.py`, `iron_counts.py`, `full_bc_run.sh`, `patch_minerl_build.py`) |
+| [`docs/`](docs/RESULTS.md) | [Results](docs/RESULTS.md) (follows the report), [naming](docs/NAMING.md) (report names, CSVs, controllers K0–K3, weights, metrics), [limitations](docs/LIMITATIONS.md), [evaluation protocol](docs/EVAL_PROTOCOL.md) |
+| [`ppo/`](ppo/README.md) | PPO training code snapshots, for reading (not importable): the find iron macro PPO trainer and the chop PPO experiments |
+| `agent/` | The DQfD Treechop agent (report section *DQfD Training and Experiments*) |
+| `dqfd/results_iron/` | Archived reports of the find iron DQfD configurations; the DQfD find iron code is not in this repository |
+| [`standalone/`](standalone/README.md) | The original single-handoff agent (learned chop, then a script), unchanged |
+| `environment-py37.yml` | The conda env of every reported run |
+| Docker files | `Dockerfile.verne` builds the image of *Docker*; `Dockerfile.dqfd` and `DOCKER_README.md` set up the DQfD Treechop agent |
 
 ## Team
 
-- **Jordan Spencer**: staged agent, team controllers,advanced logging,find_diamond BC.
-- **Ryan Heavner**: basic controller,PPO Chop,find_iron macro PPO,find_iron DQfD, evaluations.
-- **Alvaro**: DQfD Wood chopping and original DQfD Structure.
-- **Jorge**: BC Treechopping original and better BC Training Environment
+- **Jordan Spencer**: staged agent, team controllers, advanced logging, find diamond BC.
+- **Ryan Heavner**: basic controller, PPO chop, find iron macro PPO, find iron DQfD, evaluations.
+- **Alvaro Espinoza**: DQfD Treechop and the original DQfD structure.
+- **Jorge Nunez**: original BC tree chopping and the improved BC training environment.
 
 ## Upstream
 
@@ -145,5 +166,4 @@ This repository started as a fork of KarolisRam's
 [MineRL2021-Intro-baselines](https://github.com/KarolisRam/MineRL2021-Intro-baselines) (MIT,
 see `LICENSE`), the intro baselines for the MineRL 2021 Diamond competition. They include
 contributions by Costa Huang (CleanRL-derived PPO code) and Anssi Kanervisto. The BC training code
-in `staged_agent/bc-training/baselines_2021/` and the `standalone/` agent build on those baselines.
-The upstream history is kept in this branch.
+in `staged_agent/bc-training/` and the `standalone/` agent build on those baselines.

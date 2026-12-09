@@ -1,95 +1,48 @@
-# Relax-ON ablation of the K3 cells (ablation, exploratory)
+# Relaxed chop target, K3 cells, seeds 600–699
 
-[← Back to README](../README.md)
+[← Back to Results](RESULTS.md)
 
-**Archived output.** The comparison arms (`compare/arm_v2`, `compare/arm_v3k`) and the queue and report
-scripts are not in this repository; the numbers here come from them. Paths below are relative to
-`staged_agent/` on the build machine. The merged cell CSVs are in [`staged_agent/results/`](../staged_agent/results/README.md)
-(`cmp600_v3.csv`, `cmpbc600_v3.csv`, `relax600_ppo_k3.csv`, `relax600_bc_k3.csv`).
+Output of `compare_relax.py` (not in this repository), saved on 2026-12-06 from the CSVs in
+`staged_agent/results/`. Exploratory: one factor, no pass/fail rule set in advance.
 
-**Ablation, exploratory.** One factor (chop relax) on the two K3 cells of the 2x2, seeds 600–699,
-paired by seed. It does not replace the 2x2: every 2x2 cell ran with relax **off**. Report-only, no
-pass/fail rule.
+**Design.** The two K3 cells of the find iron x controller comparison ([RESULTS_2x2.md](RESULTS_2x2.md)),
+which ran with the relaxed chop target off, were run again with it on. Relaxed on means the chop
+target drops from 6 logs to 5 at chop step 2,500 and to 4 at 3,500 within each chop visit, as in the
+final run; off keeps it at 6. Paired by seed, 100 seeds per cell.
 
-| cell | relax | CSVs |
+| cell | off | on |
 |---|---|---|
-| PPO 200k x K3 | OFF | `results/cmp600_v3_{a..d}.csv` (the 2x2 cell) |
-| PPO 200k x K3 | ON | `results/relax600_ppo_k3_{a..d}.csv` |
-| BC iron_all x K3 | OFF | `compare/arm_v3k/results/cmpbc600_v3_{a..d}.csv` (the 2x2 cell) |
-| BC iron_all x K3 | ON | `results/relax600_bc_k3_{a..d}.csv` |
+| macro PPO 200k x K3 | `cmp600_v3.csv` | `relax600_ppo_k3.csv` |
+| BC `iron_all` x K3 | `cmpbc600_v3.csv` | `relax600_bc_k3.csv` |
 
-Relax on means `CHOP_LOGS_RELAX = [(2500, 5), (3500, 4)]` (the chop log target drops to 5 at chop
-step 2,500 and to 4 at 3,500 within each chop visit), as in final210 and e2e. Relax off keeps the
-target at 6 for the whole chop stage.
+The counts are recomputed (from `staged_agent/`) by
+`python scripts/iron_counts.py results/cmp*600_v3.csv results/relax600_*.csv` and, for the reached
+rows, `python compare_results.py results/cmp*600_v3.csv results/relax600_*.csv`; the intervals are not
+recomputable here.
 
-The command is the report line logged by `scripts/queue_cmp2x2_relax.sh` at the end of its run.
-Run from `staged_agent/` with the `minerl-2021-py37` env's python. The output below is the report
-saved on 2026-12-06, unedited; re-running the logged command on the chunk CSVs gave byte-identical
-output.
+## Macro PPO 200k x K3: on − off
 
-```
-python scripts/compare_relax.py --ppo-off results/cmp600_v3.csv --ppo-on results/relax600_ppo_k3.csv --bc-off results/cmpbc600_v3.csv --bc-on results/relax600_bc_k3.csv
-```
+95% bootstrap interval over the 100 seeds (20,000 resamples), P(difference ≤ 0), and the number of
+seeds where on did better / worse than off.
 
-The queue ran this on four chunks per cell (`_a` to `_d`); they were merged into one CSV per cell on 2026-12-06, and those
-are the files in `staged_agent/results/`. The command above runs on the merged files and gives the same numbers. The
-output below was produced from the chunks, so its `episodes from` lines name the chunk files. `compare_relax.py` is not in this repository.
-
-Output:
-
-## Relax-ON ablation, K3 cells (report-only; paired by seed, 20,000 bootstrap resamples, RandomState(0))
-
-- PPO 200k x K3 OFF 100 episodes from results/cmp600_v3_a.csv, results/cmp600_v3_b.csv, results/cmp600_v3_c.csv, results/cmp600_v3_d.csv
-- PPO 200k x K3 ON 100 episodes from results/relax600_ppo_k3_a.csv, results/relax600_ppo_k3_b.csv, results/relax600_ppo_k3_c.csv, results/relax600_ppo_k3_d.csv
-- BC iron_all x K3 OFF 100 episodes from compare/arm_v3k/results/cmpbc600_v3_a.csv, compare/arm_v3k/results/cmpbc600_v3_b.csv, compare/arm_v3k/results/cmpbc600_v3_c.csv, compare/arm_v3k/results/cmpbc600_v3_d.csv
-- BC iron_all x K3 ON 100 episodes from results/relax600_bc_k3_a.csv, results/relax600_bc_k3_b.csv, results/relax600_bc_k3_c.csv, results/relax600_bc_k3_d.csv
-
-### PPO 200k x K3: relax ON - OFF
-
-seed prefix: 100 seeds, 600-699 (in both cells); left out: none
-
-| metric | OFF | ON | ON - OFF (95% bootstrap) | P(diff <= 0) | seeds ON>OFF / ON<OFF |
+| metric | off | on | on − off (95% interval) | P(diff ≤ 0) | seeds better / worse |
 |---|---|---|---|---|---|
-| reached find_iron | 50/100 (0.50) | 55/100 (0.55) | +0.050 (-0.050, +0.150) | 0.192 | 16 / 11 |
-| >= 1 iron ore in find_iron | 27/100 (0.27) | 25/100 (0.25) | -0.020 (-0.130, +0.090) | 0.667 | 16 / 18 |
-| 3 iron ore in find_iron | 17/100 (0.17) | 11/100 (0.11) | -0.060 (-0.150, +0.040) | 0.911 | 9 / 15 |
-| iron pickaxe | 12/100 (0.12) | 10/100 (0.10) | -0.020 (-0.110, +0.070) | 0.713 | 9 / 11 |
-| chop success (reached craft_wood) | 53/100 (0.53) | 60/100 (0.60) | +0.070 (-0.030, +0.170) | 0.111 | 18 / 11 |
-| died (descriptive) | 26/100 (0.26) | 29/100 (0.29) | +0.030 (-0.090, +0.150) | 0.343 | 20 / 17 |
+| chop success (reached craft wood) | 53 | 60 | +0.070 (−0.030, +0.170) | 0.111 | 18 / 11 |
+| reached find iron | 50 | 55 | +0.050 (−0.050, +0.150) | 0.192 | 16 / 11 |
+| ≥ 1 iron ore in find iron | 27 | 25 | −0.020 (−0.130, +0.090) | 0.667 | 16 / 18 |
+| 3 iron ore in find iron | 17 | 11 | −0.060 (−0.150, +0.040) | 0.911 | 9 / 15 |
+| iron pickaxe | 12 | 10 | −0.020 (−0.110, +0.070) | 0.713 | 9 / 11 |
+| died | 26 | 29 | +0.030 (−0.090, +0.150) | 0.343 | 20 / 17 |
 
-Last stage reached (furthest_stage), share of the 100 seeds:
+## BC `iron_all` x K3: on − off
 
-| furthest stage | OFF | ON |
-|---|---|---|
-| chop | 47 (0.47) | 40 (0.40) |
-| craft_wood | 0 (0.00) | 1 (0.01) |
-| get_stone | 3 (0.03) | 3 (0.03) |
-| craft_stone | 0 (0.00) | 1 (0.01) |
-| find_iron | 32 (0.32) | 44 (0.44) |
-| craft_iron | 6 (0.06) | 1 (0.01) |
-| find_diamond | 12 (0.12) | 10 (0.10) |
-
-### BC iron_all x K3: relax ON - OFF
-
-seed prefix: 100 seeds, 600-699 (in both cells); left out: none
-
-| metric | OFF | ON | ON - OFF (95% bootstrap) | P(diff <= 0) | seeds ON>OFF / ON<OFF |
+| metric | off | on | on − off (95% interval) | P(diff ≤ 0) | seeds better / worse |
 |---|---|---|---|---|---|
-| reached find_iron | 45/100 (0.45) | 55/100 (0.55) | +0.100 (-0.020, +0.220) | 0.054 | 23 / 13 |
-| >= 1 iron ore in find_iron | 16/100 (0.16) | 23/100 (0.23) | +0.070 (-0.040, +0.180) | 0.132 | 21 / 14 |
-| 3 iron ore in find_iron | 3/100 (0.03) | 11/100 (0.11) | +0.080 (+0.010, +0.150) | 0.016 | 11 / 3 |
-| iron pickaxe | 3/100 (0.03) | 7/100 (0.07) | +0.040 (-0.020, +0.100) | 0.127 | 7 / 3 |
-| chop success (reached craft_wood) | 51/100 (0.51) | 63/100 (0.63) | +0.120 (+0.020, +0.220) | 0.008 | 19 / 7 |
-| died (descriptive) | 23/100 (0.23) | 29/100 (0.29) | +0.060 (-0.060, +0.170) | 0.173 | 20 / 14 |
+| chop success (reached craft wood) | 51 | 63 | +0.120 (+0.020, +0.220) | 0.008 | 19 / 7 |
+| reached find iron | 45 | 55 | +0.100 (−0.020, +0.220) | 0.054 | 23 / 13 |
+| ≥ 1 iron ore in find iron | 16 | 23 | +0.070 (−0.040, +0.180) | 0.132 | 21 / 14 |
+| 3 iron ore in find iron | 3 | 11 | +0.080 (+0.010, +0.150) | 0.016 | 11 / 3 |
+| iron pickaxe | 3 | 7 | +0.040 (−0.020, +0.100) | 0.127 | 7 / 3 |
+| died | 23 | 29 | +0.060 (−0.060, +0.170) | 0.173 | 20 / 14 |
 
-Last stage reached (furthest_stage), share of the 100 seeds:
-
-| furthest stage | OFF | ON |
-|---|---|---|
-| chop | 49 (0.49) | 37 (0.37) |
-| craft_wood | 0 (0.00) | 0 (0.00) |
-| get_stone | 4 (0.04) | 8 (0.08) |
-| craft_stone | 2 (0.02) | 0 (0.00) |
-| find_iron | 42 (0.42) | 44 (0.44) |
-| craft_iron | 0 (0.00) | 4 (0.04) |
-| find_diamond | 3 (0.03) | 7 (0.07) |
+For died, "better" means more deaths; deaths are reported, not compared.
