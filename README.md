@@ -11,7 +11,7 @@ obtained a diamond.
 ## Quick start
 
 **Reproduce the headline numbers** (seconds, no Minecraft; any Python 3.7+, standard library only;
-`python` below means Python 3, so use `python3` where `python` is Python 2):
+python below means Python 3; on Ubuntu, where only python3 exists, type python3.):
 
 ```bash
 cd staged_agent
@@ -59,17 +59,15 @@ episode back to the right subtask by itself. Details: [staged_agent/README.md](s
 ## Headline result
 
 Share of 210 episodes reaching each stage (the report's stage table, key rows). Every column uses the
-final controller (K3), BC for chop and find diamond, the same code and the same seeds (800–1009), so
-the columns are paired by seed. Besides the find iron policy, they differ only in BC's random action
-sampling and in the date they ran.
+final controller (K3), BC for chop and find diamond, and the same seeds (800–1009), so the columns are paired by seed. Besides the find iron policy, they differ in BC's random action sampling, the date they ran, and, for DQfD, its own evaluation adapters (not in this repository).
 
 | | BC find iron | **Final: macro PPO find iron** | DQfD find iron |
 |---|---|---|---|
-| Reached find iron | TBD | **127 (60.5%)** | 124 (59.0%) |
-| 3 iron ore | TBD | **29 (13.8%)** | 6 (2.9%) |
-| Iron pickaxe | TBD | **24 (11.4%)** | 5 (2.4%) |
-| Diamond | TBD | 0 | 0 |
-| Died | TBD | 78 (37.1%) | 36 (17.1%) |
+| Reached find iron | **129(61.4)** | 127 (60.5%) | 124 (59.0%) |
+| 3 iron ore | 20(9.5%) | **29 (13.8%)** | 6 (2.9%) |
+| Iron pickaxe | 18(8.6%) | **24 (11.4%)** | 5 (2.4%) |
+| Diamond | 0 | 0 | 0 |
+| Died | 75(31.0%) | 78 (37.1%) | 36 (17.1%) |
 
 **Macro PPO vs BC for find iron.** On seeds 600–699 with the relaxed chop target off, macro PPO
 collected 3 iron ore during find iron in 17 episodes against 3 for BC. With the target on, as in the
@@ -94,32 +92,52 @@ macro PPO on seeds 600–699, the relaxed chop target and the other results are 
 
 ### Docker
 
-The image `aalpastor/minerl-env-verne:0.4.4` holds MineRL 0.4.4, Java 8, Xvfb and the Python
-packages the pipeline needs, in a Python 3.9 venv at `/opt/minerl-venv`. It runs locally (Docker
-Desktop with WSL 2) and on the course cluster. The image holds no code, so mount the repository.
-From the repository root:
+The image `aalpastor/minerl-env-verne:0.4.4` holds Java 8, Xvfb and patched MineRL 0.4.4 in a
+Python 3.9 venv (`/opt/minerl-venv`). That venv runs the mock tests and the report scripts. It
+cannot load the macro PPO model (saved with stable-baselines3 1.0rc0), so the smoke episode runs
+in the Python 3.7 env of every reported run (`environment-py37.yml`), created inside the
+container. The image holds no code: mount the repository. From the repository root:
 
 ```bash
 IMG=aalpastor/minerl-env-verne:0.4.4
-PY=/opt/minerl-venv/bin/python
 docker pull $IMG
 
-# mock tests and the headline report (no Minecraft, seconds)
-docker run --rm -v "$PWD:/workspace" -w /workspace/staged_agent $IMG $PY -B tests/run_tests.py
+# mock tests and headline report (no Minecraft, seconds)
 docker run --rm -v "$PWD:/workspace" -w /workspace/staged_agent $IMG \
-    $PY scripts/final210_report.py results/final210.csv --baseline baselines/full210/results.csv
+    /opt/minerl-venv/bin/python -B tests/run_tests.py
+docker run --rm -v "$PWD:/workspace" -w /workspace/staged_agent $IMG \
+    /opt/minerl-venv/bin/python scripts/final210_report.py results/final210.csv --baseline baselines/full210/results.csv
+```
 
-# one smoke episode with the final configuration (starts Minecraft; writes staged_agent/results/smoke.csv)
-docker run --rm -v "$PWD:/workspace" -w /workspace/staged_agent $IMG \
-    xvfb-run -a -s "-screen 0 1024x768x24" $PY run_agent.py test --name smoke --start spawn --episodes 1 \
-    --seed-start 9000 --chop bc:models/bc_all_s2_e6.pth --temperature 1.0 --chop-logs 6 \
+**Optional: one smoke episode with the final configuration (30–60 min the first time).**
+Open a shell in the container; the env lives only as long as this container:
+
+```bash
+docker run --rm -it -v "$PWD:/workspace" -w /workspace $IMG bash
+```
+
+Inside it:
+
+```bash
+# 1. Python 3.7 env without its PyPI MineRL line (5-15 min)
+grep -v 'minerl==0.4.4' environment-py37.yml > /tmp/env-py37.yml
+/opt/conda/bin/conda env create -f /tmp/env-py37.yml
+PY37=/opt/conda/envs/minerl-2021-py37/bin/python
+
+# 2. The image's patched MineRL, built for Python 3.7 (copied: the build writes into it; 10-30 min)
+cp -a /opt/minerl-build/minerl-0.4.4 /tmp/minerl-py37
+$PY37 -m pip install --no-build-isolation --no-deps /tmp/minerl-py37
+
+# 3. One episode (writes staged_agent/results/smoke.csv)
+cd staged_agent
+LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1024x768x24" $PY37 run_agent.py test \
+    --name smoke --start spawn --episodes 1 --seed-start 9000 \
+    --chop bc:models/bc_all_s2_e6.pth --temperature 1.0 --chop-logs 6 \
     --find-iron macro:models/iron_ppo/iron_ppo/iron_ppo_final.zip --find-diamond bc:models/diamond_all.pth
 ```
 
-The image runs commands as uid 1000, so the mounted folder must be writable by that user (on most
-single-user Linux and WSL machines it is). Its packages differ from the Python 3.7 env behind the
-reported numbers (Python 3.9.23, torch 2.7.1, numpy 2.0.2, gym 0.17.3, stable-baselines3 1.0 instead
-of 3.7.12, 1.13.1, 1.21.6, 0.19.0, 1.0rc0); the code and weights are the same.
+The container runs as uid 1000, so the mounted folder must be writable by that user (true on most
+single-user Linux and WSL machines). On Apple Silicon add `--platform linux/amd64` to `docker run`.
 
 ### Without Docker
 

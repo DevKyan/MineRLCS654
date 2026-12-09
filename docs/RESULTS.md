@@ -85,6 +85,9 @@ Read across the "on" values, the two policies end level: reached find iron 55 an
 find iron 11 and 11, iron pickaxe 10 and 7. The relaxed target lets more BC episodes reach find iron
 with enough wood, which closes most of the gap of section 2. The final run uses the relaxed target.
 
+Paired over the same 100 seeds, BC − PPO with the target on: 3 iron ore in find iron +0.00 (−0.09, +0.09), iron pickaxe −0.03 (−0.11, +0.05). The target helped BC more than PPO on 3 iron ore (interaction +0.14, 95% interval +0.02 to +0.26). Recomputed by
+python scripts/compare_2x2.py --ppo-v2 results/cmp600_v3.csv --ppo-v3 results/relax600_ppo_k3.csv --bc-v2 results/cmpbc600_v3.csv --bc-v3 results/relax600_bc_k3.csv (here "v2" = off, "v3" = on; read the "K3" and "interaction" columns).
+
 **Source:** counts recomputed by `python scripts/iron_counts.py results/cmp600_v3.csv
 results/relax600_ppo_k3.csv results/cmpbc600_v3.csv results/relax600_bc_k3.csv`. The intervals are
 recomputed by `scripts/compare_relax.py` (needs numpy; command and full output in

@@ -205,7 +205,7 @@ All settings live in `config` in `run_agent.py`.
 | `EPISODES` | `50` | Episodes per `test` run |
 | `SEED_START` | `0` | First seed |
 | `CHOP_LOGS` | `6` | Logs' worth of wood before crafting starts |
-| `CHOP_LOGS_RELAX` | `[(2500, 5), (3500, 4)]` | Relaxed chop target: from chop step 2,500 of a chop visit, 5 logs are enough, and from 3,500, 4. On in the final run, because it raised chop success for both find iron policies on seeds 600–699 (PPO 53 → 60, BC 51 → 63). Set to `[]` to keep the target at `CHOP_LOGS` for the whole visit, as in the 600–699 comparison cells. There is no command-line option for it. |
+| `CHOP_LOGS_RELAX` | `[(2500, 5), (3500, 4)]` | Relaxed chop target: from chop step 2,500 of a chop visit, 5 logs are enough, and from 3,500, 4. On in the final run. On seeds 600–699 it raised chop success (BC 51 → 63, interval excludes 0; PPO 53 → 60, interval includes 0) and lowered PPO's 3 iron ore in find iron (17 → 11); exploratory, see docs/RESULTS_relax.md. Set to `[]` to keep the target at `CHOP_LOGS` for the whole visit, as in the 600–699 comparison cells. There is no command-line option for it. |
 | `HANDOFF_CONFIRM_STEPS` | `5` | Steps the stage must stay changed before a policy hands over |
 | `MAX_CONTROLLER_FAILS` | `2` | Tries per scripted stage before the episode ends |
 | `STAGE_BUDGET` | chop 4000, find_iron 8000, find_diamond 12000 | Steps per visit to a learned stage |

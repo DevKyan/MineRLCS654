@@ -10,8 +10,7 @@
   are wide, and it appears only with the relaxed chop target off; with it on, as in the final run, BC
   matched PPO on 3 iron ore (11 vs 11; RESULTS.md, sections 2 and 4).
   From the find iron start on held-out seeds, no find iron policy
-  (BC, macro PPO, DQfD) was clearly better than random macro actions; those CSVs are not in this
-  repository.
+  (BC, macro PPO, DQfD) was clearly better than random macro actions (seeds 200–249, dqfd/results_iron/report_D.md; per-seed CSVs not in this repository).
 - Deaths rise as more episodes reach find iron (37.1% in the final run), and the policies have no
   hazard awareness beyond the macro hazard guard.
 - Comparisons across controller versions are descriptive: controller and harness changed together,
@@ -20,7 +19,7 @@
 **Reproducibility**
 
 - Several numbers in the report cannot be recomputed from this repository: the controller fix
-  ablation, the BC changes, PPO chop, DQfD Treechop, PPO 500k, and the Fisher test p-values.
+  ablation, the BC changes, PPO chop, DQfD Treechop, PPO 500k.
   [RESULTS.md](RESULTS.md) gives the source of every number.
 - Not every model can be retrained from this repository. The find iron macro PPO trainer
   (`train-ppo-iron`) is kept only as a snapshot for reading (`ppo/`), and the find iron DQfD tooling,
