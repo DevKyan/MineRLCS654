@@ -147,11 +147,11 @@ identical, numbers.
 | [`staged_agent/`](staged_agent/README.md) | The agent: `run_agent.py` (entry point), controllers, policy loaders, `models/` (weights), `results/` (result CSVs, [README](staged_agent/results/README.md)), `tests/` (mock tests), `bc-training/` (BC training), `scripts/` (`final210_report.py`, `iron_counts.py`, `full_bc_run.sh`, `patch_minerl_build.py`) |
 | [`docs/`](docs/RESULTS.md) | [Results](docs/RESULTS.md) (follows the report), [naming](docs/NAMING.md) (report names, CSVs, controllers K0–K3, weights, metrics), [limitations](docs/LIMITATIONS.md), [evaluation protocol](docs/EVAL_PROTOCOL.md) |
 | [`ppo/`](ppo/README.md) | PPO training code snapshots, for reading (not importable): the find iron macro PPO trainer and the chop PPO experiments |
-| `agent/` | The DQfD Treechop agent (report section *DQfD Training and Experiments*) |
+| [`dqfd_treechop/`](dqfd_treechop/README.md) | The DQfD Treechop agent (report section *DQfD Training and Experiments*): code in `agent/`, its Dockerfile and setup guide. Separate from the staged agent |
 | `dqfd/results_iron/` | Archived reports of the find iron DQfD configurations; the DQfD find iron code is not in this repository |
 | [`standalone/`](standalone/README.md) | The original single-handoff agent (learned chop, then a script), unchanged |
 | `environment-py37.yml` | The conda env of every reported run |
-| Docker files | `Dockerfile.verne` builds the image of *Docker*; `Dockerfile.dqfd` and `DOCKER_README.md` set up the DQfD Treechop agent |
+| `Dockerfile.verne`, `requirements-py39-working.txt` | Build the Docker image of *Setup* (the image is already on Docker Hub, so building is optional) |
 
 ## Team
 

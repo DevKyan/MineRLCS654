@@ -24,5 +24,5 @@
   (`train-ppo-iron`) is kept only as a snapshot for reading (`ppo/`), and the find iron DQfD tooling
   and its adapters are not included, so the DQfD find iron policy cannot be run. BC training
   (`staged_agent/bc-training/`), chop PPO training (`run_agent.py train-ppo`) and the DQfD Treechop
-  agent (`agent/`) are included.
+  agent (`dqfd_treechop/`) are included.
 - BC policies sample their actions, so re-running a seed gives a similar episode, not the same one.
