@@ -1,16 +1,18 @@
 """
-Report for the final 210-episode run (RESULTS.md, entry G). Read-only: it only reads CSVs.
+Report for one 210-episode run from spawn (the final run, or the DQfD / BC find iron runs on the
+same seeds). Read-only: it only reads CSVs.
 
-    python scripts/final210_report.py results/final210_{a,b,c,d,e,f,g}.csv \
-        [--baseline ../baselines/full210_bc_e6_relax/results.csv]
+    python scripts/final210_report.py results/final210.csv [--baseline baselines/full210/results.csv]
+
+Several CSVs (for example the chunks of one run) are read as one run.
 
 Primary (each with a 95% Wilson interval, over all episodes in the files):
 reached find_iron, 3 iron ore (episode total, `gained`), iron pickaxe, reached find_diamond,
 diamond. Secondary: deaths and controller failures by stage; for episodes that reached
 find_diamond, the descent to bedrock (outcome, blocks dug: observations carry no height)
-and any diamond. With --baseline (original full210, seeds 0-209, BC find_iron, no
-find_diamond policy, older code), the unpaired rates side by side for the rows that file
-can give. Descriptive only: no pass/fail rule.
+and any diamond. With --baseline (the Original run: seeds 0-209, controller K1, BC find iron,
+no find diamond policy), the unpaired rates side by side for the rows that file can give.
+Descriptive only: no pass/fail rule.
 """
 
 import argparse
@@ -81,7 +83,7 @@ def main():
     eps = load(a.csvs)
     n = len(eps)
     seeds = [e["seed"] for e in eps]
-    print("## Final run: {} episodes, seeds {}-{}".format(n, min(seeds), max(seeds)))
+    print("## {}: {} episodes, seeds {}-{}".format(", ".join(a.csvs), n, min(seeds), max(seeds)))
     print()
     print("| | episodes | share (95% Wilson interval) |")
     print("|---|---|---|")

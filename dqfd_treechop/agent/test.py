@@ -9,8 +9,8 @@ import minerl
 def parse_args():
     parser = argparse.ArgumentParser(description="MineRL Treechop DQfD")
     parser.add_argument("--resume", default=None,
-                        help="run dir or checkpoint dir to resume (e.g. Tree_Chop/runs/t1)")
-    parser.add_argument("--run_name", default="t1", help="folder name under Tree_Chop/runs/")
+                        help="run dir or checkpoint dir to resume (e.g. agent/runs/t1)")
+    parser.add_argument("--run_name", default="t1", help="folder name under agent/runs/")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--test_dqn", action="store_true", help="evaluate trained weights instead of training")
     parser.add_argument("--weights", default=None,

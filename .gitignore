@@ -72,3 +72,4 @@ vendor/
 *.pt
 *.jsonl
 DQfD_README.md
+*.patch

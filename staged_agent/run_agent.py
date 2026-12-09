@@ -204,7 +204,7 @@ def main():
     )
     test_parser.add_argument(
         "--chop",
-        help="policy for chop: bc:<path> or ppo:<path>",
+        help="policy for chop: bc:<path> or ppo:<path> (or none)",
     )
     test_parser.add_argument(
         "--find-iron",

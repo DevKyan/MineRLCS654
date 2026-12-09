@@ -1,35 +1,16 @@
-# MineRL Staged Agent: Learned Policies + Inventory-Aware Controller
+# Staged agent
 
-A staged version of the hybrid agent in `../standalone/`. Instead of one handoff from a learned policy to a script, the episode is split into seven stages that go all the way toward a diamond. Learned policies (behavioral cloning by default, PPO also works) handle the stages that need vision; an inventory-aware scripted controller handles crafting, placing and digging.
+The agent of this project: the episode is split into seven subtasks, read from the inventory on
+every step. Learned policies handle the three search subtasks (BC for chop and find diamond, macro
+PPO or BC for find iron); an inventory-aware scripted controller handles crafting, placing and
+digging. Evaluated on `MineRLObtainDiamond-v0`. Everything runs from this folder.
 
-Everything runs from this folder. Nothing in `../standalone/` is changed; its stock weights are used from there.
-
-Evaluated on `MineRLObtainDiamond-v0`.
-
-## Original Baseline Recipe (full210, from `ppo_attempt`)
-
-_Merged from the `ppo_attempt` branch README (commit 7790cab). That branch's history is recorded in this branch. Its result CSV is in this repository (`baselines/full210/results.csv`); its run script `run_full210.sh`, the helpers `summarize_chop.py` and `wood_progress_env.py`, the PPO chop CSVs in `baselines/full210/` and the PPO chop model `models/ppo_diamond_wood.zip` are not in this repository. The text below describes that branch's harness; in this tree `CHOP_LOGS_RELAX` is the default in `run_agent.py`._
-
-This is the original version of the staged agent and the recipe behind the 210-episode full-pipeline baseline (seeds 0-209, from spawn). The team's current version of the staged agent is on the `staged-bc` branch; this branch keeps the baseline recipe separate so its numbers can be reproduced.
-
-**Baseline result (210 episodes):** enough wood 62% (131/210; 36-40% with the strict 6-log target), reached `find_iron` 43%, iron pickaxe 5.2% (11/210), diamond 0%. The earlier 210-episode run in the team's report had 29%, 15% and 2.4%.
-
-**What is different from the original staged-bc setup**
-
-| Area | Original staged-bc | This baseline |
-|---|---|---|
-| Chop model | `chop_all.pth` (3 epochs) | `bc_all_s2_e6.pth`: 6 epochs, all data sources including Treechop, sampling temperature 1.0 |
-| Chop budget | default | 4,000 steps |
-| Log target | always 6 logs | 6 logs, relaxed to 5 after step 2,500 and 4 after step 3,500 (`CHOP_LOGS_RELAX`) |
-| `get_stone` | team version | a variant with its own stall detection and recovery |
-
-It was run with `run_full210.sh`: the 210 episodes in four chunks with `bc_all_s2_e6.pth` for chop and `iron_all.pth` for `find_iron`, that is `python run_agent.py test --chop bc:models/bc_all_s2_e6.pth --find-iron bc:models/iron_all.pth` per chunk. `python scripts/final210_report.py results/final210.csv --baseline baselines/full210/results.csv` prints its rates next to entry G's.
-
-**Caveats:** the seed range (0-209) is assumed to match the team's; log counts are lower bounds because one entry is stored per step even when two logs arrive together; episodes that finish chop with fewer than 6 logs convert worse after `find_iron`, but that is confounded with chopping late; and this version does not include the team's later changes (`--start find_iron`, frame stacking, the `get_stone` retry, the extra CSV columns).
-
-The PPO chop runs (`baselines/full210/ppo_best_ppo_diamond_wood_50.csv`: 50 episodes, 32% reached craft_wood, 20% reached find_iron; `baselines/full210/ppo_reference_ppo_original_wood50.csv`: the original PPO baseline, 26%) are the PPO comparison for the BC chop stage. They are within noise of each other at 50 episodes.
-
-
+It grew out of the single-handoff agent in `../standalone/` (a learned chop policy, then one
+script). The first version of this staged agent, with controller K1, produced the Original run
+(seeds 0–209, `baselines/full210/results.csv`); its controller is kept for reading in
+`../ppo/staged_agent_ppo_attempt/`. The code here is the final version (controller K3). Run names,
+controllers and weights are explained in [docs/NAMING.md](../docs/NAMING.md); results are in
+[docs/RESULTS.md](../docs/RESULTS.md).
 ## How It Works
 
 The inventory decides the stage; the stage decides who acts.
@@ -50,26 +31,6 @@ The inventory decides the stage; the stage decides who acts.
 4. **Attack.** Attack is held on every step while chopping. Underground it is also held, except while the camera points more than 45 degrees up, because mining overhead drops sand and gravel on the agent.
 5. **Placing blocks.** The table and furnace are placed under the agent's feet by jumping (the baseline trick). In a 2-block-high tunnel there is no room to jump, so they are placed on the floor in front instead.
 
-## Results So Far
-
-Early results of this harness, all on fixed seeds (the same worlds for every policy). The final
-numbers are in the root [README](../README.md#headline-result) and [docs/RESULTS.md](../docs/RESULTS.md).
-
-| What | Result |
-|---|---|
-| Chop, BC vs PPO (60 worlds, 5-log target) | BC `chop_all` 35%, baseline PPO `potato.zip` 32%: no detectable difference (paired p = 0.82) |
-| Full pipeline (210 worlds, BC chop + BC find_iron, 6-log target) | 29% enough wood, 15% reached find_iron, **5 iron pickaxes (2.4%)** |
-| Controller, once it has materials | stone pickaxe 32 of 32, iron pickaxe 5 of 5 |
-| find_iron (32 episodes) | 5 iron pickaxes, 20 ran out of time, 7 died |
-
-What we learned:
-
-- **The world decides chopping more than the policy.** 52% of worlds defeated both BC and PPO: the policies recognize oak-like trees near spawn but not other species (acacia, dark oak) or far-away trees.
-- **BC matches the PPO baseline at chopping** with minutes of training instead of hours, and also supplies the find_iron policy.
-- **Two BC ideas did not help chopping:** labelling turns by summed camera movement, and color augmentation.
-- **Underground, the agent mostly runs out of time rather than dying.** It mines about one block per 70 steps (a stone pickaxe needs about 12), so iron turns up too slowly.
-- **The controller's weak points are physical:** digging fails in 39% of attempts (often into water), and 20% of episodes die while chopping (wolves, drowning, falls).
-
 ## Project Structure
 
 | File | Purpose |
@@ -79,16 +40,18 @@ What we learned:
 | `stages.py` | Stage names and `current_stage(inventory)`. |
 | `start_envs.py` | Other starting inventories (`--start`), e.g. `find_iron` for cheaper find_iron tests. |
 | `controllers.py` | `ScriptController`: crafting, placing, digging and equipping for the scripted stages. |
-| `agents.py` | Loads one policy per learned stage from a spec like `bc:<path>` or `ppo:<path>`. |
+| `agents.py` | Loads one policy per learned stage from a spec like `bc:<path>` or `ppo:<path>` (`macro:` specs are added by `macro_agent.py`). |
 | `bc_agent.py` | `NatureCNN` and `BCAgent` (same as in `standalone/`). |
 | `env_components.py` | Gym wrappers (`PovOnlyObservation`, `ActionShaping`) and helpers (`str_to_act`, `inventory_snapshot`). |
 | `macro_agent.py` | The `macro:<zip>` find_iron policy (macro PPO, `IronPPO.load`); `macros.py` (macro actions), `iron_policy.py` (SB3 pieces). |
 | `iron_env.py`, `reward.py` | find_iron macro PPO training environment and reward. The `train-ppo-iron` command that used them is not in this `run_agent.py`; its snapshot is `../ppo/train_ppo_iron_run_agent_v2.py` (for reading, see `../ppo/README.md`). |
-| `models/` | Trained weights: the BC defaults, `bc_all_s2_e6.pth`, `diamond_all.pth` and the macro PPO `iron_ppo/iron_ppo/iron_ppo_final.zip`. |
+| `models/` | Trained weights: the BC defaults, `bc_all_s2_e6.pth`, `diamond_all.pth` and the macro PPO `iron_ppo/iron_ppo/iron_ppo_final.zip`. `SHA256SUMS` holds their hashes: `cd models && sha256sum -c SHA256SUMS`. |
 | `check_env.py` | Checks the setup; `--launch` also starts Minecraft and measures speed. |
 | `compare_results.py` | Prints several results CSVs side by side. |
-| `results/`, `baselines/full210/` | Headline result CSVs (entry G, DQfD final 210, full210 baseline); see `results/README.md`. |
-| `scripts/final210_report.py` | Report for the final 210-episode runs (Wilson intervals); reads only CSVs. |
+| `results/`, `baselines/full210/` | Result CSVs: the final run, the DQfD and BC find iron runs, the 600–699 comparisons (`results/`), and the Original run (`baselines/full210/`); see [results/README.md](results/README.md). |
+| `scripts/final210_report.py` | Report for a 210-episode run (95% Wilson intervals), optionally next to the Original run; reads only CSVs. |
+| `scripts/iron_counts.py` | Iron ore, iron pickaxe and death counts for any result CSVs; reads only CSVs. |
+| `scripts/compare_2x2.py`, `scripts/compare_relax.py` | Paired bootstrap reports for the 600–699 comparisons (find iron policy x controller; relaxed chop target). Need numpy. |
 | `bc-training/baselines_2021/` | BC data (`bc_data.py`, `segments.py`) and training (`train_bc.py`). |
 | `bc-training/environment-2021.yml`, `requirements-2021.txt` | The team's earlier environment files (Python 3.8, env `minerl-2021`). Not the environment of the reported runs: use `../environment-py37.yml`. |
 | `scripts/full_bc_run.sh` | Whole BC pipeline: checks, data, training, evaluation, comparison. |
@@ -124,20 +87,21 @@ These are the steps that worked on a fresh Ubuntu 24.04 under WSL, without Docke
     conda activate minerl-2021-py37
     ```
 
-    Java 8 is not in the conda env: `sudo apt install -y openjdk-8-jdk` (the root `Dockerfile` does the same).
+    Java 8 is not in the conda env: `sudo apt install -y openjdk-8-jdk` (the Docker image includes it).
 
 4. **MineRL 0.4.4.** Its Minecraft build needs a plugin (`MixinGradle dcfaf61`) that is no longer hosted, so point it at a community copy, then install from the patched source (10-30 minutes):
 
     ```bash
+    REPO=$(cd .. && pwd)    # run from this folder (staged_agent/): the repository root
     git clone https://github.com/verityw/MixinGradle-dcfaf61.git ~/mixin-repo/MixinGradle-dcfaf61
     mkdir -p ~/minerl-build && cd ~/minerl-build
     pip download minerl==0.4.4 --no-deps --no-binary :all:
     tar -xzf minerl-0.4.4.tar.gz
-    python <this folder>/scripts/patch_minerl_build.py ~/minerl-build/minerl-0.4.4 ~/mixin-repo
+    python "$REPO/staged_agent/scripts/patch_minerl_build.py" ~/minerl-build/minerl-0.4.4 ~/mixin-repo
     pip install ~/minerl-build/minerl-0.4.4
     ```
 
-5. **Dataset** (2019 MineRL data, Zenodo backup):
+5. **Dataset** (2019 MineRL data, Zenodo backup). Only needed to train BC; evaluation does not use it:
 
     ```bash
     mkdir -p ~/minerl-data && cd ~/minerl-data
@@ -157,9 +121,9 @@ These are the steps that worked on a fresh Ubuntu 24.04 under WSL, without Docke
     pgrep -x Xvfb >/dev/null || (Xvfb :99 -screen 0 1024x768x24 >/dev/null 2>&1 &)
     ```
 
-7. **Check:** from this folder, `python check_env.py --launch`. Every line should say `OK`.
+7. **Check:** from this folder, `python check_env.py --launch`. Every line should say `OK`, except the data and cache lines if you skipped step 5.
 
-Docker: the team's root `Dockerfile` has not been tested with this folder.
+Docker: the image `aalpastor/minerl-env-verne:0.4.4` replaces steps 1–6; see *Setup* in the [root README](../README.md#docker).
 
 ## Usage
 
@@ -169,11 +133,11 @@ Docker: the team's root `Dockerfile` has not been tested with this folder.
 python run_agent.py test --name my_run
 ```
 
-Plays `--episodes` episodes (default 50) on seeds `--seed-start` onward, prints each episode and a summary, and writes `results/my_run.csv`.
+Plays `--episodes` episodes (default 50) on seeds `--seed-start` onward, prints each episode and a summary, and writes `results/my_run.csv`. Without policy options it uses the defaults in `config` (`chop_all.pth`, BC `iron_all.pth`, no find diamond policy); the final configuration is the smoke command in the root README.
 
 | Option | Meaning |
 |---|---|
-| `--chop`, `--find-iron`, `--find-diamond` | Policy for that stage: `bc:<path>`, `ppo:<path>`, or `none` (episode ends there) |
+| `--chop`, `--find-iron`, `--find-diamond` | Policy for that stage: `bc:<path>`, `ppo:<path>`, `macro:<zip>` or `macro:random` (find iron only), or `none` (episode ends there) |
 | `--episodes N`, `--seed-start S` | Seeds S to S+N-1 |
 | `--chop-logs N` | Logs' worth of wood before crafting (default 6) |
 | `--video DIR` | Save each episode as `DIR/seed<N>.mp4`, labelled with step, stage and reward |
@@ -190,7 +154,7 @@ Long runs: use `tmux`, keep one terminal window open, and keep the computer awak
 python run_agent.py test --name iron_test --start find_iron --episodes 60
 ```
 
-Only 15-20% of full runs reach `find_iron`. With `--start find_iron` nearly every episode does, starting from the same kind of spot (the bottom of the controller's shaft). `find_iron` gets about 2,000 more steps than in a full run, so use it to compare `find_iron` policies on the same seeds and report final numbers from full runs.
+About 60% of full runs reach `find_iron` (final run). With `--start find_iron` nearly every episode does, starting from the same kind of spot (the bottom of the controller's shaft). `find_iron` gets about 2,000 more steps than in a full run, so use it to compare `find_iron` policies on the same seeds and report final numbers from full runs.
 
 ### Compare runs
 
@@ -228,7 +192,7 @@ Same training as `standalone/` (PPO on `MineRLTreechop-v0`). Evaluate it with `-
 python tests/run_tests.py
 ```
 
-Runs without MineRL, Java or PyTorch; expected `74 of 74 checks passed`.
+Runs without MineRL, Java or PyTorch (numpy is needed); expected `74 of 74 checks passed` (71 of 71 without OpenCV, which skips the video test).
 
 ## Configuration
 
@@ -241,6 +205,7 @@ All settings live in `config` in `run_agent.py`.
 | `EPISODES` | `50` | Episodes per `test` run |
 | `SEED_START` | `0` | First seed |
 | `CHOP_LOGS` | `6` | Logs' worth of wood before crafting starts |
+| `CHOP_LOGS_RELAX` | `[(2500, 5), (3500, 4)]` | Relaxed chop target: from chop step 2,500 of a chop visit, 5 logs are enough, and from 3,500, 4. On in the final run. On seeds 600–699 it raised chop success (BC 51 → 63, interval excludes 0; PPO 53 → 60, interval includes 0) and lowered PPO's 3 iron ore in find iron (17 → 11); exploratory, see docs/RESULTS_relax.md. Set to `[]` to keep the target at `CHOP_LOGS` for the whole visit, as in the 600–699 comparison cells. There is no command-line option for it. |
 | `HANDOFF_CONFIRM_STEPS` | `5` | Steps the stage must stay changed before a policy hands over |
 | `MAX_CONTROLLER_FAILS` | `2` | Tries per scripted stage before the episode ends |
 | `STAGE_BUDGET` | chop 4000, find_iron 8000, find_diamond 12000 | Steps per visit to a learned stage |
@@ -284,6 +249,8 @@ Each learned stage has its own policy, chosen by a spec string. Policies can be 
 |---|---|
 | `bc:<path>.pth` | Behavioral cloning weights (`BCAgent` in `bc_agent.py`) |
 | `ppo:<path>` | Stable-Baselines3 PPO model; give the path without `.zip` |
+| `macro:<path>.zip` | Find iron only: macro PPO (`IronPPO` in `iron_policy.py`, run by `macro_agent.py`), which picks macro actions instead of single actions. The final find iron policy is `macro:models/iron_ppo/iron_ppo/iron_ppo_final.zip` |
+| `macro:random` | Find iron only: random macro actions |
 | `none` | No policy: the episode ends when it reaches this stage |
 
 ### For one run (command line)
@@ -320,7 +287,7 @@ Edit `POLICIES` in `run_agent.py`:
 | Attack | Held for the policy in `ALWAYS_ATTACK_STAGES` (underground, not while looking more than 45 degrees up), the same as training with `always_attack=True` |
 | Stage end | The loop hands over when the inventory shows the next stage; the policy never decides that |
 
-PPO models from `run_agent.py train-ppo`, and `potato.zip` in `standalone/`, were trained with exactly this input and action set, so they work in any learned stage. `train-ppo` only trains chopping (`MineRLTreechop-v0`); a PPO policy for `find_iron` or `find_diamond` would need its own training environment.
+PPO models from `run_agent.py train-ppo`, and `potato.zip` in `standalone/`, were trained with exactly this input and action set, so they work in any learned stage. `train-ppo` only trains chopping (`MineRLTreechop-v0`). The find iron macro PPO was trained in its own environment (`iron_env.py`, `reward.py`) by `train-ppo-iron`, which is not in this `run_agent.py`; its snapshot is `../ppo/train_ppo_iron_run_agent_v2.py`, for reading.
 
 ### Adding a new kind of agent
 
