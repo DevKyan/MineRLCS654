@@ -63,11 +63,11 @@ final controller (K3), BC for chop and find diamond, and the same seeds (800–1
 
 | | BC find iron | **Final: macro PPO find iron** | DQfD find iron |
 |---|---|---|---|
-| Reached find iron | **129(61.4)** | 127 (60.5%) | 124 (59.0%) |
-| 3 iron ore | 20(9.5%) | **29 (13.8%)** | 6 (2.9%) |
-| Iron pickaxe | 18(8.6%) | **24 (11.4%)** | 5 (2.4%) |
+| Reached find iron | 129 (61.4%) | 127 (60.5%) | 124 (59.0%) |
+| 3 iron ore | 20 (9.5%) | **29 (13.8%)** | 6 (2.9%) |
+| Iron pickaxe | 18 (8.6%) | **24 (11.4%)** | 5 (2.4%) |
 | Diamond | 0 | 0 | 0 |
-| Died | 75(31.0%) | 78 (37.1%) | 36 (17.1%) |
+| Died | 65 (31.0%) | 78 (37.1%) | 36 (17.1%) |
 
 **Macro PPO vs BC for find iron.** On seeds 600–699 with the relaxed chop target off, macro PPO
 collected 3 iron ore during find iron in 17 episodes against 3 for BC. With the target on, as in the
