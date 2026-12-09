@@ -20,7 +20,7 @@
 **Reproducibility**
 
 - Several numbers in the report cannot be recomputed from this repository: the controller fix
-  ablation, the BC changes, PPO chop, DQfD Treechop, PPO 500k, and the bootstrap intervals.
+  ablation, the BC changes, PPO chop, DQfD Treechop, PPO 500k, and the Fisher test p-values.
   [RESULTS.md](RESULTS.md) gives the source of every number.
 - Not every model can be retrained from this repository. The find iron macro PPO trainer
   (`train-ppo-iron`) is kept only as a snapshot for reading (`ppo/`), and the find iron DQfD tooling,

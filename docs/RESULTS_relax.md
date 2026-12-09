@@ -2,7 +2,7 @@
 
 [← Back to Results](RESULTS.md)
 
-Output of `compare_relax.py` (not in this repository), saved on 2026-12-06 from the CSVs in
+Output of `scripts/compare_relax.py` (needs numpy), saved on 2026-12-06 from the CSVs in
 `staged_agent/results/`. Exploratory: one factor, no pass/fail rule set in advance.
 
 **Design.** The two K3 cells of the find iron x controller comparison ([RESULTS_2x2.md](RESULTS_2x2.md)),
@@ -17,8 +17,11 @@ final run; off keeps it at 6. Paired by seed, 100 seeds per cell.
 
 The counts are recomputed (from `staged_agent/`) by
 `python scripts/iron_counts.py results/cmp*600_v3.csv results/relax600_*.csv` and, for the reached
-rows, `python compare_results.py results/cmp*600_v3.csv results/relax600_*.csv`; the intervals are not
-recomputable here.
+rows, `python compare_results.py results/cmp*600_v3.csv results/relax600_*.csv`. The whole report, intervals
+included, is recomputed by
+
+    python scripts/compare_relax.py --ppo-off results/cmp600_v3.csv --ppo-on results/relax600_ppo_k3.csv \
+        --bc-off results/cmpbc600_v3.csv --bc-on results/relax600_bc_k3.csv
 
 **Re-running.** The "on" cells use the default `CHOP_LOGS_RELAX` in `staged_agent/run_agent.py` and the
 same command as the K3 cells in [RESULTS_2x2.md](RESULTS_2x2.md); the "off" cells need

@@ -47,8 +47,8 @@ With the relaxed chop target on (section 4), the gap closes: 3 iron ore in find 
 **Source:** counts and rates recomputed by
 `python scripts/iron_counts.py results/cmpbc600_v3.csv results/cmp600_v3.csv` and
 `python compare_results.py results/cmpbc600_v3.csv results/cmp600_v3.csv` (K2 cells:
-`cmpbc600_v2.csv`, `cmp600_v2.csv`). The intervals come from `compare_2x2.py`, which is not in this
-repository; its full output is [RESULTS_2x2.md](RESULTS_2x2.md).
+`cmpbc600_v2.csv`, `cmp600_v2.csv`). The intervals are recomputed by `scripts/compare_2x2.py` (needs
+numpy; command and full output in [RESULTS_2x2.md](RESULTS_2x2.md)).
 
 ## 3. Macro PPO against DQfD (210 episodes, seeds 800–1009)
 
@@ -86,9 +86,9 @@ find iron 11 and 11, iron pickaxe 10 and 7. The relaxed target lets more BC epis
 with enough wood, which closes most of the gap of section 2. The final run uses the relaxed target.
 
 **Source:** counts recomputed by `python scripts/iron_counts.py results/cmp600_v3.csv
-results/relax600_ppo_k3.csv results/cmpbc600_v3.csv results/relax600_bc_k3.csv`. The intervals come
-from `compare_relax.py`, which is not in this repository; its full output is
-[RESULTS_relax.md](RESULTS_relax.md).
+results/relax600_ppo_k3.csv results/cmpbc600_v3.csv results/relax600_bc_k3.csv`. The intervals are
+recomputed by `scripts/compare_relax.py` (needs numpy; command and full output in
+[RESULTS_relax.md](RESULTS_relax.md)).
 
 **PPO 500k and longer training episodes** did not pass the selection rule fixed in advance, so the
 final agent uses the 200k policy.

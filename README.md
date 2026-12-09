@@ -158,7 +158,7 @@ identical, numbers.
 
 | path | what |
 |---|---|
-| [`staged_agent/`](staged_agent/README.md) | The agent: `run_agent.py` (entry point), controllers, policy loaders, `models/` (weights, with `SHA256SUMS`), `results/` (result CSVs, [README](staged_agent/results/README.md)), `tests/` (mock tests), `bc-training/` (BC training), `scripts/` (`final210_report.py`, `iron_counts.py`, `full_bc_run.sh`, `patch_minerl_build.py`) |
+| [`staged_agent/`](staged_agent/README.md) | The agent: `run_agent.py` (entry point), controllers, policy loaders, `models/` (weights, with `SHA256SUMS`), `results/` (result CSVs, [README](staged_agent/results/README.md)), `tests/` (mock tests), `bc-training/` (BC training), `scripts/` (`final210_report.py`, `iron_counts.py`, `compare_2x2.py`, `compare_relax.py`, `full_bc_run.sh`, `patch_minerl_build.py`) |
 | [`docs/`](docs/RESULTS.md) | [Results](docs/RESULTS.md) (follows the report), [naming](docs/NAMING.md) (report names, CSVs, controllers K0–K3, weights, metrics), [limitations](docs/LIMITATIONS.md), [evaluation protocol](docs/EVAL_PROTOCOL.md) |
 | [`ppo/`](ppo/README.md) | **Archival.** PPO training code snapshots, for reading (not importable): the find iron macro PPO trainer and the chop PPO experiments |
 | `agent/` | **Archival.** The DQfD Treechop agent (report section *DQfD Training and Experiments*); not used by the staged agent |

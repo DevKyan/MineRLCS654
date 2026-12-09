@@ -51,6 +51,7 @@ The inventory decides the stage; the stage decides who acts.
 | `results/`, `baselines/full210/` | Result CSVs: the final run, the DQfD and BC find iron runs, the 600–699 comparisons (`results/`), and the Original run (`baselines/full210/`); see [results/README.md](results/README.md). |
 | `scripts/final210_report.py` | Report for a 210-episode run (95% Wilson intervals), optionally next to the Original run; reads only CSVs. |
 | `scripts/iron_counts.py` | Iron ore, iron pickaxe and death counts for any result CSVs; reads only CSVs. |
+| `scripts/compare_2x2.py`, `scripts/compare_relax.py` | Paired bootstrap reports for the 600–699 comparisons (find iron policy x controller; relaxed chop target). Need numpy. |
 | `bc-training/baselines_2021/` | BC data (`bc_data.py`, `segments.py`) and training (`train_bc.py`). |
 | `bc-training/environment-2021.yml`, `requirements-2021.txt` | The team's earlier environment files (Python 3.8, env `minerl-2021`). Not the environment of the reported runs: use `../environment-py37.yml`. |
 | `scripts/full_bc_run.sh` | Whole BC pipeline: checks, data, training, evaluation, comparison. |

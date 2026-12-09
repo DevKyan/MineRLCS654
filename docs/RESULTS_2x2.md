@@ -2,7 +2,7 @@
 
 [← Back to Results](RESULTS.md)
 
-Output of `compare_2x2.py` (not in this repository), run on 2026-12-05 on the four CSVs in
+Output of `scripts/compare_2x2.py` (needs numpy), run on 2026-12-05 on the four CSVs in
 `staged_agent/results/`. The report's table *Find iron policy inside the full agent* is the K3
 column pair.
 
@@ -21,7 +21,10 @@ were planned.
 
 The counts below are recomputed from these CSVs (from `staged_agent/`) by
 `python scripts/iron_counts.py results/cmp*600_v*.csv` and, for reached find iron,
-`python compare_results.py results/cmp*600_v*.csv`; the intervals are not recomputable here.
+`python compare_results.py results/cmp*600_v*.csv`. The whole report, intervals included, is recomputed by
+
+    python scripts/compare_2x2.py --ppo-v2 results/cmp600_v2.csv --ppo-v3 results/cmp600_v3.csv \
+        --bc-v2 results/cmpbc600_v2.csv --bc-v3 results/cmpbc600_v3.csv
 
 **Re-running a K3 cell.** In `staged_agent/run_agent.py`, set `"CHOP_LOGS_RELAX": []`, then for the
 macro PPO cell:
