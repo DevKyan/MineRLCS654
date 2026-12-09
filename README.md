@@ -57,17 +57,20 @@ episode back to the right subtask by itself. Details: [staged_agent/README.md](s
 
 ## Headline result
 
-Share of 210 episodes reaching each stage (the report's stage table, key rows). Every column uses the
-final controller (K3), BC for chop and find diamond, and the same seeds (800–1009), so the columns are
+Share of 210 episodes reaching each stage (the report's stage table, key rows). Both columns use the
+final controller (K3), BC for chop and find diamond, and the same seeds (800–1009), so they are
 paired by seed and differ only in the find iron policy.
 
-| | BC find iron | **Final: macro PPO find iron** | DQfD find iron |
-|---|---|---|---|
-| Reached find iron | TBD | **127 (60.5%)** | 124 (59.0%) |
-| 3 iron ore | TBD | **29 (13.8%)** | 6 (2.9%) |
-| Iron pickaxe | TBD | **24 (11.4%)** | 5 (2.4%) |
-| Diamond | TBD | 0 | 0 |
-| Died | TBD | 78 (37.1%) | 36 (17.1%) |
+| | **Final: macro PPO find iron** | DQfD find iron |
+|---|---|---|
+| Reached find iron | **127 (60.5%)** | 124 (59.0%) |
+| 3 iron ore | **29 (13.8%)** | 6 (2.9%) |
+| Iron pickaxe | **24 (11.4%)** | 5 (2.4%) |
+| Diamond | 0 | 0 |
+| Died | 78 (37.1%) | 36 (17.1%) |
+
+BC against macro PPO for find iron, with everything else held equal, is the paired comparison on
+seeds 600–699 in [docs/RESULTS.md](docs/RESULTS.md) (section 2).
 
 For reference, the Original pipeline (older controller K1, BC find iron, seeds 0–209) reached find
 iron in 90 episodes (42.9%) and made 11 iron pickaxes (5.2%); it used other seeds and code, so that
@@ -147,11 +150,11 @@ identical, numbers.
 | [`staged_agent/`](staged_agent/README.md) | The agent: `run_agent.py` (entry point), controllers, policy loaders, `models/` (weights), `results/` (result CSVs, [README](staged_agent/results/README.md)), `tests/` (mock tests), `bc-training/` (BC training), `scripts/` (`final210_report.py`, `iron_counts.py`, `full_bc_run.sh`, `patch_minerl_build.py`) |
 | [`docs/`](docs/RESULTS.md) | [Results](docs/RESULTS.md) (follows the report), [naming](docs/NAMING.md) (report names, CSVs, controllers K0–K3, weights, metrics), [limitations](docs/LIMITATIONS.md), [evaluation protocol](docs/EVAL_PROTOCOL.md) |
 | [`ppo/`](ppo/README.md) | PPO training code snapshots, for reading (not importable): the find iron macro PPO trainer and the chop PPO experiments |
-| `agent/` | The DQfD Treechop agent (report section *DQfD Training and Experiments*) |
+| [`dqfd_treechop/`](dqfd_treechop/README.md) | The DQfD Treechop agent (report section *DQfD Training and Experiments*): code in `agent/`, its Dockerfile and setup guide. Separate from the staged agent |
 | `dqfd/results_iron/` | Archived reports of the find iron DQfD configurations; the DQfD find iron code is not in this repository |
 | [`standalone/`](standalone/README.md) | The original single-handoff agent (learned chop, then a script), unchanged |
 | `environment-py37.yml` | The conda env of every reported run |
-| Docker files | `Dockerfile.verne` builds the image of *Docker*; `Dockerfile.dqfd` and `DOCKER_README.md` set up the DQfD Treechop agent |
+| `Dockerfile.verne`, `requirements-py39-working.txt` | Build the Docker image of *Setup* (the image is already on Docker Hub, so building is optional) |
 
 ## Team
 
