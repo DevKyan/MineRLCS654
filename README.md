@@ -10,27 +10,18 @@ obtained a diamond.
 
 ## Quick start
 
-**Reproduce the headline numbers** (seconds, no Minecraft; any Python 3.7+, standard library only;
-python below means Python 3; on Ubuntu, where only python3 exists, type python3.):
+Steps 1 and 2 need no Minecraft and take seconds (Python 3, numpy):
 
 ```bash
 cd staged_agent
-python scripts/final210_report.py results/final210.csv --baseline baselines/full210/results.csv
-python scripts/final210_report.py results/final210_dqfd.csv
+python3 scripts/final210_report.py results/final210.csv --baseline baselines/full210/results.csv
+python3 -B tests/run_tests.py
 ```
 
-This prints the final run (`reached find_iron | 127/210 | 60.5%`, `iron pickaxe | 24/210 | 11.4%`),
-the Original run next to it, and the DQfD find iron run (`iron pickaxe | 5/210 | 2.4%`).
-[docs/RESULTS.md](docs/RESULTS.md) gives the command behind every other number in the report.
-
-**Run the mock tests** (seconds, no Minecraft; needs numpy):
-
-```bash
-python -B tests/run_tests.py      # 74 of 74 checks (71 without OpenCV)
-```
-
-**Play one episode** with the final configuration: the *Docker* commands under *Setup* (about
-15 minutes, most of it Minecraft start-up).
+1. The first command prints the headline numbers (`reached find_iron | 127/210 | 60.5%`,
+   `iron pickaxe | 24/210 | 11.4%`). Every other number is in [docs/RESULTS.md](docs/RESULTS.md).
+2. The second runs the 74 mock tests (71 without OpenCV).
+3. Optional: play one episode (30–60 minutes the first time, mostly setup). See *Setup > Docker*.
 
 ## Pipeline
 
